@@ -6,7 +6,9 @@ A personal notebook for tasks, notes, travel, watchlists and finances. The brows
 
 **[Continue in a new chat](HANDOFF.md)** for the latest checkpoint, a ready-to-paste prompt, screen dependencies, open decisions and verification steps.
 
-**v1.0.2** adds [Travel](https://gentlesummer.com/#/travel) with illustrated destinations, a day-by-day itinerary, distances between stops and payments linked to Money. See the [Travel guide](#travel) and [release checkpoint](HANDOFF.md#travel-release-v102).
+**v1.0.3** brings [Travel](https://gentlesummer.com/#/travel) a compact trip list with photo covers, favourites and a shorter planner. See the [latest release notes](HANDOFF.md#travel-release-v103).
+
+**v1.0.2** introduced [Travel](https://gentlesummer.com/#/travel) with illustrated destinations, a day-by-day itinerary, distances between stops and payments linked to Money. See the [Travel guide](#travel) and [release checkpoint](HANDOFF.md#travel-release-v102).
 
 **v1.0.1** introduced the [illustrated Money dashboard](https://gentlesummer.com/#/money), compact transaction editor, monthly budgets and discount tracking. See [Money and savings](#money-and-savings) for usage and the [release checkpoint](HANDOFF.md#money-release-v101) for the source and Pages commits. Continue development on `preview/mobile-refinement`.
 
@@ -48,13 +50,20 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 
 ### Travel
 
-Open **More → Travel** or use the desktop sidebar. Add a destination, choose one to 366 days and pick a postcard. Dates and a budget are optional. Calendar links to dated trips in the weeks they cover.
+Open **More → Travel** or use the desktop sidebar. Add a destination, choose one to 366 days and pick a cover photo. Dates and a budget are optional. Calendar links to dated trips in the weeks they cover.
 
+- **My trips** lists all destinations. Use the heart inside a trip to add it to **Saved**. **Past** uses the status set in Edit. An empty library opens **Ideas**, where each destination prefills an editable form. Only Create trip saves a trip. The photos are decorative and you can change the cover in Edit.
 - **Plan** groups stays, transport and places. Record check-in and check-out, departure and arrival, ticket details, meals, addresses and notes. Tap a row to edit it. The checkbox marks completion independently of payment.
 - **Timeline** connects every day and its stops in time order. Tap a day heading to jump to another day. Add a stop directly on its day or move an unscheduled item there. The planner and timeline share the same entries.
 - **Distance** appears between consecutive stops. Use Location & notes to add a pin or tap the connector to enter kilometres. Two pins give a straight-line estimate offline. Find sends a search to OpenStreetMap Nominatim. Driving km sends the two coordinates to OSRM. Both online services are optional. Driving results are estimates and can differ from the actual journey.
 - **Paid** posts a positive amount once to Money on the payment date. Choose an account or create a bank account with its pre-payment balance. The app updates its local records only. A credit card payment for a purchase increases outstanding debt. An **Estimate** leaves all balances unchanged. Editing or deleting the plan, switching to Estimate or deleting the trip reverses the linked posting. Tap the expense in Money to edit it in Travel.
 - A movie marked Paid adds a cinema visit. If the trip has a date it also adds a Watchlist booking. Moving the trip changes the show date while preserving the expense date. Earlier trip notes and costs remain available as unscheduled entries and estimates.
+
+#### Travel assets
+
+The layout takes inspiration from [Bloggy by Adeel Raza for Makeen](https://dribbble.com/shots/25927044-Bloggy-Your-Minimal-Travel-Blog-App-for-Bali-Cappadocia-More). The static build bundles DM Sans Latin variable from [Fontsource](https://fontsource.org/fonts/dm-sans) under the [SIL Open Font License](Marginalia/wwwroot/travel-font-license.txt) and nine photos under the [Unsplash License](https://unsplash.com/license). Travel loads these files locally for offline use.
+
+Photo sources · [Coast](https://images.unsplash.com/photo-1573790387438-4da905039392) · [City](https://images.unsplash.com/photo-1596176530529-78163a4f7af2) · [Sky](https://images.unsplash.com/photo-1530789253388-582c481c54b0) · [Hills](https://images.unsplash.com/photo-1559628233-100c798642d4) · [Lake](https://images.unsplash.com/photo-1501785888041-af3ef285b470) · [Palms](https://images.unsplash.com/photo-1593693411515-c20261bcad6e) · [Peaks](https://images.unsplash.com/photo-1544735716-392fe2489ffa) · [Temple](https://images.unsplash.com/photo-1537996194471-e657df975ab4) · [Falls](https://images.unsplash.com/photo-1517760444937-f6397edcbbcd)
 
 ### Architecture and data flow
 
