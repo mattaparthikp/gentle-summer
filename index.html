@@ -22,24 +22,25 @@
   <link rel="stylesheet" href="vouchers.css?v=130ebecfbff7">
 <link rel="stylesheet" href="grocery.css?v=d6092b724968">
   <link rel="stylesheet" href="vault.css?v=1d42497d6b53">
-  <link rel="stylesheet" href="travel.css?v=650eefcc9b50">
-  <link rel="stylesheet" href="travel-home.css?v=47e425ca988b">
-  <link rel="stylesheet" href="travel-trip.css?v=f4896e7bcdbe">
+  <link rel="stylesheet" href="travel.css?v=9b00b6fbc218">
+  <link rel="stylesheet" href="travel-home.css?v=1c308707213b">
+  <link rel="stylesheet" href="travel-trip.css?v=094eeb0d8d87">
   <link rel="stylesheet" href="apps.css?v=7fcf92f4a592">
 <link rel="stylesheet" href="mobile.css?v=b56da8d8a7f4">
 <link rel="stylesheet" href="money.css?v=e8759a300365">
+<link rel="stylesheet" href="drift.css?v=9df5384dfe24">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#fbfaf7">
+<meta name="theme-color" content="#f8f3ef">
 <meta name="apple-mobile-web-app-title" content="Gentle Summer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="app-version" content="v1.0.3">
+<meta name="app-version" content="v2.0.0">
 </head>
-<body>
+<body class="v2">
 <div id="progress"></div>
 <header class="phone-top">
-  <a href="#/today"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="15" r="10" fill="var(--accent)"/><path d="M0 21Q8 14 18 20T32 19V32H0Z" fill="var(--bg)"/><path d="M2 22Q10 16 18 21T31 20M5 26Q11 22 18 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>gentle summer.</a>
+  <a href="#/travel"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="15" r="10" fill="var(--accent)"/><path d="M0 21Q8 14 18 20T32 19V32H0Z" fill="var(--bg)"/><path d="M2 22Q10 16 18 21T31 20M5 26Q11 22 18 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>gentle summer.</a>
   <small id="offlineFlag" hidden>Offline</small>
   <button id="phoneTheme" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
   <button id="homeInstall" hidden aria-label="Install app" title="Install app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
@@ -48,7 +49,7 @@
 
   <nav class="toc">
     <div class="brand">Marginalia.</div>
-    <div class="sub">Notes, tasks &amp; gentle nagging <small class="app-version">v1.0.3</small></div>
+    <div class="sub">Notes, tasks &amp; gentle nagging <small class="app-version">v2.0.0</small></div>
     <div class="mode" role="tablist" aria-label="Mode">
       <a href="#/today" data-mode="life" role="tab">Life</a>
       <a href="#/accounts" data-mode="finance" role="tab">Finance</a>
@@ -56,7 +57,7 @@
     </div>
     <ol id="finNav">
       <li><a href="#/accounts" data-view="accounts"><span>Net worth</span></a></li>
-      <li><a href="#/money" data-view="money"><span>This month</span></a></li>
+      <li><a href="#/money" data-view="money"><span>Money</span></a></li>
       <li><a href="#/subs" data-view="subs"><span>Subscriptions</span></a></li>
       <li><a href="#/assets" data-view="assets"><span>Kept</span></a></li>
       <li><a href="#/coupons" data-view="coupons"><span>Coupons</span></a></li>
@@ -111,7 +112,7 @@
 
 <nav id="mobileDock" aria-label="Quick navigation"></nav>
 <dialog id="mobileMenu" aria-label="All sections">
-  <div class="menu-head"><b>Sections <small class="app-version">v1.0.3</small></b><button id="closeMenu">Done</button></div>
+  <div class="menu-head"><b>Sections <small class="app-version">v2.0.0</small></b><button id="closeMenu">Done</button></div>
 </dialog>
 <dialog id="installHelp" aria-label="Install gentle summer">
   <form method="dialog">
@@ -166,11 +167,12 @@
   <script src="vault.js?v=611149cb6c1c"></script>
   <script src="apps.js?v=a515b2d31d05"></script>
   <script src="savings.js?v=f01ac03ead1e"></script>
-  <script src="travel-art.js?v=5314ad7279dc"></script>
-  <script src="travel.js?v=fb936e210d03"></script>
+  <script src="travel-art.js?v=f6873da7ceb7"></script>
+  <script src="drift.js?v=cb11e3afd79d"></script>
+  <script src="travel.js?v=5b7a488a5d03"></script>
   <script src="money.js?v=6b1cd7148ca9"></script>
-  <script src="app.js?v=6405fac0a977"></script>
+  <script src="app.js?v=28fd07e4e40c"></script>
 <script src="pickers.js?v=a31dbffb5790"></script>
-<script src="mobile.js?v=6302880be89a"></script>
+<script src="mobile.js?v=f6575c3973c6"></script>
 </body>
 </html>

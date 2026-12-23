@@ -277,8 +277,11 @@
     return `<option value="">${none}</option>${g('You have', xs.filter(a => !isLiab(a)))}${g('You owe', xs.filter(isLiab))}`;
   }
 
-  $('#exportBtn').onclick = () => {
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  $('#exportBtn').onclick = async () => {
+    let backup;
+    try { backup=await travelPhotos.backup(db); }
+    catch { return toast('Export failed','Could not read all photos. Check storage and retry.'); }
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `marginalia-${new Date().toISOString().slice(0, 10)}.json` });
     a.click(); URL.revokeObjectURL(a.href);
     toast('Exported', 'Your brain, in JSON form.');
@@ -288,11 +291,15 @@
     try {
       const data = JSON.parse(await file.text());
       if (!Array.isArray(data.notes) || !Array.isArray(data.tasks)) throw new Error('Missing notes or tasks arrays.');
-      const prev = db; db = normalize(data); save(); render();
+      const next = normalize(data);
+      await travelPhotos.restore(next);
+      const prev = db; db = next;
+      if(save()===false){ db=prev; travelPhotos.discard(next.trips); return; }
+      render();
       toast('Imported', `${plural(data.notes.length, 'note')}, ${plural(data.tasks.length, 'task')}.`, [{ label: 'Undo', fn: () => { db = prev; save(); render(); } }], 8000);
     } catch (err) {
       console.error('Marginalia: import failed', err);
-      toast('Import failed', 'That file doesn’t look like a Marginalia export.');
+      toast('Import failed', 'Check your backup file and available photo storage.');
     }
     e.target.value = '';
   };
@@ -2137,6 +2144,7 @@ page.onclick=e=>{
   const displayName=()=>{if(document.title.endsWith('Marginalia'))document.title=document.title.replace(/Marginalia$/,'gentle summer')};
   new MutationObserver(displayName).observe($('title'),{childList:true});
   $('#finNav [data-view="vouchers"]').parentElement.insertAdjacentHTML('afterend','<li><a href="#/referrals" data-view="referrals"><span>App savings</span></a></li>');
+  const TRAVEL_ONLY = document.body.classList.contains('v2');
   const FIN_VIEWS = ['referrals', 'accounts', 'money', 'subs', 'assets', 'coupons', 'vouchers', 'plate'];
   function setMode(mode) {
     document.body.dataset.mode = mode;
@@ -2151,9 +2159,20 @@ page.onclick=e=>{
   }
   function render0() {
     window.closeMoneyBooks?.();
-    const [, view = 'today', a, b] = location.hash.split('/');
+    const [, view = TRAVEL_ONLY?'travel':'today', a, b] = location.hash.split('/');
     $$('#nav a').forEach(x => x.classList.toggle('active', x.dataset.view === view));
     setMode(FIN_VIEWS.includes(view) ? 'finance' : 'life');
+    if (TRAVEL_ONLY) {
+      document.title='Drifted · gentle summer';
+      if(view!=='travel'){
+        const link=$$('a[data-view]').find(x=>x.dataset.view===view);
+        const label=link?.querySelector('span')?.textContent || 'Gentle Summer';
+        document.title=label+' · gentle summer';
+        main.innerHTML=`<section class="tr-page tr-soon"><h1><span>${esc(label)}</span>Coming soon</h1>
+          <a class="tr-primary" href="#/travel">Back to trips</a></section>`;
+        return;
+      }
+    }
     if (FIN_VIEWS.includes(view) && view !== 'accounts') processDues();
     if (view === 'notebooks') { if (a) viewNotes(b, a); else viewNotebooks(); }
     else if (view === 'accounts') viewAccounts();
@@ -2181,7 +2200,7 @@ page.onclick=e=>{
     else if (view === 'calendar') viewCalendar();
     else if (view === 'tasks') viewTasks(a || 'all', b ? decodeURIComponent(b) : '');
     else viewToday();
-    updateFoot();
+    if(!TRAVEL_ONLY)updateFoot();
   }
   addEventListener('hashchange', () => {
 
@@ -2219,7 +2238,7 @@ page.onclick=e=>{
     save();
     const over = db.tasks.filter(isOver).length;
     document.title = (over ? `(${over}) ` : '') + 'Marginalia';
-    updateFoot();
+    if(!TRAVEL_ONLY)updateFoot();
   }
 
   function updateFoot() {
@@ -2286,6 +2305,7 @@ page.onclick=e=>{
   applyKeys();
 
   addEventListener('keydown', e => {
+    if(TRAVEL_ONLY)return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e' && /^#\/(notes|notebooks\/)/.test(location.hash)) {
       e.preventDefault(); previewMode = !previewMode; render(); return;
     }
@@ -2338,9 +2358,10 @@ page.onclick=e=>{
   });
 
   // ---------------------------------------------------------------- boot
-  if (!location.hash) history.replaceState(null, '', '#/today');
+  if (!location.hash || location.hash==='#/') history.replaceState(null, '', TRAVEL_ONLY?'#/travel':'#/today');
   syncNotifyBtn();
   render();
+  if(TRAVEL_ONLY)return;
   checkReminders();
   setInterval(checkReminders, 15000);
   setInterval(() => { if (location.hash.startsWith('#/today')) { /* refresh relative times without stealing focus */ if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName) && !$('#quickInput')?.value && !$('#qDate')?.value && !$('#qTime')?.value) render(); } }, 60000);

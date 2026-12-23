@@ -1,7 +1,7 @@
 // Shipped with the offline shell. Destinations, dates and plan names stay local.
 // Ideas are editable starting points. Only Create trip writes to the notebook.
 window.travelArt = {
-  covers:['Coast','City','Sky','Hills','Lake','Palms','Peaks','Temple','Falls'],
+  covers:['Dusk','Coast','City','Sky','Hills','Lake','Palms','Peaks','Temple','Falls','Isle'],
   ideas:[
     {place:'Bali',country:'Indonesia',days:5,cover:'Coast',tags:'#IslandLife  #Beaches'},
     {place:'Cappadocia',country:'Türkiye',days:3,cover:'Sky',tags:'#Balloons  #Sunrise'},

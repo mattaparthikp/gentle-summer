@@ -4,11 +4,10 @@
   const toc = $('nav.toc'), shell = $('.shell'), mobile = matchMedia('(max-width:980px)');
   const more = $('#mobileMenu'), install = $('#installHelp'), dock = $('#mobileDock');
   const tabs = [
-    ['today','Today','M3 16h18M5 20h14M6 16a6 6 0 0 1 12 0M12 4v2M4 8l1.5 1.5M20 8l-1.5 1.5'],
-    ['tasks/all','Tasks','M3 6l2 2 4-5M12 6h9M3 15l2 2 4-5M12 15h9'],
-    ['notes','Notes','M5 3h15v18H5zM3 8h4M3 16h4M10 8h6M10 12h5'],
+    ['travel','Trips','M3 10 12 2l9 8M5 9v12h5v-7h4v7h5V9'],
+    ['travel/journal','Journal','M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-4z'],
     ['money','Money','M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8M21 12h-5a2 2 0 0 0 0 4h5z'],
-    ['','More','M4 6h16M4 12h16M4 18h16']
+    ['','More','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z']
   ];
   for(const [path,name,d] of tabs){
     const item=document.createElement(path?'a':'button');
@@ -23,6 +22,9 @@
   // The same icons appear on the dock and the section sheet.
   const paths = {
     ...Object.fromEntries(tabs.map(([path,,d])=>[path.split('/')[0],d])),
+    today:'M4 17h16M6 21h12M6 17a6 6 0 0 1 12 0M12 3v3M4 7l2 2m14-2-2 2',
+    notes:'M5 3h15v18H5zM3 8h4M3 16h4M10 8h6M10 12h5',
+    tasks:'M3 6l2 2 4-5M12 6h9M3 15l2 2 4-5M12 15h9',
     accounts:'M3 9l9-6 9 6H3M5 12v6m5-6v6m4-6v6m5-6v6M3 21h18',
     subs:'M4 8a9 9 0 1 1 0 8M4 3v5h5M12 7v5l3 2',
     assets:'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9',
@@ -53,8 +55,7 @@
   let previous;
   function sync(){
     const route=location.hash.split('/')[1]||'today';
-    const match=tabs.findIndex(([path])=>path.split('/')[0]===route);
-    const index=match<0?4:match;
+    const index=route==='travel'?(location.hash.split('/')[2]==='journal'?1:0):route==='money'?2:3;
     dock.style.setProperty('--tab',index);
     Array.from(dock.children).forEach((el,i)=>{
       if(i===index)el.setAttribute('aria-current','page');
@@ -153,6 +154,12 @@
   const updateConnection=()=>$('#offlineFlag').hidden=navigator.onLine;
   addEventListener('online',updateConnection);addEventListener('offline',updateConnection);updateConnection();
   const installButton=$('#homeInstall');
+  installButton.textContent='Install app';
+  more.querySelector('.menu-head').insertBefore(installButton,$('#closeMenu'));
+  more.querySelector('b').append($('#offlineFlag'));
+  const mast=$('.phone-top a');
+  mast.className='drift-brand';
+  document.body.insertBefore(mast,dock);
   if(!document.querySelector('link[rel=manifest]'))return;
   const standalone=matchMedia('(display-mode: standalone)');
   function updateInstall(){installButton.hidden=standalone.matches||!!navigator.standalone}
