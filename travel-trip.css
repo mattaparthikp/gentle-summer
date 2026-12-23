@@ -1,1 +1,79 @@
-/* STUB pending 03-screens/travel-trip.md */
+.tr-banner{display:grid;grid-template-columns:minmax(0,1fr) 42%;align-items:center;overflow:hidden;background:var(--paper);color:var(--evergreen);border-radius:12px 12px 0 0;border:1px solid var(--rule);border-bottom:none}
+.tr-banner>div{padding:20px}
+#main .tr-banner h1{font-size:32px;margin:5px 0}
+.tr-banner>span,.tr-banner>div>span{font-size:12px}
+.tr-banner svg{min-height:112px;max-height:156px}
+.tr-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-top:1px dashed var(--line);border-radius:0 0 12px 12px;background:var(--surface);padding:10px 0}
+.tr-summary span{padding:0 15px;font-size:11px;color:var(--muted)}
+.tr-summary b{display:block;font:600 14px var(--sans);color:var(--ink);margin-top:3px}
+.tr-summary span+span{border-left:1px solid var(--rule)}
+.tr-tabs,.tr-shortcuts{display:flex;align-items:stretch;margin:10px 0 12px}
+.tr-tabs{border-bottom:1px solid var(--line)}
+.tr-tabs a,.tr-shortcuts button{flex:1;min-height:42px;font:500 13px var(--sans);color:var(--muted);border-bottom:2px solid transparent}
+.tr-tabs a[aria-current]{color:var(--accent);border-color:var(--accent)}
+.tr-sections{display:grid;gap:10px;grid-template-columns:1fr 1fr;align-items:start}
+.tr-sections section:last-child{grid-column:1/-1}
+.tr-section{min-width:0;overflow:hidden;padding:0 14px}
+.tr-section header,.tr-road header{min-height:46px}
+.tr-section header>svg{color:var(--accent)}
+.tr-page .tr-add{margin-left:auto;gap:3px}
+.tr-add svg{width:16px}
+.tr-page .tr-empty,.tr-page .tr-row{display:flex;width:100%;gap:10px;align-items:center;border-top:1px solid var(--rule)}
+.tr-page .tr-row{gap:2px}
+.tr-page .tr-empty{color:var(--muted);font-size:12px;justify-content:space-between;text-align:left;min-height:44px}
+.tr-row button[data-edit]{flex:1;min-width:0;text-align:left;justify-content:space-between;padding:10px 0;min-height:54px}
+.tr-row [data-edit] .tr-info{flex:1;min-width:0}
+.tr-row [data-edit] .tr-symbol{margin-right:4px}
+.tr-row button strong{display:block;font-weight:500}
+.tr-price{text-align:right;max-width:39%;font-weight:600;flex:none}
+.tr-price small{font-size:10px}
+.tr-row .tr-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tr-row .tr-check{width:36px;flex:none;color:var(--line)}
+.tr-check svg{border:1px solid var(--line);border-radius:5px;color:transparent}
+.tr-done .tr-check svg{color:var(--surface);background:var(--sea);border-color:var(--sea)}
+.tr-done strong{color:var(--sea)}
+.tr-symbol{color:var(--evergreen);background:var(--faint);border-radius:7px;width:31px;height:31px;display:grid;place-items:center;flex:none}
+.tr-page .tr-shortcuts{padding:0 6px}
+.tr-shortcuts button{font-size:12px;border:0;color:var(--ink);white-space:nowrap;min-height:46px}
+.tr-shortcuts svg{color:var(--sea)}
+.tr-road{max-width:660px;margin:0 auto;position:relative;padding-left:26px}
+.tr-road section{position:relative;padding-bottom:12px}
+.tr-road section{scroll-margin-top:65px}
+.tr-road section:before{content:"";position:absolute;left:-20px;top:0;bottom:0;width:2px;background:var(--line)}
+.tr-road section:first-child:before{top:23px}
+.tr-road section:last-child{padding-bottom:0}
+.tr-road section:last-child .tr-marker:last-child:before,.tr-road section:last-child .tr-open:before{content:"";position:absolute;left:-20px;top:50%;bottom:0;width:2px;background:var(--bg)}
+.tr-road section:last-child .tr-open:before{top:23px}
+.tr-road [data-day-menu]{gap:2px}
+.tr-road [data-day-menu] svg{width:15px;transform:rotate(90deg);color:var(--muted)}
+.tr-jump button{width:100%;justify-content:space-between;border-bottom:1px solid var(--rule)}
+.cal .tr-week{display:flex;gap:8px;align-items:center;min-height:42px;border-top:1px solid var(--line);color:var(--accent);font:13px var(--sans)}
+.tr-week b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+.tr-week span{margin-left:auto;flex:none;font-size:11px;color:var(--muted)}
+.tr-road header,.tr-marker{position:relative}
+.tr-road header:after,.tr-marker:after{content:"";position:absolute;left:-26px;top:50%;width:14px;height:14px;transform:translateY(-50%);background:var(--accent);border-radius:50%;box-shadow:0 0 0 3px var(--bg)}
+.tr-road header:after{z-index:1}
+.tr-marker:after{background:var(--surface);border:2px solid var(--sea);width:10px;height:10px;box-sizing:border-box;left:-24px;box-shadow:0 0 0 2px var(--bg)}
+.tr-marker:has(.tr-done):after{background:var(--sea)}
+.tr-marker .tr-row{background:var(--surface);padding:0 11px;border:1px solid var(--rule);border-radius:8px}
+.tr-marker [data-edit]>svg{width:14px;margin:0 4px}
+.tr-road .tr-leg{font-size:11px;min-height:31px;color:var(--sea);padding:0 9px;position:relative}
+.tr-open{font-size:12px;color:var(--muted);padding-bottom:3px}
+@media(max-width:740px){
+ .tr-banner>div{padding:13px}
+ #main .tr-banner h1{font-size:24px}
+ .tr-banner>div>span{font-size:11px}
+ .tr-banner svg{min-height:96px;max-height:112px}
+ .tr-sections{grid-template-columns:minmax(0,1fr)}
+ .tr-section{padding:0 12px}
+ .tr-summary span{padding:0 10px}
+ .tr-summary b{font-size:13px}
+ .tr-shortcuts button{gap:4px}
+}
+@media(max-width:380px){
+ .tr-shortcuts button{font-size:11px}
+ .tr-shortcuts .tr-icon{width:15px}
+ .tr-section{padding:0 9px}
+ .tr-section header{gap:5px}
+ .tr-row{gap:6px}
+}
