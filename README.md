@@ -6,7 +6,9 @@ A personal notebook for tasks, notes, travel, watchlists and finances. The brows
 
 **[Continue in a new chat](HANDOFF.md)** for the latest checkpoint, a ready-to-paste prompt, screen dependencies, open decisions and verification steps.
 
-**v1.0.1** ships the [illustrated Money dashboard](https://gentlesummer.com/#/money), compact transaction editor, monthly budgets and discount tracking. See [Money and savings](#money-and-savings) for usage and the [release checkpoint](HANDOFF.md#money-release-v101) for the source and Pages commits. Continue development on `preview/mobile-refinement`.
+**v1.0.2** adds [Travel](https://gentlesummer.com/#/travel) with illustrated destinations, a day-by-day itinerary, distances between stops and payments linked to Money. See the [Travel guide](#travel) and [release checkpoint](HANDOFF.md#travel-release-v102).
+
+**v1.0.1** introduced the [illustrated Money dashboard](https://gentlesummer.com/#/money), compact transaction editor, monthly budgets and discount tracking. See [Money and savings](#money-and-savings) for usage and the [release checkpoint](HANDOFF.md#money-release-v101) for the source and Pages commits. Continue development on `preview/mobile-refinement`.
 
 The application is called **gentle summer**. The solution, .NET namespace and local storage keys still use Marginalia. Keep those names stable so existing installations find their data.
 
