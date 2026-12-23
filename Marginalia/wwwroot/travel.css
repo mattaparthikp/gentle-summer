@@ -1,1 +1,81 @@
-/* STUB pending 03-screens/travel-home.md */
+/* Travel · small type, full-height targets, native controls inside the dialog. */
+#main .tr-page{--evergreen:#235650;--sea:#276b64;--paper:#fcf3df;--rule:color-mix(in srgb,var(--line) 74%,transparent);max-width:870px;margin:0 auto;padding:28px 0 32px;min-width:0;font:13px/1.4 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+[data-theme=dark] #main .tr-page{--evergreen:#a7dacb;--sea:#9cd3bf;--paper:#252820;color-scheme:dark}
+.tr-page [hidden]{display:none!important}
+.tr-page :is(button,a){display:inline-flex;gap:6px;align-items:center;justify-content:center;background:none;border:0;color:inherit;font:inherit;text-decoration:none;padding:0;cursor:pointer}
+.tr-page button{min-height:40px}
+.tr-page .tr-primary{min-height:40px;padding:0 15px;background:var(--ink);color:var(--surface);font-weight:500;border-radius:7px}
+.tr-page :is(a,button):active{opacity:.7}
+.tr-page :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tr-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tr-page .tr-top,.tr-page header,.tr-page footer{display:flex;align-items:center;gap:9px}
+.tr-page .tr-top{justify-content:space-between;min-height:46px;margin-bottom:12px}
+.tr-page .tr-top a{min-height:42px}
+.tr-top button:not(.tr-primary),.tr-page .tr-add{font-weight:500;color:var(--accent);font-size:12px}
+#main .tr-page :is(h1,h2){font:500 29px/1.18 var(--serif);color:inherit;letter-spacing:-.035em;margin:0}
+#main .tr-page h2{font-size:20px}
+.tr-page small{display:block;font:11.5px/1.4 var(--sans);color:var(--muted)}
+.tr-print{display:block;width:100%;height:100%}
+[data-theme=dark] .tr-print{filter:brightness(.78) saturate(.85)}
+.tr-page :is(.tr-caption,.tr-intro,.tr-banner)>small,.tr-banner>div>small{font:10px/1.45 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--sea)}
+.tr-page :is(.tr-section,.tr-ticket,.tr-welcome,.tr-shortcuts,.tr-sheet){border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink)}
+body:has(.tr-sheet[open]){overflow:hidden}
+#main .tr-sheet{width:min(460px,96vw);max-height:93dvh;padding:0 18px;margin:auto;overscroll-behavior:contain;box-shadow:none}
+.tr-sheet::backdrop{background:#14191266;backdrop-filter:blur(3px)}
+.tr-sheet header,.tr-sheet footer{position:sticky;background:var(--surface);z-index:1}
+.tr-sheet header{justify-content:space-between;top:0;padding:6px 0;border-bottom:1px solid var(--rule)}
+.tr-sheet header button{width:40px;margin-right:-10px}
+.tr-sheet footer{bottom:0;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
+.tr-sheet footer .tr-primary{flex:1;min-height:44px}
+.tr-sheet .tr-remove,.tr-sheet [role=alert]{color:var(--red)}
+.tr-sheet .tr-remove{padding:0 12px}
+.tr-sheet :is(form,details[open],.tr-payment,.tr-dist){display:grid;gap:10px;min-width:0}
+.tr-sheet form{margin:0;padding-top:12px}
+.tr-sheet fieldset{min-width:0;margin:0;border:0;padding:0}
+.tr-sheet :is(label,legend,summary){display:block;font:500 12px/1.35 var(--sans);color:var(--muted);min-width:0}
+.tr-sheet summary{color:var(--accent);cursor:pointer;padding:10px 0;display:list-item}
+.tr-sheet [open] label{margin:0}
+.tr-hits:empty{display:none}
+.tr-sheet p{margin:0}
+.tr-sheet .pk-native{position:static!important;width:100%!important;height:40px!important;opacity:1!important;pointer-events:auto!important;clip:auto}
+.tr-sheet :is(input:not([type=radio]),select,textarea){display:block;box-sizing:border-box;width:100%;height:40px;max-width:100%;min-width:0;min-height:0;margin:4px 0 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:14px/1.25 var(--sans);box-shadow:none;text-overflow:ellipsis}
+.tr-sheet textarea{height:auto;resize:vertical}
+.tr-sheet :is(input,select,textarea):focus{outline:1px solid var(--accent);outline-offset:-1px}
+.tr-pair,.tr-find,.tr-covers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px}
+.tr-pair:has(>[hidden]){grid-template-columns:1fr}
+.tr-covers{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tr-covers legend{margin:0 0 6px}
+.tr-covers label{position:relative;cursor:pointer;text-align:center;padding-bottom:3px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tr-covers input{position:absolute;opacity:0}
+.tr-covers label:has(:checked){border-color:var(--accent);outline:1px solid var(--accent);color:var(--accent);background:var(--accent-soft)}
+.tr-covers label:focus-within{outline:2px solid var(--accent)}
+.tr-covers svg{height:auto;margin-bottom:3px}
+.tr-sheet .tr-money,.tr-sheet .tr-cancel,.tr-sheet .tr-find button{color:var(--accent);min-height:40px}
+.tr-sheet .tr-find{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.tr-find button{padding-inline:10px;background:var(--accent-soft);border-radius:7px}
+.tr-find button:disabled{opacity:.5;cursor:default}
+.tr-dist small a{text-decoration:underline;display:inline}
+.tr-dist output,.tr-effect{color:var(--sea)}
+.tr-hits button{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);padding-block:6px;font-size:12px}
+.tr-hits{max-height:145px;overflow:auto}
+@media(max-width:980px){
+ #main .tr-page{padding:4px 0 20px}
+ #main .tr-page h1{font-size:24px}
+ #main .tr-page h2{font-size:18px}
+ .tr-page .tr-top{margin-bottom:6px}
+ .tr-top .tr-primary{min-height:36px;padding-inline:12px}
+}
+@media(max-width:600px){
+ #main .tr-sheet{margin:auto 0 0;max-width:none;width:100%;border-radius:15px 15px 0 0;padding:0 15px;border-width:1px 0 0}
+ .tr-sheet :is(form,.tr-payment){gap:8px}
+ .tr-sheet .tr-pair{gap:8px}
+ .tr-sheet :is(input:not([type=radio]),select,textarea){padding-inline:6px;font-size:13px}
+}
+@supports (-webkit-touch-callout:none){
+ .tr-page .tr-sheet :is(input:not([type=radio]),select,textarea){font-size:16px}
+}
+@media(hover:hover){
+ .tr-page :is(button:not(.tr-primary),.tr-top a,.tr-tabs a):hover{color:var(--accent)}
+ .tr-page .tr-primary:hover{background:var(--accent);color:white}
+ .tr-page .tr-ticket:hover{border-color:var(--accent)}
+}

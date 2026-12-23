@@ -1,4 +1,27 @@
-/* STUB pending 03-screens/travel-home.md */
-
-.wm-frame {max-width:740px;margin:1rem auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
-.sdc-shape {vertical-align:middle;margin-right:1em;fill:currentColor}.sdc-shape.none {visibility:hidden}
+.tr-page .tr-welcome{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;background:var(--paper);color:var(--evergreen)}
+.tr-welcome .tr-picture{grid-column:2;grid-row:1;min-height:220px}
+.tr-picture svg{object-fit:cover}
+.tr-intro{align-self:center;padding:24px 9%}
+#main .tr-intro h2{margin:6px 0;font-size:32px}
+.tr-intro p{margin:0 0 17px;max-width:32ch;line-height:1.55}
+.tr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,335px),1fr));gap:13px}
+.tr-page .tr-ticket{display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:1fr auto;text-align:left;overflow:hidden;gap:0;align-items:stretch}
+.tr-ticket .tr-view{position:relative}
+.tr-view svg{position:absolute;inset:0}
+.tr-ticket .tr-caption{display:grid;align-content:center;gap:6px;padding:13px 14px;min-height:110px}
+#main .tr-caption h2{font-size:23px}
+.tr-caption>span{font-size:12px;color:var(--muted)}
+.tr-ticket .tr-stub{display:flex;align-items:center;grid-column:1/-1;gap:8px;border-top:1px dashed var(--line);padding:9px 13px;font-size:12px}
+.tr-stub i{width:3px;height:3px;border-radius:50%;background:var(--muted)}
+.tr-stub b{margin-left:auto;font-weight:500;color:var(--sea)}
+.tr-stub svg{width:14px}
+@media(max-width:660px){
+ .tr-page .tr-welcome{display:block;margin-top:5px}
+ .tr-welcome .tr-picture{min-height:0}
+ .tr-intro{padding:20px}
+ #main .tr-intro h2{font-size:28px}
+ .tr-list{gap:10px}
+ .tr-ticket .tr-caption{min-height:94px;padding:11px}
+ #main .tr-caption h2{font-size:21px}
+ .tr-stub{font-size:11px}
+}

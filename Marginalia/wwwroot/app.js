@@ -1121,7 +1121,6 @@ function bindEditor(n,book,rerender) {
 function mount(fn){
  main.innerHTML='<div class="fade">'+fn()+'</div>';
 }
-const viewTravel=()=>travelScreen();
 const viewAssets=()=>mount(financeView),viewSubs=viewAssets,viewCoupons=viewAssets,viewPlate=viewAssets;
 function makeTask(parsed){
  return {...parsed,id:uid(),created:Date.now(),remind:!!parsed.due,done:false,notified:false,blockedBy:[],subs:[]};
@@ -1150,7 +1149,6 @@ function addEntry(k,x,id){
    if(x.cover)item.poster=x.cover;
    db.watched.push({...item,watchedAt:Date.now(),count:1});
   }break;
- case 'trips':db.trips.push({...x,place:x.name});break;
  case 'grocery':db.grocery.items.push(x);break;
  case 'subs':{
   if(!x.due)return toast('Choose a renewal date.');
@@ -1176,7 +1174,6 @@ function addEntry(k,x,id){
   x.tab=arg||'bus';
   if(Array.isArray(db.apps))db.apps.push(x);
   else {db.apps??={bus:[],hotel:[]};const groups=db.apps[x.tab==='hotel'?'hotel':'bus']??=[];let g=groups.find(g=>g.g==='Saved');if(!g)groups.push(g={g:'Saved',apps:[]});g.apps.push(x)}break;
- case 'plans':(db.plans??=[]).push({...x,parent:arg,tab:tripTab(sub)});break;
  default:(db[k]??=[]).push(x);
  }
  const stored=save();
@@ -1265,6 +1262,7 @@ function viewCalendar() {
       </div>
       <nav class="cal-nav"><button data-w="-1" aria-label="Previous week">←</button><button data-w="0">This week</button><button data-w="1" aria-label="Next week">→</button></nav>
     </header>
+    ${window.travelWeek(db,isoDay(ws),isoDay(we),esc)}
     ${cards ? `<ol class="cal-next">${cards}</ol>` : ''}
     <div class="cal-grid" style="--px:${PX}px;--rows:${H1 - H0}">
       <div class="cal-days"><span></span>${days.map(d => `<span class="${d === sod ? 'today' : ''}"><small>${weekday(d)}</small><b>${new Date(d).getDate()}</b></span>`).join('')}</div>
@@ -1333,15 +1331,6 @@ function dish(){
  const id='dish-'+uid();
  return `<div aria-hidden="true" class="gs-place"><svg class="cutl fork" viewBox="0 0 24 150"><path d="M4 12V43Q12 60 20 43V12M12 12V138"/></svg><svg class="dish" viewBox="0 0 100 100"><defs><radialGradient id="${id}"><stop stop-color="var(--surface)"/><stop offset=".75" stop-color="var(--faint)"/><stop offset=".9" stop-color="var(--surface)"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${id})" stroke="var(--line)"/></svg><svg class="cutl spoon" viewBox="0 0 24 150"><ellipse cx="12" cy="33" rx="10" ry="22"/><path d="M12 55V138"/></svg></div>`;
 }
-function boarding(x){
- return Number.isFinite(x.readiness)?'<span class="bp-ring">'+ring(x.readiness,100)+'</span>':'';
-}
-function thread(trips){
- if(trips.length<2)return '';
- const w=300,H=36;
- return `<svg width="100%" height="36" aria-hidden="true" viewBox="0 0 ${w} ${H}"><path class="th-p" stroke="#b45143" fill="none" d="M6 18 C100 -25 200 61 294 18"/>${trips.map((_,i)=>{const t=i/(trips.length-1);return `<circle cx="${6+282*t+18*t*t-12*t*t*t}" cy="${18+129*t*(1-t)*(2*t-1)}" r="3" fill="#b45143"/>`}).join('')}</svg>`;
-}
-
 // ---- lookup: iTunes (films), TVMaze (series), Jikan / MyAnimeList (anime). All keyless + CORS-friendly.
 const lookCache = new Map();
 const getJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
@@ -1888,133 +1877,6 @@ function viewWatched(){
   if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();active=(active+(e.key==='ArrowDown'?1:-1)+results.length)%results.length;paint()}
  };
 }
-const LAND_URL = 'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_110m_land.geojson';
-const prj = ([lon, lat]) => `${(lon + 180).toFixed(1)} ${(90 - lat).toFixed(1)}`;
-async function landPath() {
-  let d = localStorage.getItem('marginalia.land');
-  if (d) return d;
-  const gj = await (await fetch(LAND_URL)).json();
-  const ring = r => 'M' + r.map(prj).join('L') + 'Z';
-  d = gj.features.flatMap(f => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)
-    .map(poly => poly.map(ring).join('')).join('');
-  try { localStorage.setItem('marginalia.land', d); } catch { }
-  return d;
-}
-
-// Pace both Nominatim consumers together, including country retries.
-const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-let queue=Promise.resolve(),nextGeo=0;
-function requestPlace(url){
- const run=queue.then(async()=>{
-  await sleep(Math.max(0,nextGeo-Date.now()));
-  if(location.hash!=='#/travel')throw Error('Left travel');
-  nextGeo=Date.now()+1100;
-  return window.fetch(url);
- });
- queue=run.catch(()=>{});
- return run;
-}
-const travelScreen=((fetch)=>{
-const geoCache = () => (db.settings.geo ||= {});
-async function geocode(q) {
-  const k = q.trim().toLowerCase(), c = geoCache();
-  if (!k) return null;
-  if (k in c && c[k]) return c[k];
-  try {
-    const look = async s => (await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(s)}`)).json())[0];
-    let r = await look(q);
-    if (!r && q.includes(',')) r = await look(q.split(',').pop());
-    c[k] = r ? [+r.lat, +r.lon] : null;
-  } catch { return null; }
-  save();
-  return c[k];
-}
-const tripQ = t => [t.place, t.country].filter(Boolean).join(', ');
-const tripGeo = t => geoCache()[tripQ(t).trim().toLowerCase()] || null;
-const homeQ = () => db.settings.home || 'Hyderabad, India';
-const homeGeo = () => geoCache()[homeQ().trim().toLowerCase()] || null;
-
-// ---- area silhouettes: boundary of the place (Nominatim polygon), fitted into a 100x100 box, cached
-const SHAPE_KEY = 'marginalia.shapes2';
-const shapes = () => { try { return JSON.parse(localStorage.getItem(SHAPE_KEY)) || {}; } catch { return {}; } };
-function fitShape(geom) {
-  const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : null;
-  if (!polys) return null;
-  const rings = polys.map(p => p[0]).filter(r => r.length > 3);
-  const pts = rings.flat(), lat0 = pts.reduce((s, p) => s + p[1], 0) / pts.length, cx = Math.cos(lat0 * Math.PI / 180);
-  const xs = pts.map(p => p[0] * cx), ys = pts.map(p => -p[1]);
-  const x0 = Math.min(...xs), y0 = Math.min(...ys), s = 92 / Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0, 1e-6);
-  const ox = (100 - (Math.max(...xs) - x0) * s) / 2, oy = (100 - (Math.max(...ys) - y0) * s) / 2;
-  return rings.map(r => {
-    const step = Math.max(1, Math.floor(r.length / 160));
-    return 'M' + r.filter((_, i) => i % step === 0).map(([lo, la]) => `${(ox + (lo * cx - x0) * s).toFixed(1)} ${(oy + (-la - y0) * s).toFixed(1)}`).join('L') + 'Z';
-  }).join('');
-}
-async function shapeOf(q) {
-  const k = q.trim().toLowerCase(), c = shapes();
-  if (k in c) return c[k];
-  const look = async s => (await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&polygon_geojson=1&polygon_threshold=0.005&q=${encodeURIComponent(s)}`)).json())[0];
-  let d = null;
-  try {
-    let r = await look(q);
-    d = r && fitShape(r.geojson);
-    if (!d && r) { await new Promise(r => setTimeout(r, 1100)); const s = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=5&polygon_geojson=1&polygon_threshold=0.005&lat=${r.lat}&lon=${r.lon}`)).json(); d = s && s.geojson && fitShape(s.geojson); }
-  } catch { return null; }
-  c[k] = d || '';
-  try { localStorage.setItem(SHAPE_KEY, JSON.stringify(c)); } catch { }
-  return c[k];
-}
-async function hydrateShapes() {
-  for (const el of $$('.sdc-shape[data-q]')) {
-    if (el.querySelector('path') || !document.contains(el)) continue;
-    const known = el.dataset.q.trim().toLowerCase() in shapes();
-    const d = await shapeOf(el.dataset.q);
-    if (d) el.innerHTML = `<path d="${d}"/>`; else el.classList.add('none');
-    if (!known) await new Promise(r => setTimeout(r, 1100));
-  }
-}
-
-// STUB 03. Compact world and destination views pending travel-home.md.
-async function hydrateWorld(all,frame){
- let changed=false;
- for(const q of new Set([homeQ(),...all.map(tripQ)])){
-  if(!frame.isConnected||location.hash!=='#/travel')return;
-  const known=geoCache()[q.trim().toLowerCase()];
-  if(await geocode(q)&&!known)changed=true;
-  await sleep(1100);
- }
- if(changed&&frame.isConnected&&location.hash==='#/travel')viewTravel();
-}
-return function(){
- mount(travel);
- const frame=$('.wm-frame');if(!frame)return;
- const all=db.trips.map(t=>({...t,place:t.place||t.name})).filter(t=>!/^planned$/i.test(t.status));
- const home=homeGeo(),point=([lat,lon])=>prj([+lon,+lat]);
- const pin=(p,label)=>p?`<circle cx="${point(p).split(' ')[0]}" cy="${point(p).split(' ')[1]}" r="2" fill="#b45143"><title>${esc(label)}</title></circle>`:'';
- frame.innerHTML=`<svg viewBox="0 0 360 180" width="100%" role="img" aria-label="Trip map"><path class="wm-land" fill="currentColor" fill-opacity=".17"/>${pin(home,homeQ())}${all.map(t=>{
-  const p=tripGeo(t);
-  return (p&&home?`<path d="M${point(home)}L${point(p)}" stroke="#b45143" stroke-width=".6" fill="none"/>`:'')+pin(p,t.place);
- }).join('')}</svg>`;
- landPath().then(d=>$$('.wm-land').forEach(el=>el.setAttribute('d',d))).catch(()=>{});
- for(const el of $$('.sdc-shape')){
-  const coords=geoCache()[el.dataset.q.trim().toLowerCase()];
-  el.nextElementSibling.textContent=coords?coords.map(x=>Number(x).toFixed(2)).join(', '):'Locating…';
- }
- hydrateWorld(all,frame);hydrateShapes();
-};
-})(requestPlace);
-function tripTab(tab){return tab==='itinerary'?'days':tab==='packing'?'pack':tab||'story'}
-function travel(){const [,arg,sub]=bindRoute();
-
- const trip=db.trips.find(x=>x.id===arg);
- if(!trip)return title('Wanderlog','Elsewhere')+form('trips',field('name','Destination')+field('country','Country')+field('due','Departure','date')+field('status','Status',['Planned','Ongoing','Past'])+field('budget','Budget ₹','number'))+
- '<div class="wm-frame"></div>'+thread(db.trips)+list(db.trips,x=>boarding(x)+`<svg class="sdc-shape" width="52" viewBox="0 0 100 100" data-q="${esc([x.place||x.name,x.country].filter(Boolean).join(', '))}"></svg><small></small>`+row((x.place||x.name)+' · '+x.status,link('travel/'+x.id,'Open')));
- const tab=tripTab(sub);
- return title('Wanderlog',trip.name,trip.status+' · '+money(trip.budget||0))+
- link('travel','All trips')+['story','days','spend','pack'].map(k=>link('travel/'+arg+'/'+k,k)).join('')+
- form('plans',field('name','Item')+(tab==='spend'?field('amount','Cost ₹','number'):''))+
- list((db.plans||[]).filter(x=>x.parent===arg&&tripTab(x.tab)===tab),x=>row(x.name,x.amount?money(x.amount):''));
-}
 const amount=field('amount','Amount ₹','number'),nameField=field('name','Name');
 const sum=items=>items.reduce((total,x)=>total+Number(x.amount),0);
 const cash=n=>money(n,Number.isInteger(n)?0:2);
@@ -2377,7 +2239,8 @@ page.onclick=e=>{
     else if (view === 'vault') window.viewVault(main, db, save);
     else if (view === 'referrals') window.viewReferrals(main, db.referrals, a, {esc,uid,save,toast,today});
     else if (view === 'apps') window.viewApps(main, db, save, a);
-    else if (view === 'travel') { try { viewTravel(a, b); } catch (err) { console.error(err); main.innerHTML = `<pre style="white-space:pre-wrap;color:#b3261e;padding:24px">${esc(err.stack || err)}</pre>`; } }
+    else if (view === 'travel') window.mountTravel({main,db,uid,esc,cash,today,fromIso,
+      addTxn,removeTxn,accOpts,accById,save,render,toast,spines:SPINES},a,b);
     else if (view === 'subs') viewSubs();
     else if (view === 'money') {
       const ctx={main,db,uid,esc,cash,today,fromIso,ledgerRows,addTxn,applyTxn,save,render,accOpts};
@@ -2393,12 +2256,9 @@ page.onclick=e=>{
     else viewToday();
     updateFoot();
   }
-  let lastHash = location.hash;
   addEventListener('hashchange', () => {
 
-    const p = lastHash.split('/'), n = location.hash.split('/'); lastHash = location.hash;
-    const sameTrip = p[1] === 'travel' && n[1] === 'travel' && p[2] && p[2] === n[2];
-    const y = scrollY; render(); scrollTo({ top: sameTrip ? y : 0 });
+    render(); scrollTo({top:0});
   });
 
   const canNotify = () => 'Notification' in window && Notification.permission === 'granted';
@@ -2502,7 +2362,7 @@ page.onclick=e=>{
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e' && /^#\/(notes|notebooks\/)/.test(location.hash)) {
       e.preventDefault(); previewMode = !previewMode; render(); return;
     }
-    if($('.book-modal[open],.money-sheet[open],.private-book'))return;
+    if($('.book-modal[open],.money-sheet[open],.tr-sheet[open],.private-book'))return;
     const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName);
     if (e.key === 'Escape' && typing) { document.activeElement.blur(); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey || $('#helpDlg').open || !keysOn) return;

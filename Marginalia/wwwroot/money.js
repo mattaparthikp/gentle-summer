@@ -464,6 +464,15 @@ window.mountMoney = function(ctx, route) {
   function editor(row,kind=row?.kind||'Expense'){
     const old=row&&db.txns.find(t=>t.id===row.id);
     if(row&&!old)return;
+    if(old?.tripId&&old.stopId){
+      const trip=db.trips.find(t=>t.id===old.tripId);
+      if(trip&&db.plans?.some(p=>p.parent===trip.id&&p.id===old.stopId)){
+        show('Travel expense',`<p>${esc(row.name)} · ${cash(old.amount)} · ${esc(accName(old.accountId))}</p>
+          <p>${esc(trip.place||trip.name)} · Edit this payment with its trip details.</p>
+          <a class="m-save" href="#/travel/${encodeURIComponent(trip.id)}/plan/${encodeURIComponent(old.stopId)}">Edit in Travel</a>`);
+        return;
+      }
+    }
     const remove=old?'<button class="m-remove" type="button">Delete</button>':'';
     if(row?.masked){
       show('Transaction',`<p>${esc(row.name)} · ${fmt(row.value)} · ${shortDate(fromIso(row.due))}</p>

@@ -183,7 +183,7 @@ window.bindMoneyBooks = function(ctx,reserve){
    if(!w&&available)form.querySelector('output').textContent=fmt(available)+' already available for this wish.';
  }
  function purchaseEditor(existing){
-   const available=rows().filter(r=>!r.deal&&r.id);
+   const available=rows().filter(r=>!r.deal&&r.id&&!r.tripId);
    const form=sheet(existing?'Edit comparison':'Add purchase',
      (existing?`<p>${esc(existing.name)} · ${dateLabel(existing.due)}</p>`:
      (available.length?select('source','Purchase','<option value="">New expense</option>'+available.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${fmt(cents(x.amount))} · ${dateLabel(x.due)}</option>`).join('')):'')+
