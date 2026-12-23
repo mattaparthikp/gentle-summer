@@ -1,10 +1,15 @@
 # Gentle Summer · continuation guide
 
-## Start a new chat
+## Drifted clean build
 
-Use this prompt to resume work.
+Work on `redesign/drifted`. The previous implementation is preserved at `c7f2a9f` on `version-2.0`. Keep `main` unchanged. Release only on request from a fresh `dist` build. See [deployment](README.md#public-deployment).
 
-> Continue [Gentle Summer](https://github.com/mattaparthikp/gentle-summer/tree/version-2.0) on `version-2.0`. Read README.md and HANDOFF.md, then check Git status and remote refs. Travel is the only active section in v2.0.0. Preserve the local records, offline shell, compact mobile layout and paid travel links. Keep `main` and `preview/mobile-refinement` unchanged. Publish only when requested. Every production push gets a new version.
+- The attached three-screen reference replaces the old design. Keep the uninterrupted sky and Explore action at `#/travel`, the photo cards at `#/travel/all` and the editorial photo rows at `#/travel/journal`. Use `#/travel/trips` for the full list and Settings. Friends matches names on this device and supports optional portraits.
+- `index.html` loads four scripts and four stylesheets. No legacy shell, sidebar, global picker or Money view is mounted. `journal.js` reads and writes the existing document, preserving other modules. `drift.js` stores photos locally, including friend portraits. The hidden Money, account and movie records still update from paid plans. Do not seed production with example trips.
+- Run `node build-public.mjs` and `node verify-travel.mjs`. Set `TRAVEL_SHOTS` to an existing scratch directory for mobile screenshots. The other suites target older versions. Use `node build-public.mjs --release` only against the fetched Pages parent when preparing a production candidate. Trip → Settings contains the version and backups.
+- Tested the offline worker upgrade from v2.0.0, phone and desktop layouts, portrait changes, memo backup restoration, inactive routes, payment reversals, and mocked distance providers in Chromium. Physical phone and real routing checks remain open.
+
+## Archived release history
 
 ## Drifted v2.0.0
 

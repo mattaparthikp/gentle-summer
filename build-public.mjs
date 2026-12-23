@@ -22,60 +22,22 @@ assert(!args.length || (args.length===1 && args[0]==='--release'),'Usage: node b
 const release=args.length ? nextRelease() : null
 let html=readFileSync(join(src,'index.html'),'utf8')
 const files=[...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js))(\?[^"]*)?"/g)]
-assert.equal(files.length,42,'Review the web asset list before publishing')
+assert.equal(files.length,8,'Review the web asset list before publishing')
 const extras=['app.webmanifest','icon-180.png','icon-192.png','icon-512.png']
-const travelMedia=['travel-geist.woff2','travel-font-license.txt',...['coast','city','sky','hills','lake','palms','peaks','temple','falls','dusk','isle'].map(k=>'travel-'+k+'.webp')]
+const travelMedia=['travel-manrope.woff2','travel-manrope-license.txt',...['coast','city','sky','hills','lake','palms','peaks','temple','falls','dusk','isle','cloud','fuji','santorini'].map(k=>'travel-'+k+'.webp')]
 const allowed=new Set([...extras,...travelMedia,'sw.js','index.html','.nojekyll',...files.map(m=>m[1])])
 if(existsSync(out))for(const file of readdirSync(out))assert(allowed.has(file),'Unexpected file in dist: '+file)
 mkdirSync(out,{recursive:true})
 for(const [,name,suffix=''] of files){
-  let data=readFileSync(join(src,name),'utf8')
-  if(name==='app.js'){
-    // Fail closed if the local boot sequence or demo changes.
-    function replaceBlock(start,end,code){
-      const a=data.indexOf(start), b=data.indexOf(end,a+1)
-      assert(a>=0&&b>a,'Review public build boundary '+start)
-      data=data.slice(0,a)+code+'\n  '+data.slice(b)
-    }
-    replaceBlock('const seed = () =>','let db;',`const seed = () => ({
-      notebooks:[], notes:[], tasks:[], watchlist:[], watched:[], subs:[], txns:[],
-      budgets:{}, assets:[], settings:{currency:'INR',ticket:150}
-    });`)
-    replaceBlock('// Keep a slow first insert','const WEEKDAYS =',`// Public site has no shared API. Persist before tab close.
-    let askedForPersistence = false;
-    const save = () => {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
-      catch {
-        toast('Save failed','Storage is full or blocked. Free space and retry. Export a backup before closing.',[],10000);
-        return false;
-      }
-      if (!askedForPersistence && navigator.storage?.persist && navigator.userActivation?.hasBeenActive) {
-        askedForPersistence = true;
-        navigator.storage.persist().catch(()=>{});
-      }
-      return true;
-    };`)
-    assert(!data.includes('/api/state')&&!data.includes('Ticket Bureau'))
-  }
-  // The reconstructed local picker retains a stray expression for parity.
-  if(name==='pickers.js')data=data.replace(/^  n\.type === 'time'.*syncSelect\r?$/m,'')
+  const data=readFileSync(join(src,name),'utf8')
+  assert(!data.includes('/api/state')&&!data.includes('Ticket Bureau'))
   const hash=createHash('sha256').update(data).digest('hex').slice(0,12)
   html=html.replace('"'+name+suffix+'"','"'+name+'?v='+hash+'"')
   writeFileSync(join(out,name),data)
 }
-assert(html.includes('<div class="nav-foot"'))
-html=html.replace('<div class="nav-foot"',`<div class="nav-foot" style="padding-block:10px">Saved in this browser only. Use Housekeeping → Export JSON for backups.</div>
-    <div class="nav-foot"`).replace('<title>Marginalia','<title>gentle summer')
-html=html.replace('</head>',`<link rel="manifest" href="app.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#f8f3ef">
-<meta name="apple-mobile-web-app-title" content="Gentle Summer">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-</head>`)
 const label=release || 'Preview '+createHash('sha256').update(html).digest('hex').slice(0,7)
 const slot='<small class="app-version">Dev</small>'
-assert.equal(html.split(slot).length,3,'Expected desktop and mobile version labels')
+assert.equal(html.split(slot).length,2,'Expected one version label in Settings')
 html=html.replaceAll(slot,`<small class="app-version">${label}</small>`)
          .replace('</head>',`<meta name="app-version" content="${label}">\n</head>`)
 writeFileSync(join(out,'index.html'),html)

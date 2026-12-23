@@ -121,51 +121,128 @@ window.mountTravel=function(ctx,id,tab){
   const journal=id==='journal';
   const memories=t=>t.journal||[];
   const thumbnail=src=>`<img alt="Travel photo" loading="lazy" data-photo="${esc(src)}">`;
-  const addButton=(attr,label)=>`<button class="dr-add" ${attr} aria-label="${label}">${icon('plus')}</button>`;
-  const templateStrip=()=>`<div class="dr-strip">${ideas.map((t,i)=>`<button class="dr-idea" data-idea="${i}">
-    <span class="dr-print">${print(t)}</span><strong>${esc(t.place)}</strong><small>${esc(t.country)} · ${duration(t)}</small></button>`).join('')}</div>`;
-  const start=`<button class="dr-start" data-trip>${icon('plus')}Plan a trip</button>`;
+  const people=t=>[...new Set(text(t.companions).split(',').map(text).filter(Boolean))];
+  const allTrips=[...db.trips].sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  const finished=t=>t.status==='Past'||(t.due&&dateAt(t,daysOf(t))<today());
+  const upcoming=allTrips.filter(t=>!finished(t));
+  const create=`<button data-trip class="action">${icon('plus')} New trip</button>`;
+  const heading=(line,title)=>`<h1><span>${esc(line)}</span>${esc(title)}</h1>`;
+  const spread=(url,title,stat)=>`<header class="spread"><img src="travel-${url}.webp" alt=""><h1>${title}</h1><strong>${stat}</strong></header>`;
+  const portraitOf=name=>db.travelPortraits.find(p=>p.name===name)?.id;
+  const face=name=>`<i>${portraitOf(name)?thumbnail(portraitOf(name)):esc([...name][0].toUpperCase())}</i>`;
+  function portraitEditor(name){
+    const old=portraitOf(name);
+    const form=show('Friend photo',`<strong>${esc(name)}</strong>
+      <div class="portrait-preview">${old?thumbnail(old):''}</div>
+      <label class="dr-upload">${icon('plus')}Choose photo<input type="file" accept="image/*" required></label>
+      <small>This photo appears on your trips with ${esc(name)}.</small>`,'Save photo',old?()=>{
+        if(commit(()=>db.travelPortraits=db.travelPortraits.filter(p=>p.name!==name)))photos.remove([old]);
+      }:null);
+    photos.display(form);
+    const picker=form.querySelector('input'),submit=form.querySelector('button[type=submit]');
+    let data;
+    submit.disabled=true;
+    picker.onchange=async()=>{
+      const file=picker.files[0];
+      if(!file)return;
+      submit.disabled=true;picker.disabled=true;
+      try{
+        data=await photos.resize(file,240);
+        const img=new Image();
+        img.src=data;
+        form.querySelector('.portrait-preview').replaceChildren(img);
+        submit.disabled=false;
+      }catch{if(form.isConnected)error('Choose a JPEG or PNG.')}
+      finally{picker.disabled=false}
+    };
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(!data||submit.disabled)return;
+      const id=uid();
+      for(const el of form.elements)el.disabled=true;
+      try{await photos.save(new Map([[id,data]]))}
+      catch{
+        for(const el of form.elements)el.disabled=false;
+        if(form.isConnected)error('Photo storage is unavailable.');
+        return;
+      }
+      if(!form.isConnected||!sheet.open||!commit(()=>{
+        db.travelPortraits=[...db.travelPortraits.filter(p=>p.name!==name),{name,id}];
+      })){
+        photos.remove([id]);
+        for(const el of form.elements)el.disabled=false;
+      }else if(old)photos.remove([old]);
+    };
+  }
+  function card(t){
+    const friends=people(t);
+    const names=friends.slice(0,3).map(face).join('');
+    return `<a class="tr-ticket" href="${tripLink(t)}/plan">
+      ${print(t)}
+      <span class="portraits" aria-label="${esc(friends.join(', '))}">${names}</span>
+      <span class="location">${esc(t.country||tripName(t))}<small>${esc(t.country?tripName(t):duration(t))}</small></span>
+      <span class="caption">${esc(t.title||tripName(t))}<small>${esc(span(t))}</small></span>
+      <span class="view">View</span></a>`;
+  }
   function home(){
-    if(!db.trips.length)return `<section class="dr-intro">
-      <div><h1>Drifted</h1><p>Plan the journey.<br>Keep the memories.</p></div>${start}
-      </section><section class="dr-inspire"><h2>Trip ideas</h2>${templateStrip()}</section>`;
-    const tabs=[['all','All trips'],['saved','Saved'],['past','Past'],['ideas','Ideas']];
-    const selected=tabs.some(([k])=>id===k)?id:'all';
-    const ordered=[...db.trips].sort((a,b)=>Number(a.status==='Past')-Number(b.status==='Past')||
-      (a.due||'9999').localeCompare(b.due||'9999'));
-    const list=ordered.filter(t=>selected==='saved'?t.favourite:selected==='past'?t.status==='Past':true);
-    const active=ordered.filter(t=>t.status!=='Past');
-    const count=active.length;
-    const title=selected==='ideas'?['Where to','next?']:selected==='all'&&count?
-      ['You have '+count,(active.some(t=>t.status==='Ongoing'||(t.due&&t.due<=today()))?'active':active.some(t=>!t.due)?'planned':'upcoming')+(count===1?' trip':' trips')]:
-      ['Your',selected==='saved'?'saved trips':selected==='past'?'past trips':'trips'];
-    return `<header class="dr-heading"><h1><span>${title[0]}</span>${title[1]}</h1>${addButton('data-trip','Add trip')}</header>
-      <nav class="tr-filters" aria-label="Browse trips">${tabs.map(([k,label])=>
-        `<a href="#/travel/${k}" ${k===selected?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
-      ${selected==='ideas'?templateStrip():`<div class="dr-list">${list.map(t=>`<article class="dr-card">
-        <a class="tr-ticket" href="${tripLink(t)}/plan">${print(t)}
-          <span class="dr-country">${esc(t.country||t.status||'Planned')}<small>${duration(t)}</small></span>
-          <span class="dr-caption"><strong>${esc(tripName(t))}</strong><small>${esc(span(t))}</small></span>
-          <span class="dr-view">View</span></a>
-        <button data-favourite="${esc(t.id)}" class="tr-save" aria-pressed="${!!t.favourite}" aria-label="Save ${esc(tripName(t))} to favourites">${icon('heart')}</button>
-        </article>`).join('')||`<p>${selected==='saved'?'Tap the heart on a trip to save it.':'Set a trip’s status to Past after you return.'}</p>`}</div>`}`;
+    if(id==='all'){
+      const count=upcoming.length;
+      const title=upcoming.some(t=>t.status==='Ongoing'||t.due&&t.due<=today())?'active':'upcoming';
+      return heading('You have '+count,title+(count===1?' trip':' trips'))+`<div class="postcards">
+        ${count?upcoming.map(card).join(''):`<button data-trip class="tr-ticket">${print({cover:'Fuji'})}
+        <span class="caption">Plan your next trip<small>Choose a destination</small></span><span class="view">Create</span></button>`}
+        </div>`;
+    }
+    if(id==='friends')return friendsPage();
+    const result=id==='saved'?allTrips.filter(t=>t.favourite):id==='past'?allTrips.filter(finished).reverse():allTrips;
+    const tabs=[['trips','All'],['saved','Saved'],['past','Past'],['ideas','Ideas']];
+    const items=id==='ideas'?ideas:result;
+    return `<div class="topline"><h1>Trips</h1><button data-settings aria-label="Settings">Settings</button></div>
+      <div class="tools">${create}<nav class="tr-filters" aria-label="Browse trips">${tabs.map(([path,label])=>
+        `<a href="#/travel/${path}" ${path===id?'aria-current="page"':''}>${label}</a>`).join('')}</nav></div>
+      <div class="catalogue">${items.map((t,i)=>{
+        const inner=`${print(t)}<span>${esc(tripName(t))}<small>${esc(join([t.country,id==='ideas'?duration(t):span(t)]))}</small></span>${icon('next')}`;
+        return id==='ideas'?`<button data-idea="${i}">${inner}</button>`:`<a href="${tripLink(t)}/plan">${inner}</a>`;
+      }).join('')||`<p>${id==='saved'?'Tap the heart in a trip to save it here.':id==='past'?'Your completed trips will appear here.':'Add your first destination or pick a trip from Ideas.'}</p>`}</div>`;
+  }
+  function friendsPage(){
+    const names=[...new Set(allTrips.flatMap(people))];
+    return spread('coast','Travel<br>companions',names.length)+`<div class="stories">
+      ${names.map(name=>{
+        const shared=allTrips.filter(t=>people(t).includes(name));
+        return `<article><h2><button class="friend" data-portrait="${esc(name)}" aria-label="Choose photo for ${esc(name)}">${face(name)}${esc(name)}</button></h2><p>${esc(shared.map(tripName).join(' · '))}</p>
+          <div class="prints">${shared.map(t=>`<a class="print" aria-label="${esc(tripName(t))}" href="${tripLink(t)}/plan">${print(t)}</a>`).join('')}</div></article>`;
+      }).join('')||`<article><h2>Friends</h2><p>Add the people travelling with you to see your shared trips here.</p></article>`}
+      ${allTrips.length?`<button class="action" data-companions>${icon('plus')} Add friends</button>`:create}</div>`;
+  }
+  function friendEditor(){
+    const form=show('Travel companions',select('Trip','destination',allTrips.map(t=>opt(t.id,join([tripName(t),span(t)]),'')).join(''))+
+      input('Names, separated by commas','companions','','text','maxlength="240" placeholder="Maya, Leo"'),'Save friends');
+    const current=()=>allTrips.find(t=>t.id===form.elements.destination.value);
+    form.elements.destination.onchange=()=>form.elements.companions.value=current().companions||'';
+    form.elements.destination.onchange();
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const t=current();
+      commit(()=>db.trips=db.trips.map(x=>x===t?{...x,companions:form.elements.companions.value.trim()}:x));
+    };
   }
   function diary(){
     const year=today().slice(0,4);
-    const count=db.trips.filter(t=>t.status==='Past'&&dateAt(t,daysOf(t)).startsWith(year)).length;
-    const entries=db.trips.flatMap(t=>memories(t).map(n=>({t,n}))).sort((a,b)=>b.n.created-a.n.created);
-    return `<header class="dr-year"><h1>Trips completed<br>in ${year}</h1><strong>${count}</strong>
-      ${db.trips.length?addButton('data-post','Write a memory'):''}</header>
-      ${entries.length?`<div class="dr-feed">${entries.map(({t,n})=>`<article>
-        <header><h2><a href="${tripLink(t)}/days">${esc(tripName(t))}</a></h2>
-        <button data-post="${esc(n.id)}" aria-label="Edit memory">${icon('edit')}</button></header>
-        <small>${esc(dayName(t,n.day))}</small>${n.text?`<p>${esc(n.text)}</p>`:''}
-        <div class="dr-strip">${n.photos.map((src,i)=>`<button class="dr-print" data-view-photo="${esc(n.id)}" data-index="${i}" aria-label="View photo ${i+1}">${thumbnail(src)}</button>`).join('')}</div></article>`).join('')}</div>`:
-        `<section class="dr-inspire"><h2>Your journal</h2><p>${db.trips.length?'What do you want to remember?':'Plan your first trip to start a photo journal.'}</p>
-        ${db.trips.length?`<button data-post class="dr-start">${icon('edit')}Write a memory</button>`:start}</section>`}`;
+    const count=allTrips.filter(t=>finished(t)&&dateAt(t,daysOf(t)).startsWith(year)).length;
+    const entries=allTrips.flatMap(t=>memories(t).map(n=>({t,n}))).sort((a,b)=>b.n.created-a.n.created);
+    const note=`<button data-post class="action">${icon('edit')} Write a memo</button>`;
+    return spread('santorini','Trips completed<br>this year',count)+`<div class="stories">
+      ${entries.map(({t,n})=>`<article>
+        <button class="story" data-post="${esc(n.id)}" aria-label="Edit memory for ${esc(tripName(t))}, day ${n.day}">
+          <span>${esc(tripName(t))}</span><p>${esc(n.text||dayName(t,n.day))}</p>
+        </button>
+        ${n.photos.length?`<div class="prints">${n.photos.map((src,i)=>`<button class="print" data-view-photo="${esc(n.id)}" data-index="${i}" aria-label="View photo ${i+1}">${thumbnail(src)}</button>`).join('')}</div>`:''}</article>`).join('')||
+        `<article><h2>Your first memo</h2><p>${allTrips.length?'Add a story or a photo from a day on your trip.':'Create a trip to start collecting stories and photos.'}</p></article>`}
+      ${allTrips.length?note:create}</div>`;
   }
   function daily(day){
-    return `<button class="dr-write" data-post data-day="${day}">${icon('edit')}Write</button>`+
+    return `<button class="dr-write" data-post data-day="${day}">${icon('edit')}Write a memo</button>`+
       memories(trip).filter(n=>n.day===day).map(n=>`<button class="dr-note" data-post="${esc(n.id)}">
       ${n.photos.length?thumbnail(n.photos[0]):icon('edit')}<span>${esc(n.text||'Photo memory')}</span>${icon('next')}</button>`).join('');
   }
@@ -179,7 +256,7 @@ window.mountTravel=function(ctx,id,tab){
     const route=k==='ride'&&!event?p.venue+' → '+p.to:'';
     const detail=join([when,tag,k==='ride'?(event?p.name:''):p.venue,p.seat,p.ref,p.address,p.notes]);
     return `<div class="tr-row ${p.done?'tr-done':''}">
-      <button data-edit="${esc(p.id)}">${event?`<span class="tr-time-label">${time||'—'}</span>`:`<span class="tr-symbol">${icon(k)}</span>`}
+      <button data-edit="${esc(p.id)}">${event?`<span class="tr-time-label">${time||'—'}</span>`:''}
       <span class="tr-info"><strong>${esc(title)}</strong><small>${esc(detail)}</small>${route?`<small>${esc(route)}</small>`:''}</span>
       ${p.amount&&!end?`<span class="tr-price">${fmt(p.amount)}<small>${p.txId?'Paid':'Est.'}</small></span>`:''}${end?icon('next'):''}</button>
       ${end?'':`<button class="tr-check" data-done="${esc(p.id)}" aria-label="Mark ${esc(p.name)} ${p.done?'planned':'done'}" aria-pressed="${!!p.done}">${icon('check')}</button>`}
@@ -188,10 +265,10 @@ window.mountTravel=function(ctx,id,tab){
   function panel(kind,title,button){
     const list=plans.filter(p=>kind==='place'?!['hotel','ride'].includes(p.kind):p.kind===kind)
       .sort((a,b)=>(a.day||Infinity)-(b.day||Infinity)||(a.time||'24:00').localeCompare(b.time||'24:00'));
-    return `<section class="tr-section"><header><h2>${title}</h2><small>${list.length||''}</small>${add(kind,button)}</header>
-      ${list.length?list.map(p=>entry(p)).join(''):`<button class="tr-empty" data-add-stop="${kind}">${icon(kind)}${{
+    return `<section class="tr-section"><header><h2>${title}</h2>${add(kind,button)}</header>
+      ${list.length?list.map(p=>entry(p)).join(''):`<button class="tr-empty" data-add-stop="${kind}">${{
         hotel:'Hotel, check-in and check-out',ride:'Flight, train, bus or ride',place:'Sight, meal, movie or activity'
-      }[kind]}${icon('next')}</button>`}</section>`;
+      }[kind]}</button>`}</section>`;
   }
 
   function jumpMenu(){
@@ -228,25 +305,23 @@ window.mountTravel=function(ctx,id,tab){
   function detail(){
     const {paid,estimated}=totals(plans);
     const meta=join([duration(trip),span(trip)]);
-    return `<section class="tr-banner">
-        ${print(trip)}
-        <div class="tr-top"><a href="#/travel" aria-label="All trips">${icon('back')}</a>
-          <button class="tr-save" aria-label="Save to favourites" aria-pressed="${!!trip.favourite}" data-favourite="${esc(trip.id)}">${icon('heart')}</button></div>
-        <div class="tr-heading"><h1>${esc(tripName(trip))}</h1>
-          <button data-trip aria-label="Edit trip">${icon('edit')}Edit</button></div>
-        <div class="tr-meta">${esc(join([trip.country,meta]))}</div>
+    const heart=`<button data-favourite="${esc(trip.id)}" aria-pressed="${!!trip.favourite}" aria-label="Save to favourites">${icon('heart')}</button>`;
+    return `<div class="tr-top"><a href="#/travel/trips">${icon('back')} Trips</a>${heart}<button data-trip>Edit</button></div>
+      <section class="tr-banner spread">${print(trip)}
+        <p>${esc(trip.country||duration(trip))}<br>${esc(trip.country?meta:span(trip))}</p>
+        <h1>${esc(tripName(trip))}</h1>
       </section>
-      <div class="tr-summary"><span>Paid <b>${fmt(paid)}</b></span><span>Est. <b>${fmt(estimated)}</b></span>
-        ${trip.budget?`<span>Budget <b>${fmt(trip.budget)}</b></span>`:`<span>Done <b>${plans.filter(p=>p.done).length}/${plans.length}</b></span>`}</div>
       <nav class="tr-tabs" aria-label="Trip views">${['plan','days'].map(k=>`<a href="${tripLink(trip)}/${k}" ${
-        (k==='days')===timeline?'aria-current="page"':''}>${icon(k)}${k==='days'?'Timeline':'Plan'}</a>`).join('')}</nav>
+        (k==='days')===timeline?'aria-current="page"':''}>${k==='days'?'Timeline':'Plan'}</a>`).join('')}</nav>
       ${timeline?road():`<div class="tr-sections">${panel('hotel','Stays','Add stay')}${panel('ride','Transport','Add ride')}
         ${panel('place','Places to visit','Add place')}</div>
         <div class="tr-shortcuts"><button data-add-stop="movie">${icon('movie')}Movie ticket</button>
-        <button data-add-stop="food">${icon('food')}Meal</button><button data-add-stop="activity">${icon('activity')}Activity</button></div>`}`;
+        <button data-add-stop="food">${icon('food')}Meal</button><button data-add-stop="activity">${icon('activity')}Activity</button></div>`}
+      <footer class="tr-summary"><span>Paid <b>${fmt(paid)}</b></span><span>Estimated <b>${fmt(estimated)}</b></span>
+        ${trip.budget?`<span>Budget <b>${fmt(trip.budget)}</b></span>`:''}</footer>`;
   }
 
-  main.innerHTML=`<div class="tr-page ${trip?'tr-detail':journal?'dr-journal':'tr-home'} fade">${trip?detail():journal?diary():home()}<dialog class="tr-sheet" aria-labelledby="tr-title"></dialog></div>`;
+  main.innerHTML=`<div class="tr-page ${trip?'tr-detail':journal?'dr-journal':id==='all'?'tr-home':'tr-browse'}">${trip?detail():journal?diary():home()}<dialog class="tr-sheet" aria-labelledby="tr-title"></dialog></div>`;
   const root=main.querySelector('.tr-page'), sheet=root.querySelector('dialog');
   photos.display(root);
   function findMemory(id){
@@ -316,7 +391,7 @@ window.mountTravel=function(ctx,id,tab){
       try{
         for(const file of selected){
           const data=await photos.resize(file);
-          const id=crypto.randomUUID();
+          const id=uid();
           ids.push(id);fresh.set(id,data);
         }
       }catch{if(form.isConnected)error('Could not read a photo. Try a JPEG or PNG.')}
@@ -358,14 +433,18 @@ window.mountTravel=function(ctx,id,tab){
   // Reverse the whole in-memory operation if localStorage rejects the write.
   function commit(change,go){
     const before={};
-    for(const field of ['trips','plans','accounts','txns','visits','cinemas','watchlist']){
+    for(const field of ['trips','travelPortraits','plans','accounts','txns','visits','cinemas','watchlist']){
       before[field]=db[field];
       db[field]=[...(db[field]||[])];
     }
     db.accounts=db.accounts.map(a=>({...a}));
     try{
       change();
+      const current=new Set(db.trips.flatMap(people));
+      const unused=db.travelPortraits.filter(p=>!current.has(p.name));
+      db.travelPortraits=db.travelPortraits.filter(p=>current.has(p.name));
       if(save()===false)throw Error();
+      if(unused.length)photos.remove(unused.map(p=>p.id));
     }catch(err){
       Object.assign(db,before);
       error('Save failed. Check your storage and try again.');
@@ -426,13 +505,13 @@ window.mountTravel=function(ctx,id,tab){
         db.plans=db.plans.filter(x=>!items.includes(x));
         if(p)clearStaleLegs(trip);
         else db.trips=db.trips.filter(x=>x!==trip);
-      },p?null:'#/travel');
+      },p?null:'#/travel/trips');
       if(deleted&&!p)photos.discard([trip]);
     };
   }
   function tripEditor(idea){
     const t=trip||(idea?{place:idea.place,country:idea.country,days:idea.days,cover:idea.cover}:
-      {days:1,cover:covers.find(c=>!db.trips.some(t=>coverOf(t)===c))||covers[db.trips.length%3]});
+      {days:1,cover:!db.trips.length?'Fuji':covers.find(c=>!db.trips.some(t=>coverOf(t)===c))||covers[db.trips.length%3]});
     const form=show(trip?'Edit trip':'New trip',`
       ${input('Destination','name',tripName(t),'text','required maxlength="100" placeholder="City or place" autofocus')}
       <div class="tr-pair">${input('Start date · optional','due',t.due,'date','min="1000-01-01" max="9998-12-31"')}
@@ -440,8 +519,14 @@ window.mountTravel=function(ctx,id,tab){
       <fieldset class="tr-covers"><legend>Cover photo</legend>${custom(t)?`<label><input type="radio" name="cover" value="journal" checked>${print(t)}<span>Journal</span></label>`:''}${covers.map(c=>`<label><input type="radio" name="cover" value="${c}" ${!custom(t)&&coverOf(t)===c?'checked':''}>${print({cover:c})}<span>${c}</span></label>`).join('')}</fieldset>
       <div class="tr-pair">${input('Country · optional','country',t.country)}
       ${input('Budget '+currency+' · optional','budget',t.budget||'','number','min="0" step="0.01" inputmode="decimal"')}</div>
+      <details><summary>Trip name & friends</summary>
+      ${input('Trip name','title',t.title,'text','maxlength="80" placeholder="Optional"')}
+      ${input('Friends, separated by commas','companions',t.companions,'text','maxlength="240" placeholder="Maya, Leo"')}</details>
       ${trip?select('Status','status',['Planned','Ongoing','Past'].map(x=>opt(x,x,t.status)).join('')):''}`,trip?'Save trip':'Create trip',trip?()=>confirmDelete():null);
     photos.display(form);
+    const coversRow=$('.tr-covers');
+    const checked=coversRow.querySelector(':checked')?.parentElement;
+    if(checked)coversRow.scrollLeft=checked.offsetLeft-coversRow.offsetLeft-12;
     form.onsubmit=e=>{
       e.preventDefault();
       const d=Object.fromEntries(new FormData(form));
@@ -710,6 +795,8 @@ window.mountTravel=function(ctx,id,tab){
     const btn=e.target.closest('button');
     if(!btn||sheet.contains(btn))return;
     const d=btn.dataset;
+    if('portrait' in d)return portraitEditor(d.portrait);
+    if('companions' in d)return friendEditor();
     if('post' in d)return writeMemory(d.post?findMemory(d.post):null,+d.day);
     if('viewPhoto' in d)return lightbox(findMemory(d.viewPhoto),+d.index);
     if('idea' in d)return tripEditor(ideas[+d.idea]);
