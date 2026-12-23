@@ -28,11 +28,12 @@
   <link rel="stylesheet" href="apps.css?v=1">
 <link rel="stylesheet" href="mobile.css?v=7">
 <link rel="stylesheet" href="money.css?v=3">
+<link rel="stylesheet" href="drift.css?v=1">
 </head>
-<body>
+<body class="v2">
 <div id="progress"></div>
 <header class="phone-top">
-  <a href="#/today"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="15" r="10" fill="var(--accent)"/><path d="M0 21Q8 14 18 20T32 19V32H0Z" fill="var(--bg)"/><path d="M2 22Q10 16 18 21T31 20M5 26Q11 22 18 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>gentle summer.</a>
+  <a href="#/travel"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="15" r="10" fill="var(--accent)"/><path d="M0 21Q8 14 18 20T32 19V32H0Z" fill="var(--bg)"/><path d="M2 22Q10 16 18 21T31 20M5 26Q11 22 18 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>gentle summer.</a>
   <small id="offlineFlag" hidden>Offline</small>
   <button id="phoneTheme" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
   <button id="homeInstall" hidden aria-label="Install app" title="Install app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
@@ -49,7 +50,7 @@
     </div>
     <ol id="finNav">
       <li><a href="#/accounts" data-view="accounts"><span>Net worth</span></a></li>
-      <li><a href="#/money" data-view="money"><span>This month</span></a></li>
+      <li><a href="#/money" data-view="money"><span>Money</span></a></li>
       <li><a href="#/subs" data-view="subs"><span>Subscriptions</span></a></li>
       <li><a href="#/assets" data-view="assets"><span>Kept</span></a></li>
       <li><a href="#/coupons" data-view="coupons"><span>Coupons</span></a></li>
@@ -159,6 +160,7 @@
   <script src="apps.js?v=1"></script>
   <script src="savings.js?v=3"></script>
   <script src="travel-art.js?v=2"></script>
+  <script src="drift.js?v=1"></script>
   <script src="travel.js?v=2"></script>
   <script src="money.js?v=4"></script>
   <script src="app.js?v=130"></script>

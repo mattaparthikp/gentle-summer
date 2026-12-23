@@ -12,6 +12,7 @@ function nextRelease(){
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim()
   const base=git('rev-parse','--verify','refs/remotes/origin/gh-pages')
   if(base==='f7548f4276fb944ef91a69f1a9672569337a3ce0')return 'v1.0.0' // Last unnumbered release
+  if(base==='f2bbb3a64a8528ea3a51baef68509ec9a6288e16')return 'v2.0.0' // Drifted launch
   const previous=git('show',base+':index.html').match(/<meta name="app-version" content="v(\d+\.\d+)\.(\d+)">/)
   assert(previous,'Missing production version. Check origin/gh-pages before releasing.')
   return 'v'+previous[1]+'.'+(Number(previous[2])+1)
@@ -21,9 +22,9 @@ assert(!args.length || (args.length===1 && args[0]==='--release'),'Usage: node b
 const release=args.length ? nextRelease() : null
 let html=readFileSync(join(src,'index.html'),'utf8')
 const files=[...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js))(\?[^"]*)?"/g)]
-assert.equal(files.length,40,'Review the web asset list before publishing')
+assert.equal(files.length,42,'Review the web asset list before publishing')
 const extras=['app.webmanifest','icon-180.png','icon-192.png','icon-512.png']
-const travelMedia=['travel-dm.woff2','travel-font-license.txt',...['coast','city','sky','hills','lake','palms','peaks','temple','falls'].map(k=>'travel-'+k+'.webp')]
+const travelMedia=['travel-geist.woff2','travel-font-license.txt',...['coast','city','sky','hills','lake','palms','peaks','temple','falls','dusk','isle'].map(k=>'travel-'+k+'.webp')]
 const allowed=new Set([...extras,...travelMedia,'sw.js','index.html','.nojekyll',...files.map(m=>m[1])])
 if(existsSync(out))for(const file of readdirSync(out))assert(allowed.has(file),'Unexpected file in dist: '+file)
 mkdirSync(out,{recursive:true})
@@ -67,7 +68,7 @@ html=html.replace('<div class="nav-foot"',`<div class="nav-foot" style="padding-
     <div class="nav-foot"`).replace('<title>Marginalia','<title>gentle summer')
 html=html.replace('</head>',`<link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#fbfaf7">
+<meta name="theme-color" content="#f8f3ef">
 <meta name="apple-mobile-web-app-title" content="Gentle Summer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">

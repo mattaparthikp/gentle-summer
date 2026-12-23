@@ -4,7 +4,15 @@
 
 Use this prompt to resume work.
 
-> Continue [Gentle Summer](https://github.com/mattaparthikp/gentle-summer/tree/preview/mobile-refinement) from the latest `preview/mobile-refinement`. Read HANDOFF.md and README.md on that branch, then check Git status and the remote refs. The latest production checkpoint is Travel v1.0.3. Keep the original typography, compact phone layout, offline support and existing data. Work on the next change I request. Use isolated browser profiles to test mobile and desktop. Keep `main` unchanged. Publish only when requested and increment the production version on every release.
+> Continue [Gentle Summer](https://github.com/mattaparthikp/gentle-summer/tree/version-2.0) on `version-2.0`. Read README.md and HANDOFF.md, then check Git status and remote refs. Travel is the only active section in v2.0.0. Preserve the local records, offline shell, compact mobile layout and paid travel links. Keep `main` and `preview/mobile-refinement` unchanged. Publish only when requested. Every production push gets a new version.
+
+## Drifted v2.0.0
+
+- [Trips](https://gentlesummer.com/#/travel) opens at the root. [Journal](https://gentlesummer.com/#/travel/journal) collects memories by trip and day. See [the Travel guide](README.md#travel) and [static release procedure](README.md#public-deployment).
+- `body.v2` enables the release gate in `app.js` before any hidden route can run. Other routes display Coming soon. Shortcuts, reminders, renewals and dues are paused. Restore individual modules deliberately, including their navigation, background processing and tests. Existing installations with a cached Today shortcut can use Trips on the dock.
+- `mobile.js` and `drift.css` own the responsive shell. More includes the release label, installation, theme and backup controls. `travel-home.css` styles the library and journal. `travel-trip.css` handles Plan and Timeline. Keep the Geist license and offline asset list in sync with `build-public.mjs`.
+- `travel.js` uses the existing `marginalia.v1` document. Paid entries still post to local accounts and update linked movie records. Estimates never post. `trip.journal` holds text and photo IDs. `drift.js` handles JPEG storage in IndexedDB, with fresh IDs on JSON restore. A journal cover falls back to its bundled image if the memory disappears. Photos are device-local even for the optional .NET host.
+- Use `node build-public.mjs` and `node verify-travel.mjs` for v2. Use `--release` on the build after fetching the production parent. `verify-public.mjs`, `verify-mobile.mjs`, `verify-money.mjs` and `verify-net-worth.mjs` exercise the v1 screens and require the old branch. All instructions below this checkpoint are archived v1 context.
 
 ## Travel release v1.0.3
 

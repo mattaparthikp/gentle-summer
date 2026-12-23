@@ -1,32 +1,29 @@
 # gentle summer
 
-A personal notebook for tasks, notes, travel, watchlists and finances. The browser runs vanilla JavaScript. ASP.NET Core 10 serves the app and saves one shared document in SQLite.
+**[Drifted · v2.0.0](https://gentlesummer.com/#/travel)** is the travel journal in Gentle Summer. Open [Trips](https://gentlesummer.com/#/travel) to plan a journey or [Journal](https://gentlesummer.com/#/travel/journal) to write about it. Money and every other module display **Coming soon**. Their records remain in the same local document. Reminders and automatic due processing are paused.
+
+The public PWA runs entirely in your browser. The separate ASP.NET Core 10 project saves a shared document in SQLite. Personal photos stay in the browser in both cases.
 
 ## Start here for the handoff
 
-**[Continue in a new chat](HANDOFF.md)** for the latest checkpoint, a ready-to-paste prompt, screen dependencies, open decisions and verification steps.
-
-**v1.0.3** brings [Travel](https://gentlesummer.com/#/travel) a compact trip list with photo covers, favourites and a shorter planner. See the [latest release notes](HANDOFF.md#travel-release-v103).
-
-**v1.0.2** introduced [Travel](https://gentlesummer.com/#/travel) with illustrated destinations, a day-by-day itinerary, distances between stops and payments linked to Money. See the [Travel guide](#travel) and [release checkpoint](HANDOFF.md#travel-release-v102).
-
-**v1.0.1** introduced the [illustrated Money dashboard](https://gentlesummer.com/#/money), compact transaction editor, monthly budgets and discount tracking. See [Money and savings](#money-and-savings) for usage and the [release checkpoint](HANDOFF.md#money-release-v101) for the source and Pages commits. Continue development on `preview/mobile-refinement`.
+**[Continue in a new chat](HANDOFF.md)** for the current branch, release checkpoint and verification steps. See [Travel](#travel) for a walkthrough and [Public deployment](#public-deployment) for the production procedure.
 
 The application is called **gentle summer**. The solution, .NET namespace and local storage keys still use Marginalia. Keep those names stable so existing installations find their data.
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | For the mobile UI, branch from `preview/mobile-refinement` and run the .NET project below. Commit source files only. |
+| Continue development | Use `version-2.0`. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Its data stays in the current browser profile on that origin. |
-| Record money actually set aside | [Money → Real savings](https://gentlesummer.com/#/money/reserve) |
-| Track app benefits | Open Finance → App savings. The original `#/referrals` URL remains valid. |
-| Back up an installation | Housekeeping → Export JSON. Keep this file outside the repository. |
-| Check the installed version | Open More on mobile or look under the wordmark in the desktop sidebar. |
+| Record a travel expense | Add a plan with an amount, choose Paid and select the account. |
+| Back up an installation | More → Housekeeping → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
+| Check the installed version | Open More on any screen. |
 | Build the next release | Fetch `origin/gh-pages`, run `node build-public.mjs --release` and test `dist` before publishing. |
 
 Use `https://gentlesummer.com` consistently. The old GitHub Pages address, localhost and the custom domain each have separate browser storage. Switching addresses does not transfer any entries. Keep a JSON backup before moving data or clearing browser storage.
 
-### What works and where to edit
+### Module reference
+
+Only Travel is visible on `version-2.0`. The other rows describe preserved v1 implementations.
 
 The first six screens in the planned 25-screen reconstruction are Today, Tasks, Notes with Notebooks, Calendar, Watchlist and Net worth. App savings is an additional feature. Several other routes are previews. A route rendering successfully does not mean its business rules are complete.
 
@@ -39,7 +36,7 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | `#/apps/bus` and `#/apps/hotel` | Travel catalogue, offer links, copied codes and local edits | First part of `apps.js`. Keep this separate from the personal savings records. |
 | [`#/calendar`](https://gentlesummer.com/#/calendar) | Monday–Sunday schedule, next five tasks, overlapping meetings, reminder pins and half-hour bookings | `app.js` → `viewCalendar`, `calendar.css` |
 | [Watchlist](https://gentlesummer.com/#/watch/movie) | Five queues, catalogue lookup, posters, cinema bookings, priority, episode progress, ratings and Undo | `app.js` → `viewWatch`, `watch.css`, `watch-shelf.css`, `cin-book2.css` |
-| `#/travel` | Trip list, stays, transport, places, day timeline, account payments and calendar links | `travel.js`, `travel-art.js`, `travel*.css`, `money.js` and `app.js` |
+| `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `money.js` and `app.js` |
 | Watched | Partial catalogue | `app.js` and related styles |
 | Cinemas, restaurants, grocery and vouchers | Partial entry and integration flows | Corresponding JS and CSS in the web root |
 | [Net worth](https://gentlesummer.com/#/accounts) | Seven account types, net balances, scheduled interest and EMI entries, repayments, due tickets and Payback fund. See the [screen guide](03-finance-net-worth-status.md). | `app.js` → `viewAccounts`, `processDues` and `finance.css` |
@@ -50,20 +47,26 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 
 ### Travel
 
-Open **More → Travel** or use the desktop sidebar. Add a destination, choose one to 366 days and pick a cover photo. Dates and a budget are optional. Calendar links to dated trips in the weeks they cover.
+Open **Trips**. Add a destination, choose one to 366 days and pick a cover photo. Dates and a budget are optional.
 
-- **My trips** lists all destinations. Use the heart inside a trip to add it to **Saved**. **Past** uses the status set in Edit. An empty library opens **Ideas**, where each destination prefills an editable form. Only Create trip saves a trip. The photos are decorative and you can change the cover in Edit.
+- **All trips** lists all destinations. Use the heart inside a trip to add it to **Saved**. **Past** uses the status set in Edit. An empty library offers **Trip ideas**, where each destination prefills an editable form. Only Create trip saves a trip. The photos are decorative and you can change the cover in Edit.
 - **Plan** groups stays, transport and places. Record check-in and check-out, departure and arrival, ticket details, meals, addresses and notes. Tap a row to edit it. The checkbox marks completion independently of payment.
 - **Timeline** connects every day and its stops in time order. Tap a day heading to jump to another day. Add a stop directly on its day or move an unscheduled item there. The planner and timeline share the same entries.
 - **Distance** appears between consecutive stops. Use Location & notes to add a pin or tap the connector to enter kilometres. Two pins give a straight-line estimate offline. Find sends a search to OpenStreetMap Nominatim. Driving km sends the two coordinates to OSRM. Both online services are optional. Driving results are estimates and can differ from the actual journey.
-- **Paid** posts a positive amount once to Money on the payment date. Choose an account or create a bank account with its pre-payment balance. The app updates its local records only. A credit card payment for a purchase increases outstanding debt. An **Estimate** leaves all balances unchanged. Editing or deleting the plan, switching to Estimate or deleting the trip reverses the linked posting. Tap the expense in Money to edit it in Travel.
+- **Paid** posts a positive amount once to Money on the payment date. Choose an account or create a bank account with its pre-payment balance. The app updates its local records only. A credit card payment for a purchase increases outstanding debt. An **Estimate** leaves all balances unchanged. Editing or deleting the plan, switching to Estimate or deleting the trip reverses the linked posting. Edit expenses in Plan or Timeline while Money is hidden.
 - A movie marked Paid adds a cinema visit. If the trip has a date it also adds a Watchlist booking. Moving the trip changes the show date while preserving the expense date. Earlier trip notes and costs remain available as unscheduled entries and estimates.
+
+- **Journal** shows the number of dated trips marked Past that ended this year. Use **Write** on any timeline day, or **+** in Journal and select a trip and day. Enter text, up to 12 photos, or both. Tap a photo to enlarge it or use it as the trip cover. Removing that photo restores the stock cover. The pencil edits a memory. Deleting a trip removes its memories and reverses linked payments.
+
+#### Travel photos and backups
+
+Images are stored locally in IndexedDB as JPEG copies up to 1440 pixels on the longer side. Keep originals separately. Browser storage limits apply. Export JSON before clearing site data, switching devices or installing into a separate browser profile. Import replaces the current notebook. Use an empty profile or export your current data first. There is no automatic cloud sync.
 
 #### Travel assets
 
-The layout takes inspiration from [Bloggy by Adeel Raza for Makeen](https://dribbble.com/shots/25927044-Bloggy-Your-Minimal-Travel-Blog-App-for-Bali-Cappadocia-More). The static build bundles DM Sans Latin variable from [Fontsource](https://fontsource.org/fonts/dm-sans) under the [SIL Open Font License](Marginalia/wwwroot/travel-font-license.txt) and nine photos under the [Unsplash License](https://unsplash.com/license). Travel loads these files locally for offline use.
+The visual reference is [Drifted](https://dribbble.com/shots/26320810-Drifted-Travel-Journal-App-Design). The static build bundles Geist Latin variable from [Fontsource](https://fontsource.org/fonts/geist) under the [SIL Open Font License](Marginalia/wwwroot/travel-font-license.txt) and eleven photos under the [Unsplash License](https://unsplash.com/license). Travel loads these files locally for offline use.
 
-Photo sources · [Coast](https://images.unsplash.com/photo-1573790387438-4da905039392) · [City](https://images.unsplash.com/photo-1596176530529-78163a4f7af2) · [Sky](https://images.unsplash.com/photo-1530789253388-582c481c54b0) · [Hills](https://images.unsplash.com/photo-1559628233-100c798642d4) · [Lake](https://images.unsplash.com/photo-1501785888041-af3ef285b470) · [Palms](https://images.unsplash.com/photo-1593693411515-c20261bcad6e) · [Peaks](https://images.unsplash.com/photo-1544735716-392fe2489ffa) · [Temple](https://images.unsplash.com/photo-1537996194471-e657df975ab4) · [Falls](https://images.unsplash.com/photo-1517760444937-f6397edcbbcd)
+Photo sources · [Dusk](https://images.unsplash.com/photo-1500534314209-a25ddb2bd429) · [Isle](https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff) · [Coast](https://images.unsplash.com/photo-1573790387438-4da905039392) · [City](https://images.unsplash.com/photo-1596176530529-78163a4f7af2) · [Sky](https://images.unsplash.com/photo-1530789253388-582c481c54b0) · [Hills](https://images.unsplash.com/photo-1559628233-100c798642d4) · [Lake](https://images.unsplash.com/photo-1501785888041-af3ef285b470) · [Palms](https://images.unsplash.com/photo-1593693411515-c20261bcad6e) · [Peaks](https://images.unsplash.com/photo-1544735716-392fe2489ffa) · [Temple](https://images.unsplash.com/photo-1537996194471-e657df975ab4) · [Falls](https://images.unsplash.com/photo-1517760444937-f6397edcbbcd)
 
 ### Architecture and data flow
 
@@ -107,33 +110,25 @@ Run from the repository root with a modern Node.js installation, Python 3 and th
 
 ```sh
 node build-public.mjs
-node verify-public.mjs
-node verify-mobile.mjs
-node verify-money.mjs
-node verify-net-worth.mjs
 node verify-travel.mjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The mobile refinement release builds from `preview/mobile-refinement` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The Drifted release builds from `version-2.0` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
-Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, starting at `v1.0.0` after `f7548f4`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so More and the sidebar show the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
+Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so More shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
 The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy manages DNS. The four A records at `@` point to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`. The `www` CNAME points to `mattaparthikp.github.io`. A normal code release needs no DNS changes. For a fork, use a separate Pages address and leave the production domain on the canonical repository.
 
 ```sh
 git fetch origin
-git switch preview/mobile-refinement
-git pull --ff-only origin preview/mobile-refinement
+git switch version-2.0
+git pull --ff-only origin version-2.0
 git status --short
 git rev-parse HEAD
 node build-public.mjs --release
-node verify-public.mjs
-node verify-mobile.mjs
-node verify-money.mjs
-node verify-net-worth.mjs
 node verify-travel.mjs
 git worktree add --detach ../gentle-summer-release origin/gh-pages
 rsync -av --delete --exclude=.git --exclude=CNAME dist/ ../gentle-summer-release/
@@ -153,6 +148,8 @@ git worktree remove ../gentle-summer-release
 To roll back a release, restore the previous app changes on the source branch while keeping the versioning code. Run the release procedure again so the rollback receives a new number. Check HTTPS, the storage notice and a fresh browser profile after deployment. Domain DNS, mail routing and certificate provisioning are separate from the source branch.
 
 ### Money and savings
+
+Archived v1 workflow. These screens currently show Coming soon.
 
 Use **Expense** or **Income** below the balance. Enter the amount and a name or category, check the date and account, then save. Category suggestions are editable. Choose **Paid less?** on an expense to add the usual price and an optional note. For a ₹100 item bought for ₹80, enter ₹80 under Paid and ₹100 under Usual price. Spending and the account change by ₹80. Discounts shows ₹20. These comparisons are visible in Money and count once toward virtual wishlist progress.
 
@@ -262,10 +259,6 @@ node ../verify04-app.mjs
 node ../verify04-extra.mjs
 cd ..
 node build-public.mjs
-node verify-public.mjs
-node verify-mobile.mjs
-node verify-money.mjs
-node verify-net-worth.mjs
 node verify-travel.mjs
 ```
 

@@ -1,5 +1,5 @@
 /* Travel uses a single paper surface and a narrow, photo-led reading column. */
-@font-face{font-family:"Travel Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url(travel-dm.woff2) format("woff2")}
+@font-face{font-family:"Travel Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url(travel-geist.woff2) format("woff2")}
 #main .tr-page{
   --sans:"Travel Sans",system-ui,sans-serif;
   --sea:#22625b;--rule:color-mix(in srgb,var(--line) 74%,transparent);
@@ -17,7 +17,7 @@
 .tr-page .tr-top,.tr-page header,.tr-page footer{display:flex;align-items:center;gap:7px}
 .tr-page .tr-top{justify-content:space-between}
 #main .tr-page :is(h1,h2){font:550 29px/1.15 var(--sans);color:inherit;letter-spacing:-.055em;margin:0}
-#main .tr-page h2{font-size:16px;letter-spacing:-.035em;font-weight:620}
+#main .tr-page h2{font-size:16px;letter-spacing:-.035em;font-weight:520}
 .tr-page small{display:block;font:420 11.5px/1.35 var(--sans);color:var(--muted)}
 .tr-print{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(1.09) sepia(.09)}
 [data-theme=dark] .tr-print{filter:brightness(.84)}
@@ -27,19 +27,6 @@
 .tr-page nav a[aria-current]:after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2px;background:currentColor}
 .tr-page nav svg{width:16px;height:16px}
 .tr-page .tr-sheet{border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
-@media(max-width:980px){
-  #main:has(.tr-page){padding-inline:0}
-  #main .tr-page{padding:0 0 12px;--gutter:max(var(--edge),env(safe-area-inset-right),env(safe-area-inset-left))}
-  .tr-home>:is(.tr-top,.tr-filters),.tr-detail>:not(.tr-banner,dialog){margin-inline:var(--gutter)}
-  .tr-detail .tr-banner{padding-inline:var(--gutter)}
-  /* Let the trip cover meet the top edge while the app dock stays available. */
-  body:has(.tr-detail) .phone-top{display:none}
-  #main .tr-detail{padding-top:env(safe-area-inset-top)}
-}
-@media(max-width:600px){
-  #main .tr-page h1{font-size:26px}
-  #main .tr-page h2{font-size:15.5px}
-}
 @media(hover:hover){
  .tr-page :is(button:not(.tr-primary),.tr-top a,nav a):hover{color:var(--accent)}
  .tr-page .tr-primary:hover{background:var(--accent);color:white}
