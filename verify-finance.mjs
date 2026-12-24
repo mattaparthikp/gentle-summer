@@ -66,7 +66,7 @@ try{
     }
     await p.setViewportSize({width:390,height:844})
   }
-  const nav=async path=>{await tap('#mobileDock a[href="#/'+path+'"]');await p.waitForURL('**/#/'+path)}
+  const nav=async path=>{await tap('#mobileDock a[href="#/'+path+'"],#sectionNav a[href="#/'+path+'"]');await p.waitForURL('**/#/'+path)}
   await goto('travel/all')
   await p.waitForFunction(()=>navigator.serviceWorker.controller)
   await nav('money')

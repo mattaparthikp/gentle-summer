@@ -43,7 +43,7 @@ try{
   await go('travel/all')
   await p.waitForFunction(()=>navigator.serviceWorker.controller)
   await p.setViewportSize({width:320,height:650})
-  await p.waitForSelector('#mobileDock.five')
+  await p.waitForSelector('#mobileDock a[href="#/vouchers"]')
   assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.mast,#mobileDock,#mobileDock a')].every(el=>el.scrollWidth<=el.clientWidth+1)))
   await p.setViewportSize({width:390,height:844})
   await tap('#mobileDock [href="#/experiences"]')

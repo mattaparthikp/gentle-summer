@@ -235,7 +235,7 @@ window.mountTravel=function(ctx,id,tab){
       return heading('You have '+count,title+(count===1?' trip':' trips'))+`<div class="postcards">
         ${count?upcoming.map(card).join(''):`<button data-trip class="tr-ticket">${print({cover:'Fuji'})}
         <span class="caption">Plan your next trip<small>Choose a destination</small></span><span class="view">Create</span></button>`}
-        </div>${travelTip()}`;
+        </div>${window.voucherWallet.link(ctx,'travel')}${travelTip()}`;
     }
     if(id==='friends')return friendsPage();
     const result=id==='saved'?allTrips.filter(t=>t.favourite):id==='past'?allTrips.filter(finished).reverse():allTrips;
@@ -442,6 +442,7 @@ window.mountTravel=function(ctx,id,tab){
       </section>
       <nav class="tr-tabs" aria-label="Trip views">${Object.entries(tabs).map(([key,label])=>`<a href="${tripLink(trip)}/${key}" ${key===active?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
       <div class="pane">${active==='friends'?tripFriends():active==='costs'?costs():timeline?road():`
+        ${window.voucherWallet.link(ctx,'travel')}
         <div class="tr-sections">${panel('hotel','Stays','Add stay')}${panel('ride','Transport','Add ride')}
         ${panel('place','Places to visit','Add place')}</div>
         ${quickActions()}
@@ -777,6 +778,7 @@ window.mountTravel=function(ctx,id,tab){
     const form=show(old?'Edit plan':'Add to trip',`
       <div class="tr-pair">${select('Type','kind',Object.entries(kinds).map(([k,v])=>opt(k,v,type)).join(''))}
       ${chooseDay('Day','day',p.day||0,true)}</div>
+      <div class="vw-assist" hidden></div>
       <div class="tr-fields">
       <div ${fields('ride')}>${select('Transport mode','transportMode','<option value="" selected disabled hidden>Choose mode</option>'+modeOptions)}</div>
       ${input('<span class="tr-name"></span>','name',modeId&&p.name===transportModes[modeId]?.label?'':p.name,'text','required maxlength="140"'+(type==='ride'?'':' autofocus'))}
@@ -879,6 +881,7 @@ window.mountTravel=function(ctx,id,tab){
       const k=f.kind.value,ride=k==='ride',hotel=k==='hotel',ticket=k==='movie';
       const mode=ride&&transportModes[f.transportMode.value];
       const local=!!mode?.vehicle;
+      window.voucherWallet.assist($('.vw-assist'),ctx,k);
       $('.tr-fields').dataset.kind=k;
       f.transportMode.required=ride;
       f.name.required=!ride||mode===transportModes.other;

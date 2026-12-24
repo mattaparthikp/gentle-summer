@@ -12,7 +12,7 @@ const today=()=>{
 };
 function notebook(data){
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid notebook');
-  for(const key of ['trips','travelPortraits','plans','txns','accounts','cinemas','visits','experiences','watchlist','tasks','notes','notebooks','watched','subs','assets']){
+  for(const key of ['trips','travelPortraits','plans','txns','accounts','cinemas','visits','experiences','offerWallet','watchlist','tasks','notes','notebooks','watched','subs','assets']){
     data[key]??=[];
     if(!Array.isArray(data[key]))throw Error('Invalid collection');
   }
@@ -20,6 +20,7 @@ function notebook(data){
     if(![x.id,x.film,x.theatre,x.day].every(v=>typeof v==='string'&&v.trim())||
        ![x.filmRating,x.theatreRating].every(v=>Number.isInteger(v)&&v>=1&&v<=5))throw Error('Invalid cinema review');
   }
+  window.voucherWallet.validate(data.offerWallet);
   data.settings??={currency:'INR',ticket:150};
   data.budgets??={};
   for(const t of data.txns){
@@ -107,24 +108,53 @@ function save(){
   catch{return false}
   return true;
 }
-const sections={today:'Today',tasks:'Tasks',notes:'Notes',notebooks:'Notebooks',calendar:'Calendar',money:'Finance',accounts:'Net worth',subs:'Subscriptions',assets:'Kept',coupons:'Coupons',vouchers:'Vouchers',referrals:'App savings',plate:'Plate',watch:'Watchlist',watched:'Watched',cinemas:'Cinemas',restaurants:'Restaurants',grocery:'Larder',apps:'Apps',vault:'Vault'};
+const sections={today:'Today',tasks:'Tasks',notes:'Notes',notebooks:'Notebooks',calendar:'Calendar',money:'Finance',accounts:'Net worth',subs:'Subscriptions',assets:'Kept',referrals:'App savings',plate:'Plate',watch:'Watchlist',watched:'Watched',cinemas:'Cinemas',restaurants:'Restaurants',grocery:'Larder',apps:'Apps',vault:'Vault'};
 $('#sections').innerHTML=Object.entries(sections).map(([id,label])=>`<a data-view="${id}" href="#/${id}">${label}</a>`).join('');
-const tabs=[
-  ['all','Home','M2 11 12 1.8 22 11M4.5 9v12h5v-7h5v7h5V9'],
-  ['trips','Trip','M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M3 9l4 1 1 4 4 1v3l-2 3M14 2l-2 5 3 1 1 3 5-2m0 7-4-1-3 3 1 3'],
-  ['friends','Friends','M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M1.5 20q0-6 7.5-6t7.5 6q-7.5 3-15 0ZM16 5a3 3 0 1 1 0 6m2 3q4.5 1 4.5 5l-3 .7'],
+// The dock always switches sections. Local views stay in their section.
+const sectionsNav=[
+  ['travel/all','Travel','M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M3 9l4 1 1 4 4 1v3l-2 3M14 2l-2 5 3 1 1 3 5-2m0 7-4-1-3 3 1 3'],
+  ['money','Finance','M20 8V4H5a2 2 0 0 0 0 4h16v13H5a2 2 0 0 1-2-2V6M21 12h-5a2.5 2.5 0 0 0 0 5h5M16 14.5h.2'],
+  ['experiences','Experiences','M3 5h18v14H3zM7 5v14m10-14v14M3 10h4m10 0h4M3 14h4m10 0h4'],
+  ['vouchers','Vouchers','M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v2m0 4v2m0 4v2']
 ];
-const wallet='M20 8V4H5a2 2 0 0 0 0 4h16v13H5a2 2 0 0 1-2-2V6M21 12h-5a2.5 2.5 0 0 0 0 5h5M16 14.5h.2';
-const travelNav=[...tabs.map(([path,...rest])=>['travel/'+path,...rest]),['money','Finance',wallet]];
-const financeNav=[['money','Ledger',wallet],['accounts','Accounts','M2 9l10-6 10 6H2zm2 12h16M6 12v6m6-6v6m6-6v6'],['money/reserve','Savings','M12 21V11C12 4 16 3 22 3c0 6-3 10-10 10C11 7 7 7 2 7c0 6 4 9 10 9M6 21h12'],['travel/all','Travel',tabs[1][2]]];
-const diaryLink=['experiences','Experiences','M3 5h18v14H3zM7 5v14m10-14v14M3 10h4m10 0h4M3 14h4m10 0h4'];
-travelNav.push(diaryLink);
-financeNav.push(diaryLink);
-const experiencesNav=[financeNav[3],diaryLink,travelNav[3]];
-function navigation(finance,active,diary){
-  dock.classList.toggle('five',!diary);
-  dock.ariaLabel=diary?'Experiences':finance?'Finance':'Travel';
-  dock.innerHTML=(diary?experiencesNav:finance?financeNav:travelNav).map(([path,label,d],i)=>`<a href="#/${path}" ${i===active?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${label}</a>`).join('');
+const travelViews=[['travel/all','Home'],['travel/trips','Trips'],['travel/friends','Friends']];
+const financeViews=[['money','Ledger'],['accounts','Accounts'],['money/reserve','Savings']];
+dock.innerHTML=sectionsNav.map(([path,label,d])=>`<a href="#/${path}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${label}</a>`).join('');
+const voucherTab=dock.querySelector('[href="#/vouchers"]');
+function updateBadge(){
+  const n=window.voucherWallet.dueSoon(db,today());
+  voucherTab.classList.toggle('due-soon',n>0);
+  voucherTab.ariaLabel=n?'Vouchers, '+n+' expiring within seven days':'Vouchers';
+}
+// Resume across local midnight without resetting a draft or an open date picker.
+let lastDay=today(),dayTimer;
+function checkDate(){
+  const current=today();
+  if(current!==lastDay){
+    lastDay=current;
+    updateBadge();
+    main.querySelector('.vw')?.dispatchEvent(new Event('daychange'));
+  }
+  const midnight=new Date();
+  midnight.setHours(24,0,0,0);
+  clearTimeout(dayTimer);
+  dayTimer=setTimeout(checkDate,midnight-Date.now()+100);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDate()});
+checkDate();
+function navigation(category,view,id){
+  updateBadge();
+  for(const el of dock.children){
+    if(el.textContent===category)el.setAttribute('aria-current','page');
+    else el.removeAttribute('aria-current');
+  }
+  const local=$('#sectionNav');
+  const travel=view==='travel'&&['all','trips','friends','past','saved','ideas','journal'].includes(id);
+  const links=travel?travelViews:['money','accounts','finance'].includes(view)?financeViews:[];
+  local.hidden=!links.length;
+  local.ariaLabel=category+' views';
+  const selected=travel?(id==='all'?0:id==='friends'?2:1):(view==='accounts'?1:id==='reserve'?2:0);
+  local.innerHTML=links.map(([path,label],i)=>`<a href="#/${path}" ${i===selected?'aria-current="page"':''}>${label}</a>`).join('');
 }
 function toast(message,detail,actions=[],duration=2300){
   if(settings.open)settings.querySelector('[role=status]').textContent=message;
@@ -145,28 +175,22 @@ function render(){
   window.closeMoneyBooks?.();
   const [,view='travel',id,tab]=location.hash.split('/');
   const diary=view==='experiences';
-  const category=diary?'Experiences':view==='travel'?'Travel':['finance','money','accounts','subs','assets','coupons','vouchers','referrals','plate'].includes(view)?'Finance':'Life';
+  const vouchers=view==='vouchers'||view==='coupons';
+  const finance=view==='money'||view==='accounts'||view==='finance';
+  const category=vouchers?'Vouchers':diary?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
   $('.mast small').textContent=category;
   document.title='Gentle Summer · '+category;
   const landing=view==='travel'&&!id;
   document.body.classList.toggle('landing',landing);
   dock.hidden=landing;
-  const finance=view==='money'||view==='accounts'||view==='finance';
   document.body.classList.toggle('in-finance',finance);
-  $('.mast a').href=diary?'#/experiences':finance?'#/money':'#/travel/all';
-  $('.mast a').ariaLabel=diary?'Experiences home':finance?'Finance home':'Gentle Summer home';
-  const section=diary?'experiences':finance?'finance':'travel';
-  if(dock.dataset.section!==section){
-    navigation(finance,-1,diary);
-    dock.dataset.section=section;
-  }
-  const active=diary?1:finance?(view==='accounts'?1:id==='reserve'?2:0):view!=='travel'?-1:id==='friends'?2:id==='all'?0:1;
-  [...dock.children].forEach((el,i)=>{
-    if(i===active)el.setAttribute('aria-current','page');
-    else el.removeAttribute('aria-current');
-  });
+  $('.mast a').href='#/'+(sectionsNav.find(([,label])=>label===category)?.[0]||'travel/all');
+  $('.mast a').ariaLabel=category+' home';
+  navigation(category,view,id);
   $('meta[name=theme-color]').content=landing?'#aaa8aa':getComputedStyle(document.body).backgroundColor;
-  if(diary){
+  if(vouchers){
+    window.voucherWallet.mount({main,db,uid,esc,cash,today,save,toast,updateBadge},id);
+  }else if(diary){
     window.mountExperiences({main,db,uid,esc,today,save,render,toast},id);
   }else if(finance){
     const snapshot=db;

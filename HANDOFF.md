@@ -1,5 +1,13 @@
 # Gentle Summer · continuation guide
 
+## Voucher wallet preview
+
+Local branch `feature/voucher-wallet` builds 45 files. Production remains v2.0.10 until a new release is requested. Follow README for publishing and keep main unchanged.
+
+- `journal.js` owns the four fixed destinations, section links and the seven-day reminder dot. `voucher-wallet.js` implements `#/vouchers` and the `#/coupons` alias, category deep links such as `#/vouchers/travel`, inline trip suggestions and private offer editing. A code can be copied without changing its status.
+- `offerWallet` travels with each private notebook, including sync and JSON backups. Older v1 coupon, voucher and referral arrays remain separate and untouched. No coupon data is included in the shared itinerary projection. The reminder is in-app only. No background notifications, real coupon redemption or financial postings.
+- Run `node verify-vouchers.mjs` on the built client for lifecycle, layout, clipboard, trip context, offline and date rollover. `verify-cloud.mjs` uses local fixtures to verify private sync, clean-profile restore and exclusion from shared itineraries.
+
 ## Experiences v2.0.10
 
 Published source `4571894` on `feature/experiences` via Pages `ca3b521`. All 43 live responses matched the release build. Keep main unchanged.

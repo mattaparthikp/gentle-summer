@@ -104,12 +104,18 @@ body:has(#gs-account) .tr-top a{margin-right:auto}
 .landing .mast button,.landing #gs-account :is(b,small){color:white;text-shadow:0 1px 4px #0006}
 .install-help p{margin:6px 0 18px}
 .install-help b{display:block;font-weight:660;color:var(--dark);margin-bottom:2px}
-#mobileDock.five{gap:0;padding-inline:max(5px,env(safe-area-inset-left),env(safe-area-inset-right))}
+#mobileDock{gap:0;padding-inline:max(5px,env(safe-area-inset-left),env(safe-area-inset-right))}
 @media(max-width:380px){
  .mast span{font-size:19px}
  .mast a{gap:4px}
  .mast a svg{width:26px;height:26px}
  #gs-account{font-size:12px;gap:3px;max-width:27%}
- #mobileDock.five a{font-size:11px}
+ #mobileDock a{font-size:11px}
 }
-@media(max-width:740px){#mobileDock.five a{flex-direction:column}}
+@media(max-width:740px){#mobileDock a{flex-direction:column}}
+
+/* Four persistent destinations, with browsing controls local to each section. */
+#sectionNav{display:flex;max-width:970px;margin:0 auto;padding:0 var(--pad)}
+.in-finance #sectionNav{max-width:900px;margin-bottom:12px}
+#sectionNav a{flex:1;min-height:40px;font-weight:560;color:var(--muted);border-bottom:1px solid var(--rule)}
+#sectionNav a[aria-current]{color:var(--sun);font-weight:660;border-bottom:2px solid currentColor}

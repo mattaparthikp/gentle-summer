@@ -1,8 +1,8 @@
 # gentle summer
 
-**Accounts and sync** on `feature/experiences`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
+**Accounts and sync** on `feature/voucher-wallet`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
 
-**Drifted** is the Gentle Summer travel journal on `feature/experiences`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `feature/voucher-wallet`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -14,7 +14,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `feature/experiences` for Travel, Finance and Experiences. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `feature/voucher-wallet` for Travel, Finance, Experiences and Vouchers. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Profile → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -25,7 +25,7 @@ Use `https://gentlesummer.com` consistently. The old GitHub Pages address, local
 
 ### Module reference
 
-This branch includes Travel, Ledger, Net worth, Real savings and Experiences. All remaining rows describe preserved v1 implementations.
+This branch includes Travel, Ledger, Net worth, Real savings, Experiences and Vouchers. All remaining rows describe preserved v1 implementations.
 
 The first six screens in the planned 25-screen reconstruction are Today, Tasks, Notes with Notebooks, Calendar, Watchlist and Net worth. App savings is an additional feature. Several other routes are previews. A route rendering successfully does not mean its business rules are complete.
 
@@ -38,14 +38,15 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | `#/apps/bus` and `#/apps/hotel` | Travel catalogue, offer links, copied codes and local edits | First part of `apps.js`. Keep this separate from the personal savings records. |
 | [`#/calendar`](https://gentlesummer.com/#/calendar) | Monday–Sunday schedule, next five tasks, overlapping meetings, reminder pins and half-hour bookings | `app.js` → `viewCalendar`, `calendar.css` |
 | [Watchlist](https://gentlesummer.com/#/watch/movie) | Five queues, catalogue lookup, posters, cinema bookings, priority, episode progress, ratings and Undo | `app.js` → `viewWatch`, `watch.css`, `watch-shelf.css`, `cin-book2.css` |
+| `#/vouchers` | Private wallet, app groups, category filters and expiry reminders | `voucher-wallet.js` and `voucher-wallet.css` |
 | `#/experiences` | Film and theatre ratings, ticket reviews and personal rankings | `experiences.js` and `experiences.css` |
 | `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `journal.js` and `travel-costs.js` |
 | Watched | Partial catalogue | `app.js` and related styles |
-| Cinemas, restaurants, grocery and vouchers | Partial entry and integration flows | Corresponding JS and CSS in the web root |
+| Cinemas, restaurants and grocery | Partial entry and integration flows | Corresponding JS and CSS in the web root |
 | `#/accounts` | Seven account types, net balances, scheduled interest and EMI entries, repayments, due dates and account corrections | `finance-studio.js` and `finance-studio.css` |
 | `#/money`, `#/finance`, `#/money/YYYY-MM` | Illustrated daily balance, expenses, income, transfers, discounts, filters and monthly budgets | `money.js`, `finance-studio.css` and the account helpers in `journal.js` |
 | `#/money/reserve` | Real savings, recorded manually | `savings.js`, `finance-studio.css` |
-| Subscriptions, assets, coupons and Plate | Finance previews. Full subscription rules remain incomplete. | `app.js` → `financeView`, `finance.css` and screen styles |
+| Subscriptions, assets and Plate | Finance previews. Full subscription rules remain incomplete. | `app.js` → `financeView`, `finance.css` and screen styles |
 | `#/vault` | Locked placeholder. Never store credentials or card data here. | `vault.js` |
 
 ### Public blog
@@ -56,17 +57,29 @@ To publish a post, prepend an entry to `blog/posts.json` using the existing exam
 
 Run `node verify-blog.mjs` on the built client. When removing posts, use clean build output and remove obsolete HTML from the Pages worktree.
 
+### Vouchers
+
+The bottom bar always opens Travel, Finance, Experiences or Vouchers. Use the top links to browse Home, Trips and Friends in Travel, or Ledger, Accounts and Savings in Finance.
+
+Under **Vouchers → Add offer**, enter the app or brand, pick one or more categories and choose percentage off, flat discount, gift voucher or a custom description. Codes, expiry dates, minimum spend, percentage caps and notes are optional. Avoid storing passwords or payment PINs. Codes are readable in the notebook and JSON exports.
+
+Select a category to see every matching app and its codes. Search by name, terms or code. Tap the code to copy. Tap the offer to edit, delete or mark it used. Uncheck **Mark as used** to restore it. Copying and marking used have no effect on account balances or Finance discounts.
+
+The dot in the bottom bar and **Soon** filter highlight active offers ending within seven days, including today. Reminders are in-app only. The final date counts as a valid day in the device's local time. Used and expired offers stay available in their own lists.
+
+Travel and Experiences link to saved travel and movie offers. Expand the matching offers in a transport, stay, meal, activity or movie ticket form to copy a code without leaving the editor.
+
 ### Experiences
 
-Choose **Experiences** in the Travel or Finance bar. **Log a visit** records the film, theatre, date, separate one-to-five-star ratings and optional notes. **From your tickets** offers unreviewed cinema visits through today, including paid Travel tickets. Films and Theatres show average scores across visits. Expand a row to review each visit and tap a ticket to edit or delete a rating. Ratings never change payments. Removing a booking leaves the saved review in the diary.
+Choose **Experiences** in the bottom bar. **Log a visit** records the film, theatre, date, separate one-to-five-star ratings and optional notes. **From your tickets** offers unreviewed cinema visits through today, including paid Travel tickets. Films and Theatres show average scores across visits. Expand a row to review each visit and tap a ticket to edit or delete a rating. Ratings never change payments. Removing a booking leaves the saved review in the diary.
 
 Reviews live in the private notebook and JSON exports. Signing in syncs them alongside the other records. Shared itineraries exclude ratings and notes. The install icon offers the system prompt where supported or platform instructions. Select your name or Profile at the top to reach Settings.
 
 ### Travel
 
-Select **Explore** then **Trip → New trip**. Add a destination, choose one to 366 days and pick a cover photo. Dates and a budget are optional.
+Select **Explore** then **Trips → New trip**. Add a destination, choose one to 366 days and pick a cover photo. Dates and a budget are optional.
 
-- **Home** lists upcoming and active destinations. **Trip** lists all destinations. Use the heart inside a trip to add it to **Saved**. **Past** includes finished dates and trips marked Past. **Trip → Ideas** shows templates, where each destination prefills an editable form. Only Create trip saves a trip. Tap the camera on a trip cover to upload a photo, adjust the vertical crop and preview the overlay. Edit lets you switch back to a built-in cover.
+- **Home** lists upcoming and active destinations. **Trips** lists all destinations. Use the heart inside a trip to add it to **Saved**. **Past** includes finished dates and trips marked Past. **Trips → Ideas** shows templates, where each destination prefills an editable form. Only Create trip saves a trip. Tap the camera on a trip cover to upload a photo, adjust the vertical crop and preview the overlay. Edit lets you switch back to a built-in cover.
 - **Plan** groups stays, transport and places. Record check-in and check-out, departure and arrival, ticket details, meals, addresses and notes. Tap a row to edit it. The checkbox marks completion independently of payment.
 - **Add ride** lets you choose Bike taxi, Cab, Bus, Auto, Flight, Train, Bike share or Other. The form adapts to the mode, with details such as a vehicle number, boarding bay, gate or platform. Older rides open as Other until you choose a mode. In time fields, you can type the hour and tap a minute shortcut or AM/PM without leaving the input.
 - **Timeline** connects every day and its stops in time order. Tap a day heading to jump to another day. Add a stop directly on its day or move an unscheduled item there. The planner and timeline share the same entries.
@@ -137,13 +150,14 @@ Run from the repository root with a modern Node.js installation, Python 3 and th
 node build-public.mjs
 node verify-travel.mjs
 node verify-experiences.mjs
+node verify-vouchers.mjs
 node verify-finance.mjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/experiences` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/voucher-wallet` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -151,8 +165,8 @@ The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy 
 
 ```sh
 git fetch origin
-git switch feature/experiences
-git pull --ff-only origin feature/experiences
+git switch feature/voucher-wallet
+git pull --ff-only origin feature/voucher-wallet
 git status --short
 git rev-parse HEAD
 # Set GS_SUPABASE_URL and GS_PUBLISHABLE_KEY per cloud/README.md.
@@ -162,6 +176,7 @@ node build-public.mjs --release
 node verify-blog.mjs
 node verify-travel.mjs
 node verify-experiences.mjs
+node verify-vouchers.mjs
 node verify-finance.mjs
 git worktree add --detach ../gentle-summer-release origin/gh-pages
 rsync -av --delete --exclude=.git --exclude=CNAME dist/ ../gentle-summer-release/
@@ -182,7 +197,7 @@ To roll back a release, restore the previous app changes on the source branch wh
 
 ### Money and savings
 
-Choose **Explore → Finance**. The bottom bar switches between Ledger, Accounts, Savings, Travel and Experiences. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
+Choose **Explore → Finance**. The top links switch between Ledger, Accounts and Savings. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
 
 Add movie tickets in Travel only. Existing standalone movie purchases remain editable. Trip payments have a single editable source. Tap a linked row and use **Edit in Travel** to change its price, date, payer or split.
 

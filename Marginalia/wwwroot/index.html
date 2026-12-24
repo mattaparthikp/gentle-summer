@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="summer-controls.css">
 <link rel="stylesheet" href="finance-studio.css">
 <link rel="stylesheet" href="experiences.css">
+<link rel="stylesheet" href="voucher-wallet.css">
 </head>
 <body>
 <header class="mast">
@@ -26,14 +27,15 @@
     <span>gentle summer.<small>Travel</small></span>
   </a>
 </header>
+<nav id="sectionNav" hidden></nav>
 <main id="main" tabindex="-1"></main>
-<nav id="mobileDock" aria-label="Travel" hidden></nav>
+<nav id="mobileDock" aria-label="Sections" hidden></nav>
 <dialog id="mobileMenu" aria-labelledby="settingsTitle">
   <header><h2 id="settingsTitle">Settings</h2><button id="closeMenu">Done</button></header>
   <button id="themeBtn">Dark mode</button>
 
   <h3>Your data</h3>
-  <p>Trips, finances, experiences and photos stay on this device. A backup includes your entire Gentle Summer notebook.</p>
+  <p>Trips, finances, experiences, vouchers and photos stay on this device. A backup includes your entire Gentle Summer notebook.</p>
   <button id="exportBtn">Export JSON</button>
   <label>Import JSON<input type="file" id="importInput" accept="application/json,.json"></label>
   <a href="#/travel/journal">Trip photo archive</a>
@@ -52,6 +54,7 @@
 <script src="savings.js"></script>
 <script src="finance-studio.js"></script>
 <script src="experiences.js"></script>
+<script src="voucher-wallet.js"></script>
 <script src="journal.js"></script>
 </body>
 </html>
