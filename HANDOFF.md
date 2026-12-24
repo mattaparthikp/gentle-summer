@@ -1,8 +1,8 @@
 # Gentle Summer · continuation guide
 
-## Experiences preview
+## Experiences v2.0.10
 
-Local work on `feature/experiences` builds 43 static files. Production is still v2.0.9. Use the release instructions in README when publication is requested. The next version comes from the fetched Pages parent. Keep main unchanged.
+Published source `4571894` on `feature/experiences` via Pages `ca3b521`. All 43 live responses matched the release build. Keep main unchanged.
 
 - Top-right Profile or your name → Settings now holds theme, backup, archive, blog and other sections. The install button uses the browser prompt when available and otherwise opens platform help. Installed standalone mode hides it.
 - `experiences.js` reads cinema visits and stores ratings in the notebook's `experiences` collection. The diary uses ticket metadata when available and retains the saved snapshot when a ticket is removed. Personal ratings are excluded from shared itineraries.
