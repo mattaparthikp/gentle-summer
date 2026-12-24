@@ -1,8 +1,8 @@
 # Gentle Summer · continuation guide
 
-## Local attachments and travel offers preview
+## v2.0.11 · Local attachments, vouchers and travel offers
 
-Branch `feature/local-documents` includes the voucher wallet changes and builds 55 files with account support. Production is still v2.0.10. Release only on request following the README procedure. Keep main unchanged.
+Branch `feature/local-documents` includes the voucher wallet changes and builds 55 files with account support. Published source `79e8496` via Pages `34b1bb6`. All seven suites passed and all 55 live responses matched. Keep main unchanged.
 
 - `local-documents.js` stores names and blobs in a separate IndexedDB database keyed by notebook owner and UUID. Only `localDocIds` live on trips, plans or independent transactions. Never put files into the synced photo store or notebook. Guest migration moves local keys after the cloud copy is verified. A restore elsewhere has IDs only. Sign-out leaves files on this device, scoped to that account.
 - The trip's Plan tab gathers attachments from its bookings. Edit the source entry to remove a booking file. Linked ledger entries read from the plan. The public build bundles PDF.js and its worker and license for offline use. Preview failures retain the Save a copy option.
@@ -11,7 +11,7 @@ Branch `feature/local-documents` includes the voucher wallet changes and builds 
 
 ## Voucher wallet preview
 
-Local branch `feature/voucher-wallet` builds 45 files. Production remains v2.0.10 until a new release is requested. Follow README for publishing and keep main unchanged.
+Local branch `feature/voucher-wallet` builds 45 files. Included in v2.0.11. Follow README for publishing and keep main unchanged.
 
 - `journal.js` owns the four fixed destinations, section links and the seven-day reminder dot. `voucher-wallet.js` implements `#/vouchers` and the `#/coupons` alias, category deep links such as `#/vouchers/travel`, inline trip suggestions and private offer editing. A code can be copied without changing its status.
 - `offerWallet` travels with each private notebook, including sync and JSON backups. Older v1 coupon, voucher and referral arrays remain separate and untouched. No coupon data is included in the shared itinerary projection. The reminder is in-app only. No background notifications, real coupon redemption or financial postings.
