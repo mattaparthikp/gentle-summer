@@ -42,7 +42,7 @@ const quickActions=()=>`<div class="tr-shortcuts" role="group" aria-label="Add t
   }).join('')}</div>`;
 
 const blogLink=/* blog-link */ null;
-const travelTip=()=>blogLink?`<a class="travel-tip" href="${blogLink.href}">${icon('ride')}<span>${blogLink.text.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>${icon('next')}</a>`:'';
+const travelTip=()=>blogLink?`<a class="travel-tip" href="${blogLink.href}">${icon(blogLink.icon)}<span>${blogLink.text.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>${icon('next')}</a>`:'';
 const positive=n=>n>0&&Number.isSafeInteger(Math.round(n*100));
 const cents=n=>Math.round((+n||0)*100);
 const text=val=>String(val||'').trim();

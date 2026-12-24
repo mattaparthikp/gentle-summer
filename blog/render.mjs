@@ -9,6 +9,11 @@ const checked=p=>new Date(p.checked+'T00:00Z').toLocaleDateString('en-GB',{dateS
 const labels=p=>`<div class="labels"><b>${escape(p.type)}</b> · ${p.topics.map(escape).join(' · ')}</div>`
 const art=p=>p.art?read(p.art+'.svg'):''
 for(const p of posts){
+  if(p.topics.includes('Travel')){
+    assert(p.question?.trim().endsWith('?'),'Start with a question about the traveller’s plans')
+    assert(['ride','hotel','place','activity','plane'].includes(p.icon),'Choose a matching travel icon')
+  }
+  if(p.question)p.title=p.question+' '+p.title
   assert(/^[a-z0-9-]+$/.test(p.slug)&&(!p.art||/^[a-z0-9-]+$/.test(p.art)))
   assert(['Offer','Referral','Guide'].includes(p.type))
   assert(p.type!=='Referral'||p.disclosure?.trim(),'Explain the publisher benefit')
@@ -18,7 +23,7 @@ assert.equal(new Set(posts.map(p=>p.slug)).size,posts.length)
 
 export const pageNames=['blog.html',...posts.map(path)]
 const travel=posts.find(p=>p.topics.includes('Travel'))
-export const travelLink=travel&&{href:path(travel),text:travel.linkText||travel.title}
+export const travelLink=travel&&{href:path(travel),icon:travel.icon,text:travel.linkText?travel.question+' '+travel.linkText:travel.title}
 
 function card(p){
   return `<a class="story" href="${path(p)}">${art(p)}

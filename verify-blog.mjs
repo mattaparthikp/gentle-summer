@@ -33,6 +33,8 @@ try{
     await p.goto(host+name)
     assert.equal(await p.innerText('.mast small').then(v=>v.toLowerCase()),'blog')
     assert.equal(await p.evaluate(()=>window.startAccount===undefined&&localStorage.length===0),true)
+    assert.match(await p.innerText('main'),/Travelling by bus\? Get a 30% coupon on sign-up/)
+    assert.match(await p.innerText('main'),/zingbus/)
     await snap(name.split('.')[0])
     for(const width of [320,360,390,414,768,1440]){
       await p.setViewportSize({width,height:844})
@@ -51,12 +53,14 @@ try{
   await p.tap('.mast a:last-child')
   await p.waitForSelector('.travel-tip')
   await p.waitForFunction(()=>navigator.serviceWorker.controller)
+  assert.equal(await p.innerText('.travel-tip span'),'Travelling by bus? See a 30% sign-up offer')
   await snap('travel-link')
   await p.tap('[data-trip]')
   await p.fill('.tr-sheet [name=name]','Mysuru')
   await p.fill('.tr-sheet [name=days]','3')
   await p.tap('.tr-sheet [type=submit]')
   await p.waitForSelector('.tr-banner')
+  assert.match(await p.innerText('.travel-tip span'),/^Travelling by bus\?/)
   await snap('plan-link')
   await p.tap('[data-add-stop=hotel]')
   const close=async selector=>{
