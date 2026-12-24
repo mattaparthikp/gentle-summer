@@ -1,4 +1,6 @@
 # Gentle Summer · continuation guide
+
+**Account preview** on `feature/google-sync`. See [setup and verification](cloud/README.md). The separate Supabase project still needs the migration and Google provider configuration. v2.0.5 remains local only. Do not clear site data without exporting first.
  
 ## Finance v2.0.5
 

@@ -45,3 +45,6 @@
 
 !/verify-travel.mjs
 !/verify-finance.mjs
+
+!/cloud/
+!/verify-cloud.mjs

@@ -1,0 +1,26 @@
+#gs-account{margin-left:auto;display:grid;gap:0;justify-items:end;max-width:34%;min-height:44px;font-size:13px;font-weight:600;color:var(--sun)}
+#gs-account b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gs-account small{font-size:11px;color:var(--muted);font-weight:500;line-height:1.15}
+.landing #gs-account,.landing #gs-account small{color:white;text-shadow:0 1px 4px #0006}
+body:has(#gs-account) .tr-top{position:static;justify-content:end;margin:-6px 0 5px}
+body:has(#gs-account) .tr-top a{margin-right:auto}
+.gs-panel{font-size:14px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.gs-panel h3{font-size:18px;color:var(--dark);font-weight:620}
+.gs-panel p{font-size:13px;margin:7px 0 12px;color:var(--muted)}
+.gs-panel p[role=status]:empty{display:none}
+.gs-panel p[role=status]{color:var(--sun)}
+.gs-panel .gs-info{background:var(--paper);padding:12px 14px;border-radius:8px}
+.gs-panel .gs-info strong{font-weight:650}
+.gs-panel .gs-info p:last-child{margin-bottom:0}
+.gs-panel>button,.gs-panel form>button,.gs-tools button{min-height:43px;font-size:14px;color:var(--sun);font-weight:590;width:100%}
+.gs-panel button.gs-primary{background:var(--dark);color:var(--sheet);border-radius:6px;margin:10px 0}
+.gs-panel .gs-row{display:flex;align-items:center;justify-content:space-between;min-height:48px;gap:12px;width:100%;border-bottom:1px solid var(--rule);color:var(--ink);text-align:left}
+.gs-row small{flex:none;color:var(--muted);font-size:12px;max-width:45%;text-align:right}
+.gs-tools{display:flex;justify-content:space-between;gap:10px}
+.gs-tools button{width:auto;font-size:13px}
+.gs-stops{border-left:2px solid var(--rule);margin-left:5px;padding-left:15px}
+.gs-stops .gs-row{position:relative}
+.gs-stops .gs-row:before{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--sun);left:-19px}
+.gs-panel label.gs-check{display:flex;gap:10px;align-items:center;min-height:40px}
+.gs-panel .gs-check input{width:18px;margin:0;accent-color:var(--sun)}
+.gs-panel [inert]{opacity:.6}

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 const root=fileURLToPath(new URL('.',import.meta.url))
-const src=join(root,'Marginalia','wwwroot'), out=join(root,'dist')
+const src=join(root,'Marginalia','wwwroot'), out=join(root,process.env.GS_TEST_BUILD?'dist-cloud-test':'dist')
 // Number releases from the Pages parent. Retrying a build before a push is idempotent.
 function nextRelease(){
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim()
@@ -21,15 +21,28 @@ const args=process.argv.slice(2)
 assert(!args.length || (args.length===1 && args[0]==='--release'),'Usage: node build-public.mjs [--release]')
 const release=args.length ? nextRelease() : null
 let html=readFileSync(join(src,'index.html'),'utf8')
+// Only browser-safe Supabase keys belong in the public client.
+let accountBundle
+const project=process.env.GS_SUPABASE_URL||''
+const key=process.env.GS_PUBLISHABLE_KEY||''
+if(project||key){
+  assert(/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(project)&&/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key),'Invalid public Supabase config')
+  const {buildSync}=await import('esbuild')
+  const bundle=buildSync({entryPoints:[join(root,'cloud','account.js')],write:false,bundle:true,minify:true,platform:'browser',loader:{'.css':'text'},
+    define:{GS_URL:JSON.stringify(project),GS_KEY:JSON.stringify(key)}})
+  // Use a virtual entry to keep unbuilt local clients in guest mode.
+  accountBundle=bundle.outputFiles[0].text
+  html=html.replace('<script src="journal.js">','<script src="account.js"></script>\n<script src="journal.js">')
+}
 const files=[...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js))(\?[^"]*)?"/g)]
-assert.equal(files.length,15,'Review the web asset list before publishing')
+assert.equal(files.length,project?16:15,'Review the web asset list before publishing')
 const extras=['app.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 const travelMedia=['travel-source-sans-3.woff2','travel-source-sans-3-license.txt',...['coast','city','sky','hills','lake','palms','peaks','temple','falls','dusk','isle','cloud','fuji','santorini'].map(k=>'travel-'+k+'.webp')]
 const allowed=new Set([...extras,...travelMedia,'sw.js','index.html','.nojekyll',...files.map(m=>m[1])])
 if(existsSync(out))for(const file of readdirSync(out))assert(allowed.has(file),'Unexpected file in dist: '+file)
 mkdirSync(out,{recursive:true})
 for(const [,name,suffix=''] of files){
-  const data=readFileSync(join(src,name),'utf8')
+  const data=name==='account.js'?accountBundle:readFileSync(join(src,name),'utf8')
   assert(!data.includes('/api/state')&&!data.includes('Ticket Bureau'))
   const hash=createHash('sha256').update(data).digest('hex').slice(0,12)
   html=html.replace('"'+name+suffix+'"','"'+name+'?v='+hash+'"')

@@ -1,5 +1,7 @@
 # gentle summer
 
+**Account preview** on `feature/google-sync`. See [setup and verification](cloud/README.md). The separate Supabase project still needs the migration and Google provider configuration. v2.0.5 remains local only. Do not clear site data without exporting first.
+
 **Drifted** is the Gentle Summer travel journal on `finance/travel-style`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. Release v2.0.5 on `finance/travel-style` adds **Finance** to the dock. Open it to manage transactions, accounts and savings. All remaining modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.

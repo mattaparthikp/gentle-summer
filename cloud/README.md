@@ -1,0 +1,19 @@
+# Google sign-in and shared trips
+
+Development branch `feature/google-sync`. Production v2.0.5 still uses guest storage. Export JSON before clearing site data. A browser reinstall or data wipe can only recover records after a verified cloud upload.
+
+## Connect the project
+
+1. Use the separate gentle-summer project in the new organization. Inspect project health, existing schemas, migrations and grants before running [notebooks.sql](notebooks.sql) as a single migration. Keep `gs_private` off the exposed schemas list. Review database security advisors. Check anonymous access fails and two different verified users cannot read each other's notebooks.
+2. In Supabase Authentication → URL Configuration set the Site URL and allowed callback to `https://gentlesummer.com/`. Use exact allowed redirects for testing. Avoid wildcard production redirects.
+3. In Google Cloud configure the consent screen, set the audience and add test users if in testing mode. Create an OAuth client of type Web application. Use origin `https://gentlesummer.com` and the exact redirect URI from Supabase Authentication → Providers → Google. For the selected project this is `https://orbqgpylhjfwdtwatniw.supabase.co/auth/v1/callback`. Only identity, email and profile scopes are required. Enter the client ID and secret directly into the Supabase provider settings, enable Google and save. Keep the secret out of Git, chat and the static build. Disable unneeded providers and anonymous signups.
+4. Install dependencies with `npm ci`. Run `node verify-cloud.mjs` with Playwright Chromium installed. It uses a disposable local PostgreSQL database and mocked OAuth and HTTP responses in `dist-cloud-test`. It never connects to the real service.
+5. Set `GS_SUPABASE_URL` to the project HTTPS origin and `GS_PUBLISHABLE_KEY` to the browser-safe `sb_publishable_` value. Use neither a service role nor a secret key. Run `node build-public.mjs` in a clean build directory. Without both settings the account bundle is absent. Run both existing verification suites. Test real Google sign-in, restore in a second profile, a revoked share, offline edits and sign-out on an authorized origin before releasing. Never publish the fixture build.
+
+## Behavior
+
+- The Google redirect uses PKCE. The header shows the first name. Access checks use the Supabase user ID and verified email. Only the local account cache and public shell are available offline. Signing out clears the synced account cache on this browser.
+- First login with a new cloud account offers to move the guest notebook or keep it local. A move posts the notebook with photos and reads back the matching revision before removing the guest copy. If the account already has data, guest records remain separate. Export guest JSON first if you have data on several devices. Import replaces records. There is no automatic merge.
+- Each private save queues one whole notebook, including JPEGs, to a versioned cloud row. The client flags snapshots above 23 MB as local only. Database and network limits may be lower. Watch sync status, particularly on large photo libraries. The previous screen PIN still hides the wishlist only. The server holds readable JSON. Avoid storing secrets.
+- Active clients check on reconnect, foreground and every minute. Stale saves prompt for a choice. Export the current device first. Cloud sync retains one current version, so it cannot restore historical deletions.
+- Travel → Share creates a separate itinerary using the trip title, start date and selected stop labels, times and days. Inspect these fields for sensitive content. Only the owner manages access. Grant view or edit access to a verified email and send the copied link. No email is sent automatically. Shared trips also appear under the account name. Refresh to see others’ edits. Removing access blocks future requests. Removing the private trip does not delete its separate shared copy.
