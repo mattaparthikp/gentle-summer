@@ -19,7 +19,7 @@ dialog footer button{min-height:44px}
 .tr-sheet textarea{resize:vertical;line-height:1.5}
 .tr-sheet :is(summary,.tr-cancel,.tr-find button){font-size:14px;padding:9px 0}
 .tr-sheet :is(.tr-pair,.tr-fields,.tr-find,.tr-covers){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px 18px;min-width:0}
-.tr-fields :is([data-end],.tr-ref),.tr-fields:is([data-kind=ride],[data-kind=hotel])>label:first-child{grid-column:1/-1}
+.tr-fields [data-end],.tr-fields .tr-boarding-field[hidden]+.tr-ref,.tr-fields[data-kind=hotel]>label:first-of-type{grid-column:1/-1}
 .tr-fields:not([data-kind=movie],[data-kind=ride],[data-kind=hotel]){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .tr-fields div{min-width:0}
 .tr-pair:has(>[hidden]){grid-template-columns:1fr}
