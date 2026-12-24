@@ -8,7 +8,11 @@ The new work is local and unreleased. Production remains v2.0.1. Keep the Gentle
 - The trip camera stores a resized cover in IndexedDB. The trip holds the media ID, crop position and overlay darkness. Preserve journal covers and uploads during backup and restore.
 - Run `node build-public.mjs` then `node verify-travel.mjs` for the current flow, including payer changes, custom shares, cover backup and reversal of linked payments. Follow the release procedure below for the next requested deployment.
 
-Preview `8d06a88` passed the Chromium suite across 12 widths and both themes. An installed v2.0.1 worker updated to the preview locally and kept the five-day trip, paid ticket, linked records and account balance through an offline restart. Physical device checks and live distance providers remain unverified.
+Use the bundled Source Sans 3 variable font for the interface and keep the serif wordmark. The shared card and control radii are 8px and 6px. Movie ticket, Meal and Activity use the same ink illustrations with a sun accent on Plan and in their editors.
+
+For design reviews include the in-app popups, payment states and confirmation dialogs alongside the main screens. Run `mkdir -p /tmp/travel-review` and `TRAVEL_SHOTS=/tmp/travel-review node verify-travel.mjs` after building. The preview suite captured 95 views in Chromium using sample data, including 2 desktop views. Native browser and OS prompts vary by device. Keep screenshots outside the repo.
+
+Preview `a0da50a` passed the Chromium suite across 12 widths and both themes. An installed v2.0.1 worker updated to the preview locally and kept the five-day trip, paid ticket, linked records and account balance through an offline restart. Physical device checks and live distance providers remain unverified.
 
 ## Last published Drifted build
 

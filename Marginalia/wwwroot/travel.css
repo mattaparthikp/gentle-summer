@@ -1,6 +1,6 @@
 /* Editors and settings */
 body:has(dialog[open]){overflow:hidden}
-dialog{scroll-padding-block:68px 80px;width:min(100%,470px);max-width:100%;max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top)));overscroll-behavior:contain;margin:auto;padding:0 21px;border:0;border-radius:24px;background:var(--sheet);color:var(--ink)}
+dialog{scroll-padding-block:68px 80px;width:min(100%,470px);max-width:100%;max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top)));overscroll-behavior:contain;margin:auto;padding:0 21px;border:0;border-radius:12px;background:var(--sheet);color:var(--ink)}
 dialog::backdrop{background:#231e1e61;backdrop-filter:blur(4px)}
 dialog header,dialog footer{position:sticky;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--sheet);z-index:2}
 dialog header{top:0;padding:12px 0}
@@ -14,7 +14,7 @@ dialog footer button{min-height:44px}
 .tr-sheet :is(form,details[open],.tr-payment,.tr-dist){display:grid;min-width:0;gap:12px}
 .tr-sheet fieldset{border:none;padding:0;min-width:0}
 .tr-sheet label,legend,dialog small{display:block;min-width:0;font-size:12.5px;color:var(--muted)}
-.tr-sheet :is(input,select,textarea){margin-top:5px;background:transparent;border:none;border-bottom:1px solid var(--rule);border-radius:0;width:100%;min-height:37px;min-width:0;max-width:100%;font-size:15px;padding:6px 0;display:block;box-shadow:none;color:var(--dark)}
+.tr-sheet :is(input,select,textarea){margin-top:4px;background:transparent;border:none;border-bottom:1px solid var(--rule);border-radius:0;width:100%;min-height:37px;min-width:0;max-width:100%;font-size:15px;padding:6px 0;display:block;box-shadow:none;color:var(--dark)}
 .tr-sheet :is(input,select,textarea):focus{outline:none;border-color:var(--ink)}
 .tr-sheet textarea{resize:vertical;line-height:1.5}
 .tr-sheet :is(summary,.tr-cancel,.tr-find button){font-size:14px;padding:9px 0}
@@ -26,10 +26,10 @@ dialog footer button{min-height:44px}
 .tr-sheet .tr-find{grid-template-columns:minmax(0,1fr) auto}
 .tr-sheet .tr-covers{display:flex;gap:9px;overflow-x:auto;padding:5px;scrollbar-width:thin}
 .tr-covers label{position:relative;cursor:pointer;flex:none;width:76px;height:85px}
-.tr-covers img{border-radius:12px}
+.tr-covers img{border-radius:var(--control)}
 .tr-covers input,.dr-upload input,#mobileMenu input{position:absolute;inset:0;height:100%;width:100%;margin:0;opacity:0;cursor:pointer}
-.tr-covers span{position:absolute;inset:auto 0 0;padding:16px 6px 6px;color:#fff;font-size:12px;text-align:center;background:linear-gradient(transparent,#151008a6);border-radius:0 0 12px 12px}
-.tr-covers label:has(:checked),.tr-covers label:focus-within,.dr-upload:focus-within,#mobileMenu label:focus-within{outline:2px solid var(--ink);outline-offset:2px;border-radius:12px}
+.tr-covers span{position:absolute;inset:auto 0 0;padding:16px 6px 6px;color:#fff;font-size:12px;text-align:center;background:linear-gradient(transparent,#151008a6);border-radius:0 0 var(--control) var(--control)}
+.tr-covers label:has(:checked),.tr-covers label:focus-within,.dr-upload:focus-within,#mobileMenu label:focus-within{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--control)}
 .tr-hits{max-height:155px;overflow:auto}
 .tr-hits:empty,.dr-previews:empty{display:none}
 .tr-hits button,.tr-jump button{width:100%;text-align:left;min-height:44px;justify-content:space-between;border-bottom:1px solid var(--rule)}
@@ -50,28 +50,28 @@ dialog footer button{min-height:44px}
 #sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #sections a{justify-content:start}
 @media(max-width:600px){
- dialog{margin:auto auto 0;border-radius:25px 25px 0 0;padding-inline:17px}
+ dialog{margin:auto auto 0;border-radius:12px 12px 0 0;padding-inline:17px}
 }
 
 /* Touch sheets */
 .tr-sheet header h2{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--dark);font-weight:630}
 .tr-sheet header{padding:7px 0 11px}
-.tr-sheet label,.tr-sheet legend{font-size:11px;font-weight:560}
-.tr-sheet :is(input,select,textarea){font-size:13px;min-height:39px;padding:7px 9px;border-radius:9px;background:var(--paper);border:1px solid transparent}
+.tr-sheet label,.tr-sheet legend{font-size:12px;font-weight:540}
+.tr-sheet :is(input,select,textarea){font-size:14px;min-height:39px;padding:7px 9px;border-radius:var(--control);background:var(--paper);border:1px solid transparent}
 .tr-sheet :is(input,select,textarea):focus{border-color:var(--sun)}
 .tr-sheet :is(.tr-pair,.tr-fields,.tr-find,.tr-covers){gap:9px}
-.tr-sheet form,.tr-sheet .tr-payment,.split-fields{display:grid;gap:10px}
+.tr-sheet form,.tr-sheet .tr-payment,.split-fields{display:grid;gap:8px}
 .tr-sheet :is(summary,.tr-cancel,.tr-find button){font-size:12px}
-.tr-sheet .tr-primary{font-size:13px;font-weight:620}
+.tr-sheet .tr-primary{font-size:14px;font-weight:620}
 .tr-sheet .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips label{position:relative}
 .chips label input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer;min-height:0;height:100%}
-.chips button,.chips span{display:block;border-radius:25px;padding:9px 14px;background:var(--paper);color:var(--ink);font-size:12px}
+.chips button,.chips span{display:block;border-radius:var(--control);padding:9px 14px;background:var(--paper);color:var(--ink);font-size:12px}
 .chips input:checked+span{background:var(--dark);color:var(--paper)}
 .chips input:focus-visible+span{outline:2px solid var(--sun)}
-.split-fields{background:var(--paper);border-radius:13px;padding:10px;min-width:0}
+.split-fields{background:var(--paper);border-radius:var(--control);padding:10px;min-width:0}
 .split-fields select,.split-fields .chips span{background:var(--sheet)}
-.cover-preview{position:relative;isolation:isolate;height:130px;border-radius:14px;overflow:hidden}
+.cover-preview{position:relative;isolation:isolate;height:130px;border-radius:var(--control);overflow:hidden}
 .cover-preview strong{position:absolute;bottom:13px;left:14px;color:white;z-index:1;font-size:21px}
 .tr-sheet input[type=range]{accent-color:var(--sun);padding:0;background:none}
 @media(max-width:600px){

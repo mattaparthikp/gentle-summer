@@ -22,6 +22,24 @@ const paths={
  days:'M7 7v10M5 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 5h7m-7 14h7m-7-7h4',
 };
 const icon=k=>`<svg class="tr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+// Miniatures share the rising sun from the Gentle Summer wordmark.
+const sketches={
+  movie:`<circle cx="39" cy="12" r="9"/>
+    <path d="M3 30h49M13 15l25-7-1-5-25 7zM13 15h26v15H13zM17 9l4 4m3-6 4 4m3-6 4 4M13 19h26m-20-4-3 4m10-4-3 4m10-4-3 4M24 22l5 2.5-5 2.5z"/>
+    <path d="M7 18v5m-2.5-2.5h5M46 23v4m-2-2h4"/> `,
+  food:`<circle cx="20" cy="14" r="10"/>
+    <path d="M5 30h46m-28 0v-3m10 3v-3M11 15h34c-2 8-8 13-17 13S13 23 11 15zM13 19h30m-25 3q2 2 5 3M30 15L45 2M35 15l14-8M19 12c3-4-3-5 0-9m5 9c3-3-2-4 0-7"/>
+    <path d="M7 9v4M5 11h4"/> `,
+  activity:`<circle cx="36" cy="11" r="9"/>
+    <path d="M2 30h52M6 27 22 6l13 17m-21-6 6-2 3 3 3-4 4 2m-2 14 12-15 11 15M10 30l6-8m20-2 4 1 2-2m-23 3-4 5M4 9q3-1 5 2 1-3 5-3M13 4q2 0 3 1 1-2 3-2"/> `
+};
+const sketch=k=>`<svg class="miniature" viewBox="0 0 56 34" aria-hidden="true">${sketches[k]}</svg>`;
+const quickActions=()=>`<div class="tr-shortcuts" role="group" aria-label="Add to trip">
+  ${Object.keys(sketches).map(k=>{
+    const label=k==='movie'?'Movie ticket':kinds[k];
+    return `<button data-add-stop="${k}" aria-label="Add ${label.toLowerCase()}">${sketch(k)}<span>${icon('plus')}${label}</span></button>`;
+  }).join('')}</div>`;
+
 const positive=n=>n>0&&Number.isSafeInteger(Math.round(n*100));
 const cents=n=>Math.round((+n||0)*100);
 const text=val=>String(val||'').trim();
@@ -406,7 +424,7 @@ window.mountTravel=function(ctx,id,tab){
       <div class="pane">${active==='friends'?tripFriends():active==='costs'?costs():timeline?road():`
         <div class="tr-sections">${panel('hotel','Stays','Add stay')}${panel('ride','Transport','Add ride')}
         ${panel('place','Places to visit','Add place')}</div>
-        <div class="tr-shortcuts">${['movie','food','activity'].map(k=>`<button data-tone="${k}" data-add-stop="${k}">${icon(k)}${k==='movie'?'Movie ticket':kinds[k]}${icon('plus')}</button>`).join('')}</div>
+        ${quickActions()}
         <a class="tr-summary" href="${tripLink(trip)}/costs"><span>Paid <b>${fmt(paid)}</b></span><span>Estimated <b>${fmt(estimated)}</b></span>
         ${trip.budget?`<span>Budget <b>${fmt(trip.budget)}</b></span>`:''}${icon('next')}</a>`}</div>`;
   }
@@ -815,7 +833,7 @@ window.mountTravel=function(ctx,id,tab){
       $('.split-hint').textContent=hint+(f.payer.value?' · No account charge':'');
       sheet.dataset.tone=k;
       const name={hotel:'stay',ride:'transport',movie:'movie ticket',place:'place',expense:'expense',food:'meal',activity:'activity'}[k];
-      $('#tr-title').innerHTML=badge(k)+(old?'Edit ':'Add ')+name;
+      $('#tr-title').innerHTML=(sketches[k]?sketch(k):badge(k))+(old?'Edit ':'Add ')+name;
       $('[type=submit]').textContent=old?'Save changes':'Save '+name;
       f.amount.required=k==='expense';
       f.amount.placeholder=f.amount.required?'0.00':'Optional';
