@@ -1,8 +1,8 @@
 // A small standalone client for the same local Gentle Summer notebook.
-(()=>{
+(async()=>{
 'use strict';
 const $=s=>document.querySelector(s);
-const store='marginalia.v1', themeKey='marginalia.theme';
+const guest='marginalia.v1', themeKey='marginalia.theme';
 const main=$('#main'),dock=$('#mobileDock'),settings=$('#mobileMenu');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -29,9 +29,14 @@ function notebook(data){
   }
   return data;
 }
-let db;
+let db,cloud,store=guest;
 try{
-  db=notebook(JSON.parse(localStorage.getItem(store)??'{}'));
+  if(window.startAccount){
+    cloud=await window.startAccount({guest,notebook,esc,read:()=>db,replace:value=>{db=value;render()}});
+    if(!cloud)return;
+    store=cloud.store;
+  }
+  db=cloud?.initial||notebook(JSON.parse(localStorage.getItem(store)??'{}'));
   document.documentElement.dataset.theme=localStorage.getItem(themeKey)||'light';
 }catch{
   main.textContent='Unable to read this notebook. Check browser storage and reopen Drifted.';
@@ -61,6 +66,7 @@ function removeTxn(txn){
   db.txns=db.txns.filter(t=>t!==txn);
 }
 function save(){
+  if(cloud?.save)return cloud.save(db);
   try{localStorage.setItem(store,JSON.stringify(db))}
   catch{return false}
   return true;
@@ -125,7 +131,7 @@ function render(){
       <p>Every journey starts with a<br>plan and ends with a story.</p></div>
       <a href="#/travel/all">Explore</a></section>`;
   }else if(view==='travel'){
-    window.mountTravel({main,db,esc,cash,uid,addTxn,removeTxn,accById,accOpts,today,save,render,toast,
+    window.mountTravel({main,db,share:cloud?.share,esc,cash,uid,addTxn,removeTxn,accById,accOpts,today,save,render,toast,
       spines:8,fromIso:v=>new Date(v+'T00:00').getTime()},id,tab);
   }else{
     const title=Object.hasOwn(sections,view)?sections[view]:'Gentle Summer';
@@ -187,11 +193,12 @@ addEventListener('hashchange',()=>{
   render();scrollTo(0,0);main.focus({preventScroll:true});
 });
 addEventListener('storage',event=>{
-  if(event.key!==store||!event.newValue)return;
+  if(cloud?.save||event.key!==store||!event.newValue)return;
   try{db=notebook(JSON.parse(event.newValue));render()}catch{toast('Unable to sync this tab.')}
 });
 if(!location.hash||location.hash==='#/')history.replaceState(null,'','#/travel');
 render();
+cloud?.ready?.();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)reg.update().catch(()=>{})});
 }).catch(()=>toast('Offline setup unavailable. Reopen online to retry.'));

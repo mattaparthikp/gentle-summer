@@ -414,6 +414,7 @@ window.mountTravel=function(ctx,id,tab){
     const active=timeline?'days':['friends','costs'].includes(tab)?tab:'plan';
     const tabs={plan:'Plan',days:'Timeline',friends:'Friends',costs:'Trip costs'};
     return `<div class="tr-top"><a href="#/travel/trips">${icon('back')} Trips</a>
+        ${ctx.share?'<button data-share-trip>Share</button>':''}
         <button data-favourite="${esc(trip.id)}" aria-pressed="${!!trip.favourite}" aria-label="Save to favourites">${icon('heart')}</button>
         <button data-trip aria-label="Edit trip">${icon('edit')}</button></div>
       <section class="tr-banner spread">${print(trip)}
@@ -474,6 +475,7 @@ window.mountTravel=function(ctx,id,tab){
   }
   main.innerHTML=`<div class="tr-page ${trip?'tr-detail':journal?'dr-journal':id==='all'?'tr-home':'tr-browse'}">${trip?detail():journal?diary():home()}<dialog class="tr-sheet" aria-labelledby="tr-title"></dialog></div>`;
   const root=main.querySelector('.tr-page'), sheet=root.querySelector('dialog');
+  if(trip&&ctx.share)root.querySelector('[data-share-trip]').onclick=()=>ctx.share(trip);
   photos.display(root);
   function findMemory(id){
     return db.trips.flatMap(t=>memories(t)).find(n=>n.id===id);
