@@ -62,7 +62,18 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
       page('Your account',`<p>Sign in to sync trips, photos and finances across your devices. Only itineraries you choose to share are visible to friends.</p>
         <button class="gs-primary" id="gs-google">Continue with Google</button>
         <p>You can keep using this device without signing in. Local records are lost if site data is cleared.</p>`)
-      bind('#gs-google',async()=>{
+      bind('#gs-google',async button=>{
+        if(!navigator.onLine)return message('Connect to the internet to sign in.')
+        message('Checking Google sign-in…')
+        const settings=await fetch(GS_URL+'/auth/v1/settings',{
+          cache:'no-store',headers:{apikey:GS_KEY},signal:AbortSignal.timeout(12000)
+        })
+        if(!button.isConnected||!sheet.open)return
+        if(!settings.ok)throw Error()
+        if(!(await settings.json()).external?.google){
+          return message('Google sign-in is still being set up. Your records are on this device only. Please try again later.')
+        }
+        message('Opening Google…')
         sessionStorage.setItem('gs.return',sharedId?'#/shared/'+sharedId:location.hash)
         const {error}=await auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})
         if(error)message('Sign-in failed. Please retry.')
@@ -139,6 +150,14 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
           bind('#gs-out',logout)
           await new Promise(resolve=>{
             bind('#gs-move',async()=>{
+              const controls=sheet.querySelectorAll('button')
+              controls.forEach(button=>button.disabled=true)
+              message('Saving your records and checking the cloud copy…')
+              try{
+                await moveRecords()
+              }finally{controls.forEach(button=>button.disabled=false)}
+            })
+            async function moveRecords(){
               const data=notebook(JSON.parse(original))
               travelCosts.validate(data)
               const payload=await travelPhotos.backup(data)
@@ -146,17 +165,19 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
               if(result.conflict){location.reload();return}
               const copy=await rpc('notebook',{})
               if(!copy.body||copy.revision!==result.revision)throw Error()
+              // Restore the verified cloud copy before retiring guest data.
+              await receive(copy)
               if(localStorage.getItem(guest)===original){
                 localStorage.removeItem(guest)
                 await travelPhotos.discard(data.trips,data.travelPortraits)
               }
-              // Re-read the server copy so guest and account photos have independent IDs.
-              location.reload()
-            })
+              sheet.close()
+              resolve()
+            }
             bind('#gs-empty',()=>{sheet.close();resolve()})
           })
         }
-        write({data:notebook({}),revision:0,dirty:true})
+        if(!record)write({data:notebook({}),revision:0,dirty:true})
       }
     }catch{
       page('Couldn’t open your notebook','<p>Your cloud records are unchanged. Reconnect before opening this device for the first time.</p><button id="gs-retry">Retry</button><button id="gs-out">Sign out</button>',true)

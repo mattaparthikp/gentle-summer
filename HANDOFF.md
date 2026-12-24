@@ -1,7 +1,7 @@
 # Gentle Summer · continuation guide
 
-**Account preview** on `feature/google-sync`. See [setup and verification](cloud/README.md). The separate Supabase project still needs the migration and Google provider configuration. v2.0.5 remains local only. Do not clear site data without exporting first.
- 
+**Accounts and sync** on `feature/google-sync`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
+
 ## Finance v2.0.5
 
 Source `b72cf4e`, Pages `7ebffab`. All 38 live responses matched. Both suites passed. New movie tickets belong to Travel. Ledger offers Expense, Income and Transfer, preserves edits for v2.0.4 tickets, and links trip payments back to Travel. Wishlist progress uses a sun marker.

@@ -1,14 +1,14 @@
 # Google sign-in and shared trips
 
-Development branch `feature/google-sync`. Production v2.0.5 still uses guest storage. Export JSON before clearing site data. A browser reinstall or data wipe can only recover records after a verified cloud upload.
+Development branch `feature/google-sync`. Guest mode uses local storage. Sign-in requires Google provider setup. Export JSON before clearing site data. A browser reinstall or data wipe can only recover records after a verified cloud upload.
 
 ## Connect the project
 
-1. Use the separate gentle-summer project in the new organization. Inspect project health, existing schemas, migrations and grants before running [notebooks.sql](notebooks.sql) as a single migration. Keep `gs_private` off the exposed schemas list. Review database security advisors. Check anonymous access fails and two different verified users cannot read each other's notebooks.
+1. Use the separate gentle-summer project in the new organization. Migration [notebooks.sql](notebooks.sql) was applied as private_notebooks_and_shared_itineraries. Do not rerun it. Keep `gs_private` off the exposed schemas list. Review database security advisors. Check anonymous access fails and two different verified users cannot read each other's notebooks.
 2. In Supabase Authentication → URL Configuration set the Site URL and allowed callback to `https://gentlesummer.com/`. Use exact allowed redirects for testing. Avoid wildcard production redirects.
 3. In Google Cloud configure the consent screen, set the audience and add test users if in testing mode. Create an OAuth client of type Web application. Use origin `https://gentlesummer.com` and the exact redirect URI from Supabase Authentication → Providers → Google. For the selected project this is `https://orbqgpylhjfwdtwatniw.supabase.co/auth/v1/callback`. Only identity, email and profile scopes are required. Enter the client ID and secret directly into the Supabase provider settings, enable Google and save. Keep the secret out of Git, chat and the static build. Disable unneeded providers and anonymous signups.
 4. Install dependencies with `npm ci`. Run `node verify-cloud.mjs` with Playwright Chromium installed. It uses a disposable local PostgreSQL database and mocked OAuth and HTTP responses in `dist-cloud-test`. It never connects to the real service.
-5. Set `GS_SUPABASE_URL` to the project HTTPS origin and `GS_PUBLISHABLE_KEY` to the browser-safe `sb_publishable_` value. Use neither a service role nor a secret key. Run `node build-public.mjs` in a clean build directory. Without both settings the account bundle is absent. Run both existing verification suites. Test real Google sign-in, restore in a second profile, a revoked share, offline edits and sign-out on an authorized origin before releasing. Never publish the fixture build.
+5. Set `GS_SUPABASE_URL` to the project HTTPS origin and `GS_PUBLISHABLE_KEY` to the browser-safe `sb_publishable_` value. Use neither a service role nor a secret key. Run `node build-public.mjs` in a clean build directory. Without both settings preview builds omit accounts and release builds stop. Run both existing verification suites. Test real Google sign-in, restore in a second profile, a revoked share, offline edits and sign-out on an authorized origin after enabling the provider. Never publish the fixture build.
 
 ## Behavior
 

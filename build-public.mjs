@@ -25,6 +25,7 @@ let html=readFileSync(join(src,'index.html'),'utf8')
 let accountBundle
 const project=process.env.GS_SUPABASE_URL||''
 const key=process.env.GS_PUBLISHABLE_KEY||''
+if(release)assert(project&&key&&!process.env.GS_TEST_BUILD&&key!=='sb_publishable_testing','Release requires production Supabase settings')
 if(project||key){
   assert(/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(project)&&/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key),'Invalid public Supabase config')
   const {buildSync}=await import('esbuild')

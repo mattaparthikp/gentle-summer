@@ -1,8 +1,8 @@
 # gentle summer
 
-**Account preview** on `feature/google-sync`. See [setup and verification](cloud/README.md). The separate Supabase project still needs the migration and Google provider configuration. v2.0.5 remains local only. Do not clear site data without exporting first.
+**Accounts and sync** on `feature/google-sync`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
 
-**Drifted** is the Gentle Summer travel journal on `finance/travel-style`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. Release v2.0.5 on `finance/travel-style` adds **Finance** to the dock. Open it to manage transactions, accounts and savings. All remaining modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `feature/google-sync`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. All remaining modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -14,8 +14,8 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `finance/travel-style` for Travel and Finance. Build the static client below for phone and offline testing. Commit source files only. |
-| Try the public client | [Open gentle summer](https://gentlesummer.com/). Its data stays in the current browser profile on that origin. |
+| Continue development | Use `feature/google-sync` for Travel and Finance. Build the static client below for phone and offline testing. Commit source files only. |
+| Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Trip → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
 | Check the installed version | Open Trip → Settings. |
@@ -25,7 +25,7 @@ Use `https://gentlesummer.com` consistently. The old GitHub Pages address, local
 
 ### Module reference
 
-Travel, Ledger, Net worth and Real savings are live in v2.0.5. All remaining rows describe preserved v1 implementations.
+Travel, Ledger, Net worth and Real savings are available in v2.0.6. All remaining rows describe preserved v1 implementations.
 
 The first six screens in the planned 25-screen reconstruction are Today, Tasks, Notes with Notebooks, Calendar, Watchlist and Net worth. App savings is an additional feature. Several other routes are previews. A route rendering successfully does not mean its business rules are complete.
 
@@ -112,7 +112,7 @@ For a ₹750 fare with ₹200 wallet credit and ₹75 pass savings, the fare pai
 
 ## Public deployment
 
-The public build runs entirely in the browser. It starts with empty collections and shows the storage notice under Trip → Settings. The build script copies only the shell and its referenced CSS and JS with content-based cache keys. A changed asset count or boot boundary needs review.
+The static client uses Supabase for authenticated accounts. It starts with empty collections and shows the storage notice under Trip → Settings. The build script copies only the shell and its referenced CSS and JS with content-based cache keys. A changed asset count or boot boundary needs review.
 
 Run from the repository root with a modern Node.js installation, Python 3 and the test prerequisites listed below.
 
@@ -125,7 +125,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `finance/travel-style` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/google-sync` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Trip → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -133,10 +133,13 @@ The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy 
 
 ```sh
 git fetch origin
-git switch finance/travel-style
-git pull --ff-only origin finance/travel-style
+git switch feature/google-sync
+git pull --ff-only origin feature/google-sync
 git status --short
 git rev-parse HEAD
+# Set GS_SUPABASE_URL and GS_PUBLISHABLE_KEY per cloud/README.md.
+npm ci
+node verify-cloud.mjs
 node build-public.mjs --release
 node verify-travel.mjs
 node verify-finance.mjs

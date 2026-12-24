@@ -56,10 +56,12 @@ const browser=await chromium.launch()
 const errors=[]
 const login=async(who,guest)=>{
   const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+  let enabled=!guest
   await ctx.route(url+'/**',async route=>{
     const req=route.request()
     try{
       const target=new URL(req.url())
+      if(target.pathname==='/auth/v1/settings')return route.fulfill({json:{external:{google:enabled}}})
       if(target.pathname==='/auth/v1/authorize'){
         assert.equal(target.searchParams.get('provider'),'google')
         assert.equal(target.searchParams.get('redirect_to'),host)
@@ -90,7 +92,12 @@ const login=async(who,guest)=>{
     localStorage.setItem('marginalia.v1',JSON.stringify(guest))
   },guest)
   await p.click('#gs-account')
-  if(guest)await shot(p,'login')
+  if(guest){
+    await shot(p,'login')
+    await p.click('#gs-google')
+    await p.waitForSelector('.gs-panel:has-text("still being set up")')
+    enabled=true
+  }
   await p.click('#gs-google')
   await p.waitForSelector('#gs-account b')
   if(guest)await p.waitForSelector('#gs-move')
