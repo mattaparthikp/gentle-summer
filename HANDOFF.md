@@ -1,6 +1,12 @@
 # Gentle Summer · continuation guide
 
-**Accounts and sync** on `feature/google-sync`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
+**Accounts and sync** on `feature/public-blog`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
+
+## Public blog v2.0.7
+
+Published source `e2cd017` on `feature/public-blog` via Pages `e996f90`. All 41 HTTPS responses matched. Blog, Travel, Finance, cloud and installed upgrade checks passed. The live mobile Chromium smoke test used a test-only certificate bypass and stopped before personal login. The Google provider is now enabled. Supabase reported a Google sign-in and synced notebook via existence checks.
+
+Public HTML comes from `blog/posts.json`, `blog/render.mjs`, the shared masthead, CSS and local illustrations. The first Travel-tagged post appears on Travel Home and each trip plan. Run `node verify-blog.mjs` after building. The zingbus 30% offer for both parties was checked against its Google Play and App Store listings. The referral code itself has not been redeemed.
 
 ## Accounts v2.0.6
 
