@@ -1,0 +1,40 @@
+body .pick-original{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;pointer-events:none}
+body button.pick-trigger{display:flex;justify-content:space-between;min-height:39px;width:100%;background:var(--paper);color:var(--dark);font-size:14px;text-align:left;font-weight:480;margin-top:4px;border-radius:var(--control);padding:7px 10px;gap:5px}
+.pick-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick-trigger svg{width:15px;height:15px;color:var(--muted)}
+body .split-fields button.pick-trigger{background:var(--sheet)}
+.pick-trigger[aria-expanded=true]{outline:1px solid var(--sun)}
+.summer-picker{width:min(100%,390px);padding:0 18px max(env(safe-area-inset-bottom),16px);max-height:82dvh;letter-spacing:normal}
+.summer-picker::backdrop{background:#221a164d;backdrop-filter:blur(2px)}
+.summer-picker header{padding:7px 0;border-bottom:1px solid var(--rule)}
+.summer-picker h2{font-size:18px;font-weight:640;color:var(--dark)}
+.summer-picker button{font-size:14px;min-height:42px;min-width:0;border-radius:var(--control);font-weight:530}
+.summer-picker button[aria-pressed=true]{color:var(--sun);background:color-mix(in srgb,var(--sun) 10%,var(--sheet));font-weight:660}
+.summer-picker button[aria-current]{box-shadow:inset 0 0 0 1px var(--sun)}
+.pick-body{padding-top:9px}
+.pick-list{overflow:auto;max-height:49dvh;overscroll-behavior:contain}
+.pick-list button{width:100%;justify-content:space-between;text-align:left;padding:8px 12px}
+.pick-list button+button{margin-top:2px}
+.pick-list svg{stroke-width:2;width:16px}
+.pick-month,.pick-clock{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pick-month button{min-width:42px;font-size:16px;font-weight:640}
+.pick-days,.pick-quick{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.pick-days.months{grid-template-columns:repeat(3,1fr)}
+.pick-days small{padding-block:8px;font-size:12px}
+.pick-clock{padding:8px 0 16px}
+.pick-clock b{font-size:24px;margin-top:17px}
+.pick-clock label{width:30%;text-align:center;color:var(--muted);font-size:12px}
+.pick-clock input,.pick-search{background:var(--paper);color:var(--dark);border:none;border-radius:var(--control);width:100%;text-align:center;padding:5px;font-size:30px;font-weight:540;margin-top:4px}
+.pick-search{font-size:16px;padding:10px;text-align:left;margin:0 0 9px}
+.pick-clock div{display:flex;gap:4px;padding-top:20px}
+.pick-clock button{min-width:39px}
+.pick-quick{grid-template-columns:repeat(6,1fr)}
+.pick-quick button{background:var(--paper)}
+.summer-picker footer{padding:12px 0 0;margin-top:9px;border-top:1px solid var(--rule)}
+.summer-picker .reset{padding:0 18px}
+.summer-picker p{padding:12px;color:var(--sun)}
+@media(hover:hover){.summer-picker button:enabled:hover,.pick-trigger:enabled:hover{box-shadow:inset 0 0 0 1px var(--sun)}}
+@media(max-width:600px){.summer-picker{width:100%;margin:auto auto 0}}
+.tr-cinema-hints{display:flex;gap:5px;flex-wrap:wrap}
+.tr-cinema-hints button{min-height:34px;color:var(--sun);text-align:left;font-size:12px}
+
