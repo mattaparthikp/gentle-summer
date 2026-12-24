@@ -252,8 +252,8 @@ window.mountMoney = function(ctx, route) {
       </section>
     </header>
     <div class="tr-shortcuts m-quick" role="group" aria-label="Add transaction">
-      ${['Expense','Income','Transfer','Ticket'].map((kind,i)=>`<button data-new="${kind}" aria-label="Add ${kind.toLowerCase()}" aria-haspopup="dialog">
-        ${i===3?window.ticketSketch():mini(i)}<span>${icon('plus')}${i===3?'Movie ticket':kind}</span></button>`).join('')}
+      ${['Expense','Income','Transfer'].map((kind,i)=>`<button data-new="${kind}" aria-label="Add ${kind.toLowerCase()}" aria-haspopup="dialog">
+        ${mini(i)}<span>${icon('plus')}${kind}</span></button>`).join('')}
     </div>
     <aside class="m-insights">
       <button class="money-card breakdown" data-panel="categories" aria-haspopup="dialog">
@@ -497,7 +497,7 @@ window.mountMoney = function(ctx, route) {
     const t=old?.ticket||{};
     const preferred=old?.accountId??db.settings.lastAcc??db.accounts.find(a=>a.type==='bank')?.id;
     const input=(name,label,type='text',value=t[name]||'',attrs='')=>`<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
-    show(window.ticketSketch()+(old?'Edit':'Add')+' movie ticket',`<form class="ticket-form" autocomplete="off">
+    show(window.ticketSketch()+'Edit movie ticket',`<form class="ticket-form" autocomplete="off">
       <div class="tr-pair">${input('title','Movie title','text',old?.note,'required maxlength="140"')}
         ${input('venue','Theatre','text',t.venue,'required maxlength="160"')}</div>
       <div class="tr-pair">${input('show','Show date','date',t.show||date,'required')}${input('time','Show time','time')}</div>
@@ -506,10 +506,9 @@ window.mountMoney = function(ctx, route) {
       <label>Pay from<select name="accountId">${accOpts(preferred,()=>true,'No account')}<option value="new">+ New bank account</option></select></label>
       <div class="tr-pair m-new-bank">${input('bank','New account name','text','','required')}
       ${input('opening','Balance before payment','number','','required step="0.01" inputmode="decimal"')}</div>
-      <small>Recorded as Entertainment.${old?'':' For a shared ticket, add it in Travel.'}</small>
-      ${alert}<footer>${old?'<button class="m-remove" type="button">Delete</button>':''}<button class="m-save" type="submit">${old?'Save changes':'Save movie ticket'}</button></footer>
-    </form>
-    ${!old&&db.trips.length?`<details><summary>Add to a trip instead</summary>${db.trips.map(trip=>`<a class="trip-choice" href="#/travel/${encodeURIComponent(trip.id)}/plan/new-ticket">${esc(trip.place||trip.name)} · ${esc(trip.due||'Dates open')}</a>`).join('')}</details>`:''}`);
+      <small>Recorded as Entertainment.</small>
+      ${alert}<footer>${old?'<button class="m-remove" type="button">Delete</button>':''}<button class="m-save" type="submit">Save changes</button></footer>
+    </form>`);
     const form=$('.ticket-form'),f=form.elements;
     f.accountId.onchange=()=>{
       const hidden=f.accountId.value!=='new';
@@ -563,7 +562,7 @@ window.mountMoney = function(ctx, route) {
       $('.m-remove').onclick=()=>erase(old);
       return;
     }
-    if(kind==='Ticket'||old?.ticket)return ticket(old,row);
+    if(old?.ticket)return ticket(old,row);
     const kinds=['Expense','Income','Transfer'];
     const opts=(name,label,id,none)=>`<label>${label}<select class="pk-native" name="${name}">${accOpts(id||'',()=>true,none)}</select></label>`;
     const preferred=db.settings.lastAcc;
@@ -586,7 +585,7 @@ window.mountMoney = function(ctx, route) {
         </div>
         <div class="m-pair m-transfer">${opts('from','From',old?old.from:source,'Outside')}${opts('to','To',old?.to,'Outside')}</div>
         ${!db.accounts.length?'<p class="m-no-account"><a href="#/accounts">Add an account in Net worth →</a></p>':''}
-        ${db.cinemas.length?`<label id="cinemaChoice">Cinema<select name="cinema" class="pk-native"><option value="">None</option>${db.cinemas.map(c=>`<option value="${esc(c.id)}" ${old?.cinemaId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`:''}
+        ${old?.cinemaId?`<label id="cinemaChoice">Cinema<select name="cinema" class="pk-native"><option value="">None</option>${db.cinemas.map(c=>`<option value="${esc(c.id)}" ${old?.cinemaId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`:''}
         <div class="m-comparison">
           <div class="m-pair">${amount('usual','Usual price',old?.deal?.usual)}
             <label>How you saved<input name="method" placeholder="Coupon, sale…" maxlength="100" value="${esc(old?.deal?.method)}"></label></div>

@@ -1,6 +1,6 @@
 # gentle summer
 
-**Drifted** is the Gentle Summer travel journal on `finance/travel-style`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. Release v2.0.4 on `finance/travel-style` adds **Finance** to the dock. Open it to manage transactions, accounts and savings. All remaining modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `finance/travel-style`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. Release v2.0.5 on `finance/travel-style` adds **Finance** to the dock. Open it to manage transactions, accounts and savings. All remaining modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -23,7 +23,7 @@ Use `https://gentlesummer.com` consistently. The old GitHub Pages address, local
 
 ### Module reference
 
-Travel, Ledger, Net worth and Real savings are live in v2.0.4. All remaining rows describe preserved v1 implementations.
+Travel, Ledger, Net worth and Real savings are live in v2.0.5. All remaining rows describe preserved v1 implementations.
 
 The first six screens in the planned 25-screen reconstruction are Today, Tasks, Notes with Notebooks, Calendar, Watchlist and Net worth. App savings is an additional feature. Several other routes are previews. A route rendering successfully does not mean its business rules are complete.
 
@@ -159,7 +159,7 @@ To roll back a release, restore the previous app changes on the source branch wh
 
 Choose **Explore → Finance**. The bottom bar switches between Ledger, Accounts, Savings and Travel. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
 
-Use **Movie ticket** in Ledger for an individual booking. The show date can differ from the payment date. Choose a trip in the editor for a shared ticket or add the ticket from Travel. Trip payments have a single editable source. Tap a linked row and use **Edit in Travel** to change its price, date, payer or split.
+Add movie tickets in Travel only. Existing standalone movie purchases remain editable. Trip payments have a single editable source. Tap a linked row and use **Edit in Travel** to change its price, date, payer or split.
 
 Use **Expense** or **Income** below the balance. Enter the amount and a name or category, check the date and account, then save. Category suggestions are editable. Choose **Paid less?** on an expense to add the usual price and an optional note. For a ₹100 item bought for ₹80, enter ₹80 under Paid and ₹100 under Usual price. Spending and the account change by ₹80. Discounts shows ₹20. These comparisons are visible in Money and count once toward virtual wishlist progress.
 
