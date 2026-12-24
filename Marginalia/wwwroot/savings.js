@@ -49,7 +49,7 @@ window.bindMoneyBooks = function(ctx,reserve){
  function sheet(title,fields,submit,action){
    dismiss();
    const d=modal=document.createElement('dialog');
-   d.className='book-modal';d.setAttribute('aria-labelledby','bookTitle');
+   d.className='book-modal tr-sheet';d.setAttribute('aria-labelledby','bookTitle');
    d.innerHTML=`<form autocomplete="off">
      <div class="bk-line"><h2 id="bookTitle">${title}</h2><button type="button" aria-label="Close">×</button></div>
      ${fields}
@@ -133,21 +133,21 @@ window.bindMoneyBooks = function(ctx,reserve){
  }
  function reservePage(){
    main.innerHTML=`<section class="bk reserve-book fade">
-     <a href="#/money">← The ledger</a>
-     <h1>Real savings.</h1>
-     <section class="bk-hero"><div class="eyebrow">Money set aside</div>
+     <a href="#/money">← Ledger</a>
+     <h1>Real savings</h1>
+     <section class="bk-hero">${hills}<div class="eyebrow">Money set aside</div>
        <strong class="bk-num">${fmt(balance())}</strong>
        <p>Record money you’ve already moved. These entries don’t transfer funds or change account balances.</p>
        <div class="bk-line">${button('deposit','+ Deposit','','btn')}${balance()>0?button('withdraw','Withdraw','','btn outline'):''}</div>
      </section>
-     <h2>History.</h2>
+     <h2>History</h2>
      ${[...funds()].reverse().sort((a,b)=>b.day.localeCompare(a.day)).map(r=>`<article>
        <div class="bk-line"><h3>${esc(r.note||(r.cents>0?'Deposit':'Withdrawal'))}</h3><b>${r.cents>0?'+':'−'}${fmt(Math.abs(r.cents))}</b></div>
        <div class="bk-line"><small>${dateLabel(r.day)}</small>${button('removeFund','Remove',r.id)}</div></article>`).join('')||'<p>Your first deposit will appear here.</p>'}
    </section>`;
  }
  function fundEntry(withdraw){
-   sheet(withdraw?'Record withdrawal':'Record deposit',amount('value','Amount (₹)')+date()+text('note','Note · optional'),'Record',data=>{
+   sheet(withdraw?'Record withdrawal':'Record deposit',amount('value','Amount ('+ctx.cur()+')')+date()+text('note','Note · optional'),'Record',data=>{
      if(!positive(data.value))return 'Enter a positive amount.';
      const value=cents(data.value)*(withdraw?-1:1);
      if(value+balance()<0)return 'This exceeds the amount set aside.';
@@ -167,7 +167,7 @@ window.bindMoneyBooks = function(ctx,reserve){
  }
  function goalEditor(w){
    const form=sheet(w?'Edit wish':'Make a wish',text('name','What are you wishing for?',w?.name,true)+
-     amount('target','Target price (₹)',w?w.target/100:'')+
+     amount('target','Target price ('+ctx.cur()+')',w?w.target/100:'')+
      '<output></output><p>Discounts count toward wishes in order. You can change the order later.</p>',
      w?'Save changes':'Add to wishlist',data=>{
        if(!data.name.trim()||!positive(data.target))return 'Enter a name and target price.';
@@ -187,8 +187,8 @@ window.bindMoneyBooks = function(ctx,reserve){
    const form=sheet(existing?'Edit comparison':'Add purchase',
      (existing?`<p>${esc(existing.name)} · ${dateLabel(existing.due)}</p>`:
      (available.length?select('source','Purchase','<option value="">New expense</option>'+available.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${fmt(cents(x.amount))} · ${dateLabel(x.due)}</option>`).join('')):'')+
-     '<fieldset>'+text('name','Purchase name','',true)+text('category','Category · optional')+'<div class="bk-pair">'+date()+select('account','Paid from',accOpts(''))+'</div></fieldset>')+
-     '<div class="bk-pair">'+amount('usual','Usual price (₹)',existing?.deal.usual)+amount('paid','Actually paid (₹)',existing?.amount)+'</div>'+
+     '<fieldset>'+text('name','Purchase name','',true)+text('category','Category · optional')+'<div class="bk-pair">'+date()+select('account','Paid from',accOpts('',()=>true,'No account'))+'</div></fieldset>')+
+     '<div class="bk-pair">'+amount('usual','Usual price ('+ctx.cur()+')',existing?.deal.usual)+amount('paid','Actually paid ('+ctx.cur()+')',existing?.amount)+'</div>'+
      text('method','How you saved · optional',existing?.deal.method)+
      '<output aria-live="polite"></output><p>'+(existing?.deal.scope==='ledger'?'Saving here moves this comparison into the private book. ':'')+'The ledger shows the usual price. Only the paid amount comes out of the selected account.</p>',
      existing?'Save changes':'Save purchase',data=>{
@@ -284,7 +284,7 @@ window.bindMoneyBooks = function(ctx,reserve){
      <div class="bk-line">${button('unlink','Remove comparison',t.id)}${button('editReceipt','Edit',t.id)}</div>
    </article>`;
    main.innerHTML=`<section class="bk private-book fade">
-     <div class="bk-line"><div class="eyebrow">Private · Virtual only</div>${button('lock','Lock ↗','','btn outline')}</div>
+     <div class="bk-line"><div class="eyebrow">Private · Virtual only</div>${button('lock','Lock','','btn outline')}</div>
      <h1>Quiet savings.</h1>
      <div class="bk-line bk-stat"><div><strong class="bk-num">${fmt(total)}</strong><small>${wins.length} discount${wins.length===1?'':'s'} · All time</small></div>${button('purchase','+ Purchase','','btn')}</div>
      <div class="bk-tabs">${button('wishes','Wishlist','',tab==='wishes'?'current':'')}${button('receipts','Purchases','',tab==='receipts'?'current':'')}</div>

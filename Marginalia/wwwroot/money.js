@@ -68,6 +68,7 @@ window.mountMoney = function(ctx, route) {
   const budget=limits.get('')?.amount;
   const limit=budget?cents(budget):[...limits.values()].reduce((n,b)=>n+cents(b.amount),0);
   const used=budget?spent:[...limits.keys()].reduce((n,k)=>n+(groups.get(k)?.value||0),0);
+  const worth=db.accounts.reduce((n,a)=>n+cents(a.balance)*(['card','loan','borrowed'].includes(a.type)?-1:1),0);
   const reserve=(db.realSavings||[]).reduce((n,r)=>n+r.cents,0);
   const daily=[0];
   const days=new Date(+month.slice(0,4),+month.slice(5),0).getDate();
@@ -221,11 +222,18 @@ window.mountMoney = function(ctx, route) {
       <span class="m-budget-row m-budget-used">Used <b>${text}</b></span>
       <span class="m-budget-row${over?' m-out':''}">${over?'Over':'Left'} <b>${fmt(Math.abs(limit-used))}</b></span>`;
   }
+  // Ink illustrations use the same orange sun as the Travel shortcuts.
+  const mini=i=>`<svg class="miniature" viewBox="0 0 56 34" aria-hidden="true"><circle cx="${i===1?18:37}" cy="12" r="9"/>
+    <path d="M4 30h48${[
+      'M11 30l3-19h26l3 19M21 15V9a6 6 0 0 1 12 0v6M17 26l2-12M24 21h7M6 14v5m-2-2.5h4',
+      'M10 26h35M13 26l3-11h23l4 11M20 21h15m-7-5V3m-5 5 5-5 5 5M43 10v6m-3-3h6',
+      'M8 12h37l-6-6M45 21H8l6 6M15 5h8m-13 3h9m15 18h9'
+    ][i]}"/></svg>`;
   const netLength=cash(net/100).length;
   const jump=(href,graphic,label,sub,cls='')=>`<a class="${cls}" href="#/${href}">${stamp(graphic)}<span>${label}<small>${sub}</small></span>${icon('next')}</a>`;
   main.innerHTML=`<div class="money-page fade">
     <header class="page">
-      <div class="money-toolbar"><h1>Money</h1>
+      <div class="money-toolbar"><h1>Ledger</h1>
         <nav class="month-switch" aria-label="Ledger month">
           <a aria-label="Previous month" href="${shift(-1)}">${icon('prev')}</a>
           ${month===current?`<b>${monthName(fromIso(date))}</b>`:`<a href="#/money" class="reset-month" aria-label="Back to this month" title="Back to this month">${monthName(fromIso(date))} ↺</a>`}
@@ -237,15 +245,16 @@ window.mountMoney = function(ctx, route) {
           ${moneyCoast()}
           <div class="m-face"><span>Monthly balance</span>
           <div class="m-net" style="--digits:${netLength}"><strong>${fmt(net)}</strong>${income&&net>0?`<small>${Math.round(net*100/income)}% kept</small>`:''}</div>
-          <div class="m-quick" role="group" aria-label="Add transaction">
-            <button data-new="Expense" aria-label="Add expense" aria-haspopup="dialog">${icon('minus')}Expense</button>
-            <button data-new="Income" aria-label="Add income" aria-haspopup="dialog">${icon('plus')}Income</button>
-          </div></div>
+          </div>
         </div>
         ${chart()}
         <div class="flow-rows${wideTotals?' m-wide':''}"><div>Income<b class="m-in">${fmt(income)}</b></div><div>Spent<b class="m-out">${fmt(spent)}</b></div><div>Discounts<b>${fmt(saved)}</b></div></div>
       </section>
     </header>
+    <div class="tr-shortcuts m-quick" role="group" aria-label="Add transaction">
+      ${['Expense','Income','Transfer','Ticket'].map((kind,i)=>`<button data-new="${kind}" aria-label="Add ${kind.toLowerCase()}" aria-haspopup="dialog">
+        ${i===3?window.ticketSketch():mini(i)}<span>${icon('plus')}${i===3?'Movie ticket':kind}</span></button>`).join('')}
+    </div>
     <aside class="m-insights">
       <button class="money-card breakdown" data-panel="categories" aria-haspopup="dialog">
         <span class="m-heading">Spending ${icon('next')}</span>${spendingSummary()}
@@ -257,7 +266,7 @@ window.mountMoney = function(ctx, route) {
     <section class="money-card txn-list">
       <div class="m-list-head"><h2>Transactions</h2>
        <button class="m-search" aria-label="Search transactions" aria-expanded="false">${icon('search')}</button>
-       <button data-new="Transfer" aria-label="Add transfer" title="Transfer">${icon('transfer')}</button>
+
        <button data-new="Expense" class="m-add" aria-label="Add transaction">${icon('plus')} Add</button>
       </div>
       <div class="m-filters" hidden><input type="search" placeholder="Name, category or account" aria-label="Search this month">
@@ -266,16 +275,31 @@ window.mountMoney = function(ctx, route) {
       <div class="m-results"></div>
     </section>
     <nav class="money-card money-links" aria-label="Finance">
-      ${jump('accounts','bank','Net worth',db.accounts.length?db.accounts.length+(db.accounts.length===1?' account':' accounts'):'Add account')}
+      ${jump('accounts','bank','Net worth',db.accounts.length?fmt(worth):'Add account')}
       ${jump('money/reserve','sprout','Real savings',fmt(reserve),'reserve-link')}
     </nav>
-    <dialog class="money-sheet" aria-labelledby="m-title"></dialog>
+    <dialog class="money-sheet tr-sheet" aria-labelledby="m-title"></dialog>
   </div>`;
   const root=main.querySelector('.money-page');
   const $=s=>root.querySelector(s);
   const sheet=$('.money-sheet');
   const show=(title,html)=>{
-    sheet.innerHTML=`<div class="m-title"><h2 id="m-title">${title}</h2><button aria-label="Close">${icon('close')}</button></div>`+html;
+    sheet.innerHTML=`<header class="m-title"><h2 id="m-title">${title}</h2><button aria-label="Close">${icon('close')}</button></header>`+html;
+    const cat=sheet.querySelector('[name=category]:not([readonly])'),suggested=sheet.querySelector('.m-suggestions');
+    if(cat&&suggested){
+      function filter(){
+        suggested.hidden=false;
+        for(const b of suggested.children)b.hidden=!key(b.textContent).includes(key(cat.value));
+      }
+      cat.onfocus=cat.oninput=filter;
+      suggested.onclick=e=>{
+        if(!e.target.matches('button'))return;
+        cat.value=e.target.textContent;
+        cat.dispatchEvent(new Event('input',{bubbles:true}));
+        suggested.hidden=true;
+      };
+      sheet.onfocusin=e=>{if(e.target!==cat&&!suggested.contains(e.target))suggested.hidden=true};
+    }
     $('.m-title button').onclick=()=>sheet.close();
     if(!sheet.open)sheet.showModal();
     const head=$('.m-title');
@@ -343,21 +367,22 @@ window.mountMoney = function(ctx, route) {
   function rows(){
     const result=tx.filter(t=>(!group||key(t.category)===group) && (!type.value||type.value===t.kind) &&
       key([t.name,t.category,account(t),t.kind,t.value/100].join(' ')).includes(key(query.value)));
-    const visible=expanded?result:result.slice(0,4);
+    const limit=matchMedia('(min-width:740px)').matches?9:4;
+    const visible=expanded?result:result.slice(0,limit);
     $('.m-columns').hidden=!visible.length;
     $('.m-results').innerHTML=visible.map((t,i)=>{
-      const meta=[shortDate(fromIso(t.due)),t.kind==='Transfer'?null:t.category,account(t)].filter(Boolean).join(' · ');
+      const meta=[shortDate(fromIso(t.due)),t.tripId?db.trips.find(x=>x.id===t.tripId)?.place:null,t.kind==='Transfer'?null:t.category,account(t)].filter(Boolean).join(' · ');
       const sign=t.kind==='Income'?'+':t.kind==='Expense'?'−':'';
       const rank=t.kind==='Expense'?top.indexOf(groups.get(key(t.category)))+1:0;
       return `<button class="row" data-row="${i}">
-        <i class="m-glyph" data-rank="${rank}">${icon(picture(t))}</i>
+        <i class="m-glyph" data-rank="${rank}">${t.visitId?window.ticketSketch():icon(picture(t))}</i>
         <span><b>${esc(t.name||t.category)}</b><small>${esc(meta)}</small></span>
         <span class="m-cell">${esc(t.category)}</span><span class="m-cell">${esc(account(t)||'—')}</span>
         <span class="m-cell">${shortDate(fromIso(t.due))}</span>
         <span class="txn-value ${t.kind==='Income'?'m-in':''}"><b><span>${sign}</span><span>${fmt(t.value)}</span></b>
         ${t.discount?`<small class="m-in">Saved ${fmt(t.discount)}</small>`:''}</span>
       </button>`;
-    }).join('')+(result.length>4?`<button class="m-more">${expanded?'Show fewer':'View all '+result.length+' transactions'}</button>`:'')+
+    }).join('')+(result.length>limit?`<button class="m-more">${expanded?'Show fewer':'View all '+result.length+' transactions'}</button>`:'')+
     (result.length?'':tx.length?'<p>No matching transactions.</p>':'<button class="m-first" data-new="Expense">'+icon('plus')+' Log your first expense</button>');
     for(const b of root.querySelectorAll('[data-row]'))b.onclick=()=>editor(visible[b.dataset.row]);
     if($('.m-more'))$('.m-more').onclick=()=>{expanded=!expanded;rows()};
@@ -388,7 +413,7 @@ window.mountMoney = function(ctx, route) {
   };
   const known=[...new Set([...tx.map(t=>t.category),...[...limits.values()].map(b=>b.name),...categories.map(c=>c[0])].filter(Boolean))];
   function suggestions(values){
-    return '<datalist id="m-cats">'+values.map(c=>`<option value="${esc(c)}"></option>`).join('')+'</datalist>';
+    return `<div class="m-suggestions" hidden>${values.map(c=>`<button type="button">${esc(c)}</button>`).join('')}</div>`;
   }
   function amount(name,caption,value=''){
     return `<label>${caption} (${esc(cur())})<input type="number" name="${name}" inputmode="decimal" min="0.01" step="0.01" required placeholder="0.00" value="${esc(value)}"></label>`;
@@ -409,7 +434,7 @@ window.mountMoney = function(ctx, route) {
     const except=name=>(db.budgets?.envelopes||[]).filter(b=>b.month!==month||key(b.name)!==key(name));
     show('Budget · '+monthName(fromIso(date)),`
       <form class="m-limit" autocomplete="off">
-        <div class="m-pair"><label>Category<input name="category" list="m-cats" placeholder="All spending" value="${esc(item?.name)}" ${item?'readonly':''}></label>
+        <div class="m-pair"><label>Category<input name="category" placeholder="All spending" value="${esc(item?.name)}" ${item?'readonly':''}></label>
         ${amount('amount','Limit',item?.amount)}</div>
         ${suggestions(known)}
         <p>Leave category blank to set a limit for the whole month.</p>${alert}
@@ -436,9 +461,10 @@ window.mountMoney = function(ctx, route) {
 
   // Post once, with reversals for edits. A rejected browser write restores every affected collection.
   function persist(change){
-    const previous={txns:db.txns,accounts:db.accounts,visits:db.visits,settings:db.settings};
+    const previous={txns:db.txns,accounts:db.accounts,visits:db.visits,settings:db.settings,cinemas:db.cinemas};
     db.txns=[...db.txns];
     db.accounts=db.accounts.map(a=>({...a}));
+    db.cinemas=[...db.cinemas];
     db.visits=db.visits?.map(v=>({...v}));
     db.settings={...db.settings};
     try{
@@ -461,14 +487,71 @@ window.mountMoney = function(ctx, route) {
       if(persist(()=>{addTxn(t);if(visit)(db.visits??=[]).push(visit)}))render();
     }}],6000);
   }
+  function syncVisit(t,due){
+    const v=db.visits.find(x=>x.id===t.visitId)||{id:t.visitId,seat:''};
+    Object.assign(v,{tx:t.id,parent:t.cinemaId,name:t.note,amount:t.amount,due});
+    if(t.ticket)Object.assign(v,{time:t.ticket.time,seat:t.ticket.seat});
+    if(!db.visits.includes(v))db.visits.push(v);
+  }
+  function ticket(old,row){
+    const t=old?.ticket||{};
+    const preferred=old?.accountId??db.settings.lastAcc??db.accounts.find(a=>a.type==='bank')?.id;
+    const input=(name,label,type='text',value=t[name]||'',attrs='')=>`<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
+    show(window.ticketSketch()+(old?'Edit':'Add')+' movie ticket',`<form class="ticket-form" autocomplete="off">
+      <div class="tr-pair">${input('title','Movie title','text',old?.note,'required maxlength="140"')}
+        ${input('venue','Theatre','text',t.venue,'required maxlength="160"')}</div>
+      <div class="tr-pair">${input('show','Show date','date',t.show||date,'required')}${input('time','Show time','time')}</div>
+      <div class="tr-pair">${input('seat','Screen & seat')}${input('ref','Booking reference')}</div>
+      <div class="tr-pair">${amount('amount','Amount',old?.amount)}${input('due','Payment date','date',row?.due||date,'required')}</div>
+      <label>Pay from<select name="accountId">${accOpts(preferred,()=>true,'No account')}<option value="new">+ New bank account</option></select></label>
+      <div class="tr-pair m-new-bank">${input('bank','New account name','text','','required')}
+      ${input('opening','Balance before payment','number','','required step="0.01" inputmode="decimal"')}</div>
+      <small>Recorded as Entertainment.${old?'':' For a shared ticket, add it in Travel.'}</small>
+      ${alert}<footer>${old?'<button class="m-remove" type="button">Delete</button>':''}<button class="m-save" type="submit">${old?'Save changes':'Save movie ticket'}</button></footer>
+    </form>
+    ${!old&&db.trips.length?`<details><summary>Add to a trip instead</summary>${db.trips.map(trip=>`<a class="trip-choice" href="#/travel/${encodeURIComponent(trip.id)}/plan/new-ticket">${esc(trip.place||trip.name)} · ${esc(trip.due||'Dates open')}</a>`).join('')}</details>`:''}`);
+    const form=$('.ticket-form'),f=form.elements;
+    f.accountId.onchange=()=>{
+      const hidden=f.accountId.value!=='new';
+      $('.m-new-bank').hidden=f.bank.disabled=f.opening.disabled=hidden;
+    };
+    f.accountId.onchange();
+    if(old)$('.m-remove').onclick=()=>erase(old);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const d=Object.fromEntries(new FormData(form));
+      const venue=d.venue.trim(),name=d.title.trim();
+      if(!venue||!name||!valid(d.amount))return error('Enter a movie, theatre and positive amount.');
+      const create=d.accountId==='new';
+      if(create&&(!d.bank.trim()||!Number.isSafeInteger(cents(d.opening))))return error('Enter a bank name and a valid balance.');
+      const cinema=db.cinemas.find(c=>key(c.name)===key(venue))||{id:uid(),name:venue};
+      if(old?.deal&&cents(d.amount)!==cents(old.amount))return error('Remove the price comparison in Quiet savings before changing the amount.');
+      const next={...old,id:old?.id||uid(),visitId:old?.visitId||uid(),cinemaId:cinema.id,
+        accountId:create?uid():d.accountId,at:fromIso(d.due),amount:cents(d.amount)/100,
+        note:name,cat:'Entertainment',type:'out',ticket:{venue,show:d.show,time:d.time,seat:d.seat,ref:d.ref}};
+      if(!persist(()=>{
+        if(create)db.accounts.push({name:d.bank.trim(),id:next.accountId,type:'bank',balance:+d.opening,principal:+d.opening,created:Date.now(),history:[{at:Date.now(),balance:+d.opening}]});
+        if(!db.cinemas.includes(cinema))db.cinemas.push(cinema);
+        if(old){applyTxn(old,-1);applyTxn(next);db.txns[db.txns.indexOf(old)]=next}
+        else addTxn(next);
+        syncVisit(next,d.show);
+      }))return;
+      sheet.close();
+      if(d.due.slice(0,7)===month)render();else location.hash='#/money/'+d.due.slice(0,7);
+      toast('Movie ticket saved');
+    };
+  }
   function editor(row,kind=row?.kind||'Expense'){
     const old=row&&db.txns.find(t=>t.id===row.id);
     if(row&&!old)return;
     if(old?.tripId&&old.stopId){
       const trip=db.trips.find(t=>t.id===old.tripId);
       if(trip&&db.plans?.some(p=>p.parent===trip.id&&p.id===old.stopId)){
-        show('Travel expense',`<p>${esc(row.name)} · ${cash(old.amount)} · ${esc(accName(old.accountId))}</p>
-          <p>${esc(trip.place||trip.name)} · Edit this payment with its trip details.</p>
+        const plan=db.plans.find(p=>p.id===old.stopId&&p.parent===trip.id);
+        show(plan.kind==='movie'?'Movie ticket':'Travel expense',`<section class="f-ticket">
+          ${plan.kind==='movie'?window.ticketSketch():icon('travel')}<h3>${esc(row.name)}</h3>
+          <p>${esc([trip.place||trip.name,plan.day?'Day '+plan.day:'',plan.venue,plan.time,plan.seat,plan.ref].filter(Boolean).join(' · '))}</p>
+          <strong>${fmt(row.value)}</strong><small>${esc(accName(old.accountId))} · ${shortDate(fromIso(row.due))}</small></section>
           <a class="m-save" href="#/travel/${encodeURIComponent(trip.id)}/plan/${encodeURIComponent(old.stopId)}">Edit in Travel</a>`);
         return;
       }
@@ -480,6 +563,7 @@ window.mountMoney = function(ctx, route) {
       $('.m-remove').onclick=()=>erase(old);
       return;
     }
+    if(kind==='Ticket'||old?.ticket)return ticket(old,row);
     const kinds=['Expense','Income','Transfer'];
     const opts=(name,label,id,none)=>`<label>${label}<select class="pk-native" name="${name}">${accOpts(id||'',()=>true,none)}</select></label>`;
     const preferred=db.settings.lastAcc;
@@ -492,12 +576,12 @@ window.mountMoney = function(ctx, route) {
           <label>Name<input name="name" maxlength="160" value="${esc(row?.name)}" placeholder="What was it for?"></label>
         </div>
         <div class="m-pair">
-          <label>Category<input name="category" list="m-cats" placeholder="Choose or type" maxlength="80" value="${esc(old?.cat??old?.category)}"></label>
+          <label>Category<input name="category" placeholder="Choose or type" maxlength="80" value="${esc(old?.cat??old?.category)}"></label>
           <label>Date<input type="date" class="pk-native" name="due" required value="${esc(row?.due||date)}"></label>
         </div>
         ${suggestions(known)}
         <div class="m-pair m-pay">
-          ${opts('accountId','Account',source,'No account')}
+          ${opts('accountId','Pay from',source,'No account')}
           <button class="m-compare" type="button" aria-expanded="${!!row?.discount}"></button>
         </div>
         <div class="m-pair m-transfer">${opts('from','From',old?old.from:source,'Outside')}${opts('to','To',old?.to,'Outside')}</div>
@@ -522,8 +606,8 @@ window.mountMoney = function(ctx, route) {
       kind=f.kind.value;
       const expense=kind==='Expense', transfer=kind==='Transfer';
       setVisible('.m-transfer',transfer);setVisible('.m-pay',!transfer);
-      setVisible('.m-no-account',transfer);
       toggle.hidden=!expense;
+      f.accountId.parentNode.firstChild.textContent=expense?'Pay from':'Receive into';
       toggle.setAttribute('aria-expanded',String(compare));
       toggle.innerHTML=icon(compare?'close':'tag')+(compare?'Remove discount':'Paid less?');
       setVisible('.m-comparison',expense&&compare);
@@ -572,8 +656,7 @@ window.mountMoney = function(ctx, route) {
         else addTxn(next);
         if(old?.visitId&&!next.visitId)db.visits=(db.visits||[]).filter(v=>v.id!==old.visitId);
         if(next.visitId){
-          window.cinemaSyncVisit(db,next);
-          db.visits.find(v=>v.id===next.visitId).due=f.due.value;
+          syncVisit(next,f.due.value);
         }
         if(!transfer&&!old&&db.accounts.length)db.settings.lastAcc=next.accountId;
       }))return;

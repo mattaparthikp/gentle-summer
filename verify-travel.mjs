@@ -126,7 +126,7 @@ try{
     await tap('#homeInstall')
     await snap('install')
   }
-  const hidden=await p.locator('#mobileMenu a[data-view]').evaluateAll(links=>links.filter(a=>a.dataset.view!=='travel').map(a=>a.hash.slice(2)))
+  const hidden=await p.locator('#mobileMenu a[data-view]').evaluateAll(links=>links.filter(a=>!['travel','money','accounts'].includes(a.dataset.view)).map(a=>a.hash.slice(2)))
   await tap('#mobileMenu summary')
   await snap('sections')
   if(process.env.TRAVEL_SHOTS){
@@ -525,7 +525,8 @@ try{
   assert.equal(d.watchlist[0].booking.at,'2026-12-23')
   assert.equal(d.txns.length,1)
   await goto('money')
-  assert.match(await p.innerText('main'),/Money[\s\S]*Coming soon/)
+  await p.waitForSelector('.money-page')
+  assert.match(await p.innerText('.m-results'),/Interstellar/)
   await goto(plan+'/'+d.txns[0].stopId)
   await field('name').waitFor({state:'visible'})
   assert.equal(await field('name').inputValue(),'Interstellar')

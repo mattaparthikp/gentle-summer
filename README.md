@@ -1,6 +1,6 @@
 # gentle summer
 
-**Drifted** is the Gentle Summer travel journal on `redesign/drifted`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. Other Gentle Summer routes show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `redesign/drifted`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The local `finance/travel-style` preview adds **Finance** to the dock. Open it to manage transactions, accounts and savings. All remaining modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -12,7 +12,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `redesign/drifted`. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `finance/travel-style` for the Finance preview or `redesign/drifted` for published Travel. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Its data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Trip → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -23,7 +23,7 @@ Use `https://gentlesummer.com` consistently. The old GitHub Pages address, local
 
 ### Module reference
 
-Only Travel is visible on `redesign/drifted`. The other rows describe preserved v1 implementations.
+Travel is live on `redesign/drifted`. Ledger, Net worth and Real savings are enabled in the Finance preview. All remaining rows describe preserved v1 implementations.
 
 The first six screens in the planned 25-screen reconstruction are Today, Tasks, Notes with Notebooks, Calendar, Watchlist and Net worth. App savings is an additional feature. Several other routes are previews. A route rendering successfully does not mean its business rules are complete.
 
@@ -39,9 +39,9 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `journal.js` and `travel-costs.js` |
 | Watched | Partial catalogue | `app.js` and related styles |
 | Cinemas, restaurants, grocery and vouchers | Partial entry and integration flows | Corresponding JS and CSS in the web root |
-| [Net worth](https://gentlesummer.com/#/accounts) | Seven account types, net balances, scheduled interest and EMI entries, repayments, due tickets and Payback fund. See the [screen guide](03-finance-net-worth-status.md). | `app.js` → `viewAccounts`, `processDues` and `finance.css` |
-| [Money](https://gentlesummer.com/#/money), `#/money/YYYY-MM` | Illustrated daily balance, expenses, income, transfers, discounts, filters and monthly budgets | `money.js`, `money.css` and the account helpers in `app.js` |
-| `#/money/reserve` | Real savings, recorded manually | `savings.js`, `finance.css` |
+| `#/accounts` | Seven account types, net balances, scheduled interest and EMI entries, repayments, due dates and account corrections | `finance-studio.js` and `finance-studio.css` |
+| `#/money`, `#/finance`, `#/money/YYYY-MM` | Illustrated daily balance, expenses, income, transfers, discounts, filters and monthly budgets | `money.js`, `finance-studio.css` and the account helpers in `journal.js` |
+| `#/money/reserve` | Real savings, recorded manually | `savings.js`, `finance-studio.css` |
 | Subscriptions, assets, coupons and Plate | Finance previews. Full subscription rules remain incomplete. | `app.js` → `financeView`, `finance.css` and screen styles |
 | `#/vault` | Locked placeholder. Never store credentials or card data here. | `vault.js` |
 
@@ -117,6 +117,7 @@ Run from the repository root with a modern Node.js installation, Python 3 and th
 ```sh
 node build-public.mjs
 node verify-travel.mjs
+node verify-finance.mjs  # Finance preview only
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
@@ -155,13 +156,15 @@ To roll back a release, restore the previous app changes on the source branch wh
 
 ### Money and savings
 
-Archived v1 workflow. These screens currently show Coming soon.
+In the Finance preview, choose **Explore → Finance**. The bottom bar switches between Ledger, Accounts, Savings and Travel. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
+
+Use **Movie ticket** in Ledger for an individual booking. The show date can differ from the payment date. Choose a trip in the editor for a shared ticket or add the ticket from Travel. Trip payments have a single editable source. Tap a linked row and use **Edit in Travel** to change its price, date, payer or split.
 
 Use **Expense** or **Income** below the balance. Enter the amount and a name or category, check the date and account, then save. Category suggestions are editable. Choose **Paid less?** on an expense to add the usual price and an optional note. For a ₹100 item bought for ₹80, enter ₹80 under Paid and ₹100 under Usual price. Spending and the account change by ₹80. Discounts shows ₹20. These comparisons are visible in Money and count once toward virtual wishlist progress.
 
 Tap a transaction to edit or delete it. Undo is available immediately after deletion. Changing the account, amount or direction reverses the original posting first. The two-arrow button records a transfer between accounts, or to or from Outside. Transfers change balances and appear in history but stay out of income, spending and budgets. The app records movements and never initiates payments.
 
-The arrows beside **Money** change the month. Monthly balance equals income minus ledger spending. Drag across the chart, hover with a mouse or use the arrow keys to read the balance on a particular day. The boat and sun move with the selected date. In dark mode the sun becomes a moon. The line shows the balance, with the exact amount in the readout. The **Spending** bar shows the three largest categories and leaves the remaining share uncoloured. Select the tile to see all categories, then tap a category to filter the list. Search matches the name, category, account or amount within the selected month. Use **View all** for older rows.
+The arrows beside **Ledger** change the month. Monthly balance equals income minus ledger spending. Drag across the chart, hover with a mouse or use the arrow keys to read the balance on a particular day. The boat and sun move with the selected date. In dark mode the sun becomes a moon. The line shows the balance, with the exact amount in the readout. The **Spending** bar shows the three largest categories and leaves the remaining share uncoloured. Select the tile to see all categories, then tap a category to filter the list. Search matches the name, category, account or amount within the selected month. Use **View all** for older rows.
 
 Tap **Budget** to set a monthly limit. Leave Category blank for the whole month. The **Budget** tile shows the limit, percentage used and amount left or over. A whole-month limit takes priority. With only category limits, the bar measures spending in those categories against their combined limits. Tap a saved limit to change or remove it. Older recurring limits still apply unless overridden for that month.
 
@@ -171,7 +174,7 @@ Comparisons saved in the private book, including older comparisons, keep their p
 
 The private wishlist uses virtual progress. Discounts fill open wishes in order. Reordering redistributes that progress. Marking an item bought consumes its share of virtual progress. Enter any actual expense separately. Removing a wish releases progress. Removing a comparison restores the actual price in Money. Previous set-aside marks are retained as history and never create deposits.
 
-The private view uses a local PIN screen lock. Data in browser storage, exported JSON and the local development database remains readable. Protect your device and backups. There is no PIN recovery service.
+Long-press **Ledger**, tap it three times or focus it and press Shift+Enter to open the private view. It uses a local PIN screen lock. Data in browser storage, exported JSON and the local development database remains readable. Protect your device and backups. There is no PIN recovery service.
 
 ### Install on your phone
 
