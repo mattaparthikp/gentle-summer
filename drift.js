@@ -1,7 +1,7 @@
 // Only photo references live in the shared document. Wait for IDB commit before
 // saving references and release replaced photos only after the document saves.
 window.travelPhotos=(()=>{
-  const refs=trips=>trips.flatMap(t=>(t.journal||[]).flatMap(n=>n.photos));
+  const refs=(trips,portraits=[])=>trips.flatMap(t=>(t.journal||[]).flatMap(n=>n.photos)).concat(portraits.map(p=>p.id));
   const valid=value=>typeof value==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(value);
   function batch(ids,op,mode='readonly'){
     if(!ids.length)return Promise.resolve([]);
@@ -25,12 +25,12 @@ window.travelPhotos=(()=>{
   const load=ids=>batch(ids,(store,id)=>store.get(id));
   const save=map=>batch([...map.keys()],(store,id)=>store.add(map.get(id),id),'readwrite');
   const remove=ids=>batch(ids,(store,id)=>store.delete(id),'readwrite').catch(()=>{});
-  async function resize(file){
+  async function resize(file,limit=1440){
     const image=new Image(),url=URL.createObjectURL(file);
     try{
       image.src=url;
       await image.decode();
-      const ratio=Math.min(1,1440/Math.max(image.naturalWidth,image.naturalHeight));
+      const ratio=Math.min(1,limit/Math.max(image.naturalWidth,image.naturalHeight));
       const canvas=document.createElement('canvas');
       canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));
       canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
@@ -51,7 +51,7 @@ window.travelPhotos=(()=>{
     });
   }
   async function backup(db){
-    const copy=JSON.parse(JSON.stringify(db)),ids=refs(copy.trips);
+    const copy=JSON.parse(JSON.stringify(db)),ids=refs(copy.trips,copy.travelPortraits);
     const values=await load(ids);
     if(!values.every(valid))throw Error();
     return {...copy,travelMedia:Object.fromEntries(ids.map((id,i)=>[id,values[i]]))};
@@ -72,8 +72,14 @@ window.travelPhotos=(()=>{
         });
       }
     }
+    for(const p of data.travelPortraits){
+      const value=data.travelMedia?.[p.id];
+      if(!valid(value))throw Error('Invalid friend photo');
+      p.id=crypto.randomUUID();
+      photos.set(p.id,value);
+    }
     delete data.travelMedia;
     await save(photos);
   }
-  return {save,remove,resize,display,backup,restore,discard:trips=>remove(refs(trips))};
+  return {save,remove,resize,display,backup,restore,discard:(trips,portraits)=>remove(refs(trips,portraits))};
 })();

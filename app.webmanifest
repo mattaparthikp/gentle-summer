@@ -1,20 +1,20 @@
 {
-  "name": "Gentle Summer",
-  "short_name": "Gentle Summer",
+  "name": "Drifted",
+  "short_name": "Drifted",
   "description": "Drifted · Plan trips and keep a travel journal.",
   "id": "./",
   "start_url": "./#/travel",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8f3ef",
-  "theme_color": "#f8f3ef",
+  "background_color": "#aaa8aa",
+  "theme_color": "#aaa8aa",
   "icons": [
     {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
     {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
     {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ],
   "shortcuts": [
-    {"name":"Trips","url":"./#/travel"},
+    {"name":"Trips","url":"./#/travel/all"},
     {"name":"Journal","url":"./#/travel/journal"}
   ]
 }
