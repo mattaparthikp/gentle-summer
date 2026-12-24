@@ -128,7 +128,8 @@ body #mobileDock a{min-width:0;flex:1;max-width:140px;min-height:46px}
 .bk-hills{width:100%;height:auto;stroke:none}
 .bk-hero:has(.bk-hills){background:var(--sheet)}
 .bk-hero .bk-hills{margin:0 auto 8px;max-height:115px}
-.bk progress{width:100%;accent-color:var(--sage)}
+.wish-path{position:relative;height:4px;margin:13px 4px;background:linear-gradient(to right,var(--ochre) var(--done),var(--rule) var(--done))}
+.wish-path::after{content:"";position:absolute;left:var(--done);top:50%;transform:translate(-50%,-50%);width:9px;height:9px;background:var(--sun);border-radius:50%;box-shadow:0 0 0 2px var(--sheet)}
 @media(hover:hover){.money-links a:hover,.row:hover,.m-insights button:hover,.ac-line button:hover{background:color-mix(in srgb,var(--sun) 5%,var(--sheet))}}
 @media(max-width:365px){
  .money-page .m-quick button{font-size:10.5px;gap:1px}

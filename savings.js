@@ -249,7 +249,7 @@ window.bindMoneyBooks = function(ctx,reserve){
      <div class="bk-line"><div class="eyebrow">${!w.left?'Ready to celebrate':!i?'First wish':'Wish '+(i+1)}</div>${button('editWish','Edit',w.id)}</div>
      <h2>${esc(w.name)}</h2>
      <div class="bk-line"><span>${fmt(w.got)} of ${fmt(w.target)}</span><b>${percent}%</b></div>
-     <progress value="${w.got}" max="${w.target}" aria-label="Wishlist progress"></progress>
+     <div class="wish-path" role="progressbar" aria-label="Wishlist progress" aria-valuenow="${percent}" style="--done:${percent}%"></div>
      <div class="bk-line"><b>${w.left?fmt(w.left)+' to go':'You made it.'}</b>
       ${!w.left?button('claim','I bought it',w.id,'btn'):i?button('first','Move to front',w.id):''}</div>
      ${i===0?hills:''}
