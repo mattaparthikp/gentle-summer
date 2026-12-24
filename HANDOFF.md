@@ -2,6 +2,8 @@
 
 ## Drifted clean build
 
+Published v2.0.1 at [gentlesummer.com](https://gentlesummer.com/) from source `5e037fd` via Pages `ffb5300`. All 31 live responses matched the build. Mobile Chromium emulation verified Explore, Trip → Settings, offline reload and Memo. Cache `gentle-summer-shell-4b9b7944ee150031`.
+
 Work on `redesign/drifted`. The previous implementation is preserved at `c7f2a9f` on `version-2.0`. Keep `main` unchanged. Release only on request from a fresh `dist` build. See [deployment](README.md#public-deployment).
 
 - The attached three-screen reference replaces the old design. Keep the uninterrupted sky and Explore action at `#/travel`, the photo cards at `#/travel/all` and the editorial photo rows at `#/travel/journal`. Use `#/travel/trips` for the full list and Settings. Friends matches names on this device and supports optional portraits.
