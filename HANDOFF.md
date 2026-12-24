@@ -1,4 +1,8 @@
 # Gentle Summer · continuation guide
+ 
+## Finance v2.0.5
+
+Source `b72cf4e`, Pages `7ebffab`. All 38 live responses matched. Both suites passed. New movie tickets belong to Travel. Ledger offers Expense, Income and Transfer, preserves edits for v2.0.4 tickets, and links trip payments back to Travel. Wishlist progress uses a sun marker.
 
 
 ## Finance v2.0.4 on finance/travel-style
