@@ -124,7 +124,6 @@ body #mobileDock a{min-width:0;flex:1;max-width:140px;min-height:46px}
 .bk-line .outline{background:var(--paper);color:var(--dark)}
 .book-modal form{padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .book-modal #bookTitle{font-size:19px;font-weight:620}
-.book-modal .bk-line button{min-width:42px;font-size:22px}
 .bk-hills{width:100%;height:auto;stroke:none}
 .bk-hero:has(.bk-hills){background:var(--sheet)}
 .bk-hero .bk-hills{margin:0 auto 8px;max-height:115px}
