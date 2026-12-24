@@ -34,6 +34,11 @@
 <dialog id="mobileMenu" aria-labelledby="settingsTitle">
   <header><h2 id="settingsTitle">Settings</h2><button id="closeMenu">Done</button></header>
   <button id="themeBtn">Dark mode</button>
+  <button id="updateApp" aria-describedby="updateStatus">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M20 15a8.5 8.5 0 0 1-14 3l-3-4"/></svg>
+    Update app <small class="app-version">Dev</small>
+  </button>
+  <p id="updateStatus" aria-live="polite"></p>
 
   <h3>Your data</h3>
   <p>Trips, finances, experiences, vouchers and photos stay on this device. JSON backups exclude local documents and receipts.</p>
@@ -42,7 +47,7 @@
   <a href="#/travel/journal">Trip photo archive</a>
   <a href="blog.html">Blog · Offers and guides</a>
   <details><summary>Other sections</summary><div id="sections"></div></details>
-  <p>gentle summer <small class="app-version">Dev</small></p>
+
   <p role="status"></p>
 </dialog>
 <div id="notice" role="status"></div>

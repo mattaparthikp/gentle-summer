@@ -1,8 +1,8 @@
 # gentle summer
 
-**Accounts and sync** on `feature/local-documents`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
+**Accounts and sync** on `feature/app-updates`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
 
-**Drifted** is the Gentle Summer travel journal on `feature/local-documents`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `feature/app-updates`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -14,7 +14,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `feature/local-documents` for Travel, Finance, Experiences and Vouchers. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `feature/app-updates` for Travel, Finance, Experiences and Vouchers. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Profile → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -165,7 +165,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/local-documents` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/app-updates` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -173,8 +173,8 @@ The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy 
 
 ```sh
 git fetch origin
-git switch feature/local-documents
-git pull --ff-only origin feature/local-documents
+git switch feature/app-updates
+git pull --ff-only origin feature/app-updates
 git status --short
 git rev-parse HEAD
 # Set GS_SUPABASE_URL and GS_PUBLISHABLE_KEY per cloud/README.md.
@@ -183,6 +183,7 @@ node verify-cloud.mjs
 node build-public.mjs --release
 node verify-blog.mjs
 node verify-documents.mjs
+node verify-update.mjs
 node verify-travel.mjs
 node verify-experiences.mjs
 node verify-vouchers.mjs
@@ -293,7 +294,7 @@ The custom App savings module is at the end of apps.js and apps.css. Preserve it
 
 The mobile refinement updates the existing six reconstructed screens and the Money preview. The header includes a theme toggle. Buttons and fields use 6px corners and larger panels use 10px corners. Straight ledger rows, thin dividers and a three-colour rule carry through the phone and desktop layouts. The original serif headings, italic Daybook summaries and monospaced labels use compact sizes on phones. Shared styles and dock behaviour live in `Marginalia/wwwroot/mobile.css` and `mobile.js`.
 
-The update retains the existing storage keys and data format. After a release, open the app online, close all tabs and installed windows for the site, then reopen it to activate the new offline shell. Avoid clearing site data. Entries made on a separate preview domain remain there.
+The update retains the existing storage keys and data format. Open **Profile → Settings → Update app** to check for a new release. The installed version appears beside the button. Keep Settings open during the check. When the new offline files are ready, the current window reloads on the same screen. For versions before v2.0.12, open the app online, let it download the update, close all Gentle Summer tabs and installed windows, then reopen it once. Avoid clearing site data. Entries made on a separate preview domain remain there.
 
 See the [Net worth report](03-finance-net-worth-status.md), [Watchlist report](03-watch-status.md), [Calendar report](03-calendar-status.md), [Notes and notebooks report](03-notes-status.md), [Tasks report](03-tasks-status.md), [Today / Daybook report](03-today-daybook-status.md), [integration report](04-integrations-status.md) and [rebuild notes](rebuild-notes.md) for implemented behavior, upcoming screens and known issues. The picker startup exception is intentional for source parity. The older README under wwwroot describes a previous version.
 

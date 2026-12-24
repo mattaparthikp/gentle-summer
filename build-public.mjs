@@ -70,6 +70,6 @@ assert.equal(precache.length,1+pageNames.length+extras.length+travelMedia.length
 const digest=createHash('sha256').update(worker).update(html)
 for(const asset of [...pageNames,...extras,...travelMedia])digest.update(readFileSync(join(out,asset)))
 const version=digest.digest('hex').slice(0,16)
-writeFileSync(join(out,'sw.js'),`const VERSION='${version}', FILES=${JSON.stringify(precache)};\n`+worker)
+writeFileSync(join(out,'sw.js'),`const VERSION='${version}', APP_VERSION='${label}', FILES=${JSON.stringify(precache)};\n`+worker)
 writeFileSync(join(out,'.nojekyll'),'')
 console.log('Public client '+label+' built in dist, '+allowed.size+' files')
