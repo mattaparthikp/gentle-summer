@@ -754,8 +754,8 @@ window.mountTravel=function(ctx,id,tab){
       ${chooseDay('Day','day',p.day||0,true)}</div>
       <div class="tr-fields">
       ${input('<span class="tr-name"></span>','name',p.name,'text','required maxlength="140" autofocus')}
-      <div ${fields('movie ride')}>${input('<span class="tr-venue"></span>','venue',p.venue,'text','list="tr-cinemas" maxlength="160"')}
-      <datalist id="tr-cinemas">${db.cinemas.map(c=>`<option value="${esc(c.name)}"></option>`).join('')}</datalist></div>
+      <div ${fields('movie ride')}>${input('<span class="tr-venue"></span>','venue',p.venue,'text','autocomplete="off" maxlength="160"')}
+      <div class="tr-cinema-hints"></div></div>
       <div ${fields('ride')}>${input('To','to',p.to)}</div>
       ${input('<span class="tr-time"></span>','time',p.time,'time')}
       <div ${fields('movie ride hotel')}>${input('<span class="tr-seat"></span>','seat',p.seat)}</div>
@@ -801,6 +801,19 @@ window.mountTravel=function(ctx,id,tab){
       };
       bindFind(button,button.parentElement.nextElementSibling,query,hit=>{f[name].value=hit.pin.join(', ')});
     }
+    function suggestCinema(){
+      const hints=$('.tr-cinema-hints');
+      hints.replaceChildren();
+      if(f.kind.value!=='movie')return;
+      const query=key(f.venue.value);
+      for(const c of db.cinemas.filter(c=>key(c.name).includes(query)&&key(c.name)!==query).slice(0,3)){
+        const b=document.createElement('button');
+        b.type='button';b.textContent=c.name;
+        b.onclick=()=>{f.venue.value=c.name;f.venue.dispatchEvent(new Event('input',{bubbles:true}));hints.replaceChildren()};
+        hints.append(b);
+      }
+    }
+    f.venue.onfocus=f.venue.oninput=suggestCinema;
     function showGroup(el,on){
       el.hidden=!on;
       for(const field of el.querySelectorAll('input,select'))field.disabled=!on;
@@ -812,7 +825,7 @@ window.mountTravel=function(ctx,id,tab){
       $('.tr-pin').textContent=ride?'Departure pin':'Map pin';
       $('.tr-toPin').textContent='Arrival pin';
       $('.tr-venue').textContent=ride?'From':'Theatre';
-      if(ride)f.venue.removeAttribute('list');else f.venue.setAttribute('list','tr-cinemas');
+      $('.tr-cinema-hints').hidden=!ticket;
       f.venue.required=ride||ticket;f.to.required=ride;
       $('.tr-seat').textContent=hotel?'Room':ticket?'Screen & seat':'Seat / coach';
       $('.tr-time').textContent=ride?'Departure':hotel?'Check-in':ticket?'Show time':'Time';
