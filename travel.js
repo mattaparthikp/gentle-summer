@@ -41,8 +41,8 @@ const quickActions=()=>`<div class="tr-shortcuts" role="group" aria-label="Add t
     return `<button data-add-stop="${k}" aria-label="Add ${label.toLowerCase()}">${sketch(k)}<span>${icon('plus')}${label}</span></button>`;
   }).join('')}</div>`;
 
-const blogLink={"href":"blog-zingbus.html","text":"New to zingbus? How to get 30% off"};
-const travelTip=()=>blogLink?`<a class="travel-tip" href="${blogLink.href}">${icon('ride')}<span>${blogLink.text.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>${icon('next')}</a>`:'';
+const blogLink={"href":"blog-zingbus.html","icon":"ride","text":"Travelling by bus? See a 30% sign-up offer"};
+const travelTip=()=>blogLink?`<a class="travel-tip" href="${blogLink.href}">${icon(blogLink.icon)}<span>${blogLink.text.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>${icon('next')}</a>`:'';
 const positive=n=>n>0&&Number.isSafeInteger(Math.round(n*100));
 const cents=n=>Math.round((+n||0)*100);
 const text=val=>String(val||'').trim();
