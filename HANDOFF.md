@@ -2,7 +2,7 @@
 
 ## v2.0.12 · Manual app updates
 
-Source branch `feature/app-updates`. Profile → Settings → Update app runs a manual worker check and activates the new shell. `journal.js` reloads only the requesting window when its version differs. The worker waits for a complete cache and matching version before it can activate. The previous automatic update path remains available. Keep release labels unique and never clear notebook or attachment storage during upgrades.
+Published source `a486bbe` on `feature/app-updates` via Pages `d096786`. All eight suites passed and all 55 HTTPS responses matched the release. Profile → Settings → Update app runs a manual worker check and activates the new shell. `journal.js` reloads only the requesting window when its version differs. The worker waits for a complete cache and matching version before it can activate. The previous automatic update path remains available. Keep release labels unique and never clear notebook or attachment storage during upgrades.
 
 Run `node verify-update.mjs` after building. Set `GS_PREVIOUS` to the previous Pages worktree to also test upgrading from that build before replacing it.
 
