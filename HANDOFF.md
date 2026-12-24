@@ -2,7 +2,7 @@
 
 ## Travel refinement on redesign/drifted
 
-The new work is local and unreleased. Production remains v2.0.1. Keep the Gentle Summer masthead and right-aligned section label. The dock has Home, Trip and Friends. Each trip has Plan, Timeline, Friends and Trip costs. The old Memo link is gone. Keep the photo archive under Trip → Settings and the day cameras on Timeline.
+Published v2.0.2 from source `0f3c6e2` via Pages `dc799c3`. All 32 HTTPS responses matched the build with curl. Mobile Chromium confirmed Settings and offline reload with certificate checks bypassed in the test browser due to local trust errors. Cache `gentle-summer-shell-c89834e37e527383`. Keep the Gentle Summer masthead and right-aligned section label. The dock has Home, Trip and Friends. Each trip has Plan, Timeline, Friends and Trip costs. The old Memo link is gone. Keep the photo archive under Trip → Settings and the day cameras on Timeline.
 
 - `travel-costs.js` uses integer minor units. An empty payer means the owner, and a named payer never creates a Money transaction. A missing split uses the current group. An explicit array fixes the participants, including the empty string for the owner. Edit linked expenses before removing a named participant. Standalone expenses stay off the timeline.
 - The trip camera stores a resized cover in IndexedDB. The trip holds the media ID, crop position and overlay darkness. Preserve journal covers and uploads during backup and restore.
@@ -14,7 +14,7 @@ For design reviews include the in-app popups, payment states and confirmation di
 
 Preview `a0da50a` passed the Chromium suite across 12 widths and both themes. An installed v2.0.1 worker updated to the preview locally and kept the five-day trip, paid ticket, linked records and account balance through an offline restart. Physical device checks and live distance providers remain unverified.
 
-## Last published Drifted build
+## Previous Drifted build
 
 Published v2.0.1 at [gentlesummer.com](https://gentlesummer.com/) from source `5e037fd` via Pages `ffb5300`. All 31 live responses matched the build. Mobile Chromium emulation verified Explore, Trip → Settings, offline reload and Memo. Cache `gentle-summer-shell-4b9b7944ee150031`.
 
