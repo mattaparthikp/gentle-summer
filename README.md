@@ -1,8 +1,8 @@
 # gentle summer
 
-**Accounts and sync** on `feature/public-blog`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
+**Accounts and sync** on `feature/experiences`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
 
-**Drifted** is the Gentle Summer travel journal on `feature/public-blog`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. All remaining modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `feature/experiences`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -14,18 +14,18 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `feature/public-blog` for Travel and Finance. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `feature/experiences` for Travel, Finance and Experiences. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
-| Back up an installation | Trip → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
-| Check the installed version | Open Trip → Settings. |
+| Back up an installation | Profile → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
+| Check the installed version | Open Profile → Settings. |
 | Build the next release | Fetch `origin/gh-pages`, run `node build-public.mjs --release` and test `dist` before publishing. |
 
 Use `https://gentlesummer.com` consistently. The old GitHub Pages address, localhost and the custom domain each have separate browser storage. Switching addresses does not transfer any entries. Keep a JSON backup before moving data or clearing browser storage.
 
 ### Module reference
 
-Travel, Ledger, Net worth and Real savings are available in v2.0.6. All remaining rows describe preserved v1 implementations.
+This branch includes Travel, Ledger, Net worth, Real savings and Experiences. All remaining rows describe preserved v1 implementations.
 
 The first six screens in the planned 25-screen reconstruction are Today, Tasks, Notes with Notebooks, Calendar, Watchlist and Net worth. App savings is an additional feature. Several other routes are previews. A route rendering successfully does not mean its business rules are complete.
 
@@ -38,6 +38,7 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | `#/apps/bus` and `#/apps/hotel` | Travel catalogue, offer links, copied codes and local edits | First part of `apps.js`. Keep this separate from the personal savings records. |
 | [`#/calendar`](https://gentlesummer.com/#/calendar) | Monday–Sunday schedule, next five tasks, overlapping meetings, reminder pins and half-hour bookings | `app.js` → `viewCalendar`, `calendar.css` |
 | [Watchlist](https://gentlesummer.com/#/watch/movie) | Five queues, catalogue lookup, posters, cinema bookings, priority, episode progress, ratings and Undo | `app.js` → `viewWatch`, `watch.css`, `watch-shelf.css`, `cin-book2.css` |
+| `#/experiences` | Film and theatre ratings, ticket reviews and personal rankings | `experiences.js` and `experiences.css` |
 | `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `journal.js` and `travel-costs.js` |
 | Watched | Partial catalogue | `app.js` and related styles |
 | Cinemas, restaurants, grocery and vouchers | Partial entry and integration flows | Corresponding JS and CSS in the web root |
@@ -49,11 +50,17 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 
 ### Public blog
 
-[Offers and guides](https://gentlesummer.com/blog.html) and each article render as independent HTML. Anyone with the link can read them without opening the private notebook. Travel → Trip → Settings links to the index. The first post tagged Travel appears below upcoming trips and the plan summary.
+[Offers and guides](https://gentlesummer.com/blog.html) and each article render as independent HTML. Anyone with the link can read them without opening the private notebook. Travel → Profile → Settings links to the index. The first post tagged Travel appears below upcoming trips and the plan summary.
 
 To publish a post, prepend an entry to `blog/posts.json` using the existing example. Choose Offer, Referral or Guide. Use a permanent lowercase slug, topics, a short link label, the date last checked, a summary, steps, a note and official HTTPS sources. For Travel posts set a brand-free question such as “Booking a hotel?”, an icon such as `hotel`, and short title and linkText endings. Introduce the provider and eligibility in the summary and benefit. The optional art field names a trusted SVG in `blog/`. For referrals, disclose the publisher benefit in both the summary and disclosure. New records are public after a static build and release. Never add account details, credentials or booking references. Recheck offers regularly and update expired posts and their topic labels.
 
 Run `node verify-blog.mjs` on the built client. When removing posts, use clean build output and remove obsolete HTML from the Pages worktree.
+
+### Experiences
+
+Choose **Experiences** in the Travel or Finance bar. **Log a visit** records the film, theatre, date, separate one-to-five-star ratings and optional notes. **From your tickets** offers unreviewed cinema visits through today, including paid Travel tickets. Films and Theatres show average scores across visits. Expand a row to review each visit and tap a ticket to edit or delete a rating. Ratings never change payments. Removing a booking leaves the saved review in the diary.
+
+Reviews live in the private notebook and JSON exports. Signing in syncs them alongside the other records. Shared itineraries exclude ratings and notes. The install icon offers the system prompt where supported or platform instructions. Select your name or Profile at the top to reach Settings.
 
 ### Travel
 
@@ -64,12 +71,13 @@ Select **Explore** then **Trip → New trip**. Add a destination, choose one to 
 - **Add ride** lets you choose Bike taxi, Cab, Bus, Auto, Flight, Train, Bike share or Other. The form adapts to the mode, with details such as a vehicle number, boarding bay, gate or platform. Older rides open as Other until you choose a mode. In time fields, you can type the hour and tap a minute shortcut or AM/PM without leaving the input.
 - **Timeline** connects every day and its stops in time order. Tap a day heading to jump to another day. Add a stop directly on its day or move an unscheduled item there. The planner and timeline share the same entries.
 - **Distance** appears between consecutive stops. Use Location & notes to add a pin or tap the connector to enter kilometres. Two pins give a straight-line estimate offline. Find sends a search to OpenStreetMap Nominatim. Driving km sends the two coordinates to OSRM. Both online services are optional. Driving results are estimates and can differ from the actual journey.
+- **Paid less?** appears after entering a positive paid amount. Enter the usual price and optionally how you saved. Splits use the paid amount. Personal payments include a comparison in Finance and count once toward wishlist progress. Discounts on a friend’s payments stay with the trip.
 - **Paid by you** posts a positive amount once to Money on the payment date. A friend’s payment never charges your account. Changing the payer reverses any previous posting first. Choose an account or create a bank account with its pre-payment balance. The app updates its local records only. A credit card payment for a purchase increases outstanding debt. An **Estimate** leaves all balances unchanged. Editing or deleting the plan, switching to Estimate or deleting the trip reverses the linked posting. Trip costs lists all expenses, including standalone purchases that have no timeline stop.
 - A movie marked Paid adds a cinema visit. If the trip has a date it also adds a Watchlist booking. Moving the trip changes the show date while preserving the expense date. Earlier trip notes and costs remain available as unscheduled entries and estimates.
 
 - **Friends** inside a trip manages the travellers who can pay and share expenses. The main Friends screen groups trips by name. Select a name to add or replace a portrait. Initials appear until a photo is supplied. Names are local labels. This feature sends no invitations.
 - **Trip costs** shows the total paid, budget remaining, estimates, individual payments and shares, and who owes whom. Everyone splits recalculate when the group changes. Choose people to split equally among a fixed subset. Each extra paise goes to one participant in list order. The suggested transfers are informational and never move money.
-- **Photos & notes** opens from the camera on each day. Find older entries under **Trip → Settings → Trip photo archive**. Add text or up to 12 photos per entry. Select the story to edit it, or a photo to enlarge it or set it as a cover. Deleting a trip also removes its memories and reverses its payments.
+- **Photos & notes** opens from the camera on each day. Find older entries under **Profile → Settings → Trip photo archive**. Add text or up to 12 photos per entry. Select the story to edit it, or a photo to enlarge it or set it as a cover. Deleting a trip also removes its memories and reverses its payments.
 
 #### Travel photos and backups
 
@@ -121,29 +129,30 @@ For a ₹750 fare with ₹200 wallet credit and ₹75 pass savings, the fare pai
 
 ## Public deployment
 
-The static client uses Supabase for authenticated accounts. It starts with empty collections and shows the storage notice under Trip → Settings. The build script copies only the shell and its referenced CSS and JS with content-based cache keys. A changed asset count or boot boundary needs review.
+The static client uses Supabase for authenticated accounts. It starts with empty collections and shows the storage notice under Profile → Settings. The build script copies only the shell and its referenced CSS and JS with content-based cache keys. A changed asset count or boot boundary needs review.
 
 Run from the repository root with a modern Node.js installation, Python 3 and the test prerequisites listed below.
 
 ```sh
 node build-public.mjs
 node verify-travel.mjs
+node verify-experiences.mjs
 node verify-finance.mjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/public-blog` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/experiences` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
-Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Trip → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
+Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
 The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy manages DNS. The four A records at `@` point to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`. The `www` CNAME points to `mattaparthikp.github.io`. A normal code release needs no DNS changes. For a fork, use a separate Pages address and leave the production domain on the canonical repository.
 
 ```sh
 git fetch origin
-git switch feature/public-blog
-git pull --ff-only origin feature/public-blog
+git switch feature/experiences
+git pull --ff-only origin feature/experiences
 git status --short
 git rev-parse HEAD
 # Set GS_SUPABASE_URL and GS_PUBLISHABLE_KEY per cloud/README.md.
@@ -152,6 +161,7 @@ node verify-cloud.mjs
 node build-public.mjs --release
 node verify-blog.mjs
 node verify-travel.mjs
+node verify-experiences.mjs
 node verify-finance.mjs
 git worktree add --detach ../gentle-summer-release origin/gh-pages
 rsync -av --delete --exclude=.git --exclude=CNAME dist/ ../gentle-summer-release/
@@ -172,7 +182,7 @@ To roll back a release, restore the previous app changes on the source branch wh
 
 ### Money and savings
 
-Choose **Explore → Finance**. The bottom bar switches between Ledger, Accounts, Savings and Travel. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
+Choose **Explore → Finance**. The bottom bar switches between Ledger, Accounts, Savings, Travel and Experiences. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
 
 Add movie tickets in Travel only. Existing standalone movie purchases remain editable. Trip payments have a single editable source. Tap a linked row and use **Edit in Travel** to change its price, date, payer or split.
 
@@ -194,12 +204,12 @@ Long-press **Ledger**, tap it three times or focus it and press Shift+Enter to o
 
 ### Install on your phone
 
-1. Open [Gentle Summer](https://gentlesummer.com/) online. If you already have entries, save a backup through **Trip → Settings → Export JSON** first.
+1. Open [Gentle Summer](https://gentlesummer.com/) online. If you already have entries, save a backup through **Profile → Settings → Export JSON** first.
 2. On iPhone, use Safari’s Share menu and choose **Add to Home Screen**. On Android, tap the install icon in the header or use Chrome’s **Install app** or **Add to Home screen**.
-3. Open the new icon online once so the app can cache its files. Check your entries. If the installed app starts empty, use **Import JSON** under Housekeeping to restore your backup. Import replaces the current data.
+3. Open the new icon online once so the app can cache its files. Check your entries. If the installed app starts empty, use **Import JSON** under Profile → Settings to restore your backup. Import replaces the current data.
 4. Open **Money** and tap **Expense**. Enter a name and positive amount, check the date and account, then tap **Add expense**. Confirm the row appears. If saving fails, keep the form open, free storage and retry. Use the month arrows to see older transactions.
 
-Use the same installed app each day. Public entries stay on that device in its browser storage. Private browsing, clearing site data, storage eviction or uninstalling may lose them. Keep regular JSON backups. There is no account sync. The app shell and ledger work offline after setup. External catalogues, map tiles and remote images still need connectivity.
+Use the same installed app each day. Guest entries stay on that device in its browser storage. Private browsing, clearing site data, storage eviction or uninstalling may lose them. Keep regular JSON backups. If signed in, wait for Synced before clearing site data. The app shell and ledger work offline after setup. External catalogues, map tiles and remote images still need connectivity.
 
 ### Data boundaries
 

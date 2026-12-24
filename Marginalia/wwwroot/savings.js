@@ -278,10 +278,10 @@ window.bindMoneyBooks = function(ctx,reserve){
    const receipt=t=>`<article class="bk-ticket">
      <div class="bk-line"><small>${dateLabel(t.due)} · ${esc(t.cat||t.category||'Expense')}</small><b>+${fmt(gap(t))}</b></div>
      <h3>${esc(t.name)}</h3>
-     <p>${cash(t.deal.usual)} in books · ${cash(t.amount)} paid · ${Math.round(gap(t)/cents(t.deal.usual)*1000)/10}% off</p>
+     <p>${cash(t.deal.usual)} usual price · ${cash(t.amount)} paid · ${Math.round(gap(t)/cents(t.deal.usual)*1000)/10}% off</p>
      ${t.deal.method?`<p>${esc(t.deal.method)}</p>`:''}
      ${t.deal.aside?'<small>Previously marked set aside · Excluded from real savings</small>':''}
-     <div class="bk-line">${button('unlink','Remove comparison',t.id)}${button('editReceipt','Edit',t.id)}</div>
+     <div class="bk-line">${button('unlink','Remove comparison',t.id)}${t.tripId&&t.stopId?`<a href="#/travel/${encodeURIComponent(t.tripId)}/plan/${encodeURIComponent(t.stopId)}">Edit in Travel</a>`:button('editReceipt','Edit',t.id)}</div>
    </article>`;
    main.innerHTML=`<section class="bk private-book fade">
      <div class="bk-line"><div class="eyebrow">Private · Virtual only</div>${button('lock','Lock','','btn outline')}</div>

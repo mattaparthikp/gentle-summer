@@ -12,9 +12,13 @@ const today=()=>{
 };
 function notebook(data){
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid notebook');
-  for(const key of ['trips','travelPortraits','plans','txns','accounts','cinemas','visits','watchlist','tasks','notes','notebooks','watched','subs','assets']){
+  for(const key of ['trips','travelPortraits','plans','txns','accounts','cinemas','visits','experiences','watchlist','tasks','notes','notebooks','watched','subs','assets']){
     data[key]??=[];
     if(!Array.isArray(data[key]))throw Error('Invalid collection');
+  }
+  for(const x of data.experiences){
+    if(![x.id,x.film,x.theatre,x.day].every(v=>typeof v==='string'&&v.trim())||
+       ![x.filmRating,x.theatreRating].every(v=>Number.isInteger(v)&&v>=1&&v<=5))throw Error('Invalid cinema review');
   }
   data.settings??={currency:'INR',ticket:150};
   data.budgets??={};
@@ -29,6 +33,38 @@ function notebook(data){
   }
   return data;
 }
+// Register before waiting for sign-in, so an early install prompt isn't lost.
+const mast=$('.mast');
+mast.insertAdjacentHTML('beforeend',`<button id="homeInstall" aria-label="Install Gentle Summer" title="Install app" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+  <button id="gs-account" aria-label="Profile and settings" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>Profile</button>`);
+const install=$('#homeInstall');
+let installer;
+const standalone=matchMedia('(display-mode: standalone)');
+function showInstall(){install.hidden=standalone.matches||!!navigator.standalone}
+showInstall();
+standalone.addEventListener('change',showInstall);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;showInstall()});
+addEventListener('appinstalled',()=>{installer=null;install.hidden=true});
+install.onclick=async()=>{
+  if(installer){
+    const request=installer;installer=null;
+    try{await request.prompt();return}catch{/* Browser withdrew the prompt. */}
+  }
+  const help=document.createElement('dialog');
+  help.className='tr-sheet install-help';
+  help.setAttribute('aria-labelledby','install-title');
+  help.innerHTML=`<header><h2 id="install-title">Install Gentle Summer</h2><button aria-label="Close"></button></header>
+    <p><b>iPhone or iPad</b>Open in Safari, tap Share, then Add to Home Screen.</p>
+    <p><b>Android</b>Open the Chrome menu and choose Add to Home screen or Install app.</p>
+    <p><b>Desktop</b>Look for the install icon in the address bar in Chrome or Edge.</p>`;
+  document.body.append(help);
+  help.querySelector('button').onclick=()=>help.close();
+  help.onclose=()=>help.remove();
+  help.showModal();
+};
+if(!window.startAccount)$('#gs-account').dataset.settings='';
 let db,cloud,store=guest;
 try{
   if(window.startAccount){
@@ -81,9 +117,14 @@ const tabs=[
 const wallet='M20 8V4H5a2 2 0 0 0 0 4h16v13H5a2 2 0 0 1-2-2V6M21 12h-5a2.5 2.5 0 0 0 0 5h5M16 14.5h.2';
 const travelNav=[...tabs.map(([path,...rest])=>['travel/'+path,...rest]),['money','Finance',wallet]];
 const financeNav=[['money','Ledger',wallet],['accounts','Accounts','M2 9l10-6 10 6H2zm2 12h16M6 12v6m6-6v6m6-6v6'],['money/reserve','Savings','M12 21V11C12 4 16 3 22 3c0 6-3 10-10 10C11 7 7 7 2 7c0 6 4 9 10 9M6 21h12'],['travel/all','Travel',tabs[1][2]]];
-function navigation(finance,active){
-  dock.ariaLabel=finance?'Finance':'Travel';
-  dock.innerHTML=(finance?financeNav:travelNav).map(([path,label,d],i)=>`<a href="#/${path}" ${i===active?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${label}</a>`).join('');
+const diaryLink=['experiences','Experiences','M3 5h18v14H3zM7 5v14m10-14v14M3 10h4m10 0h4M3 14h4m10 0h4'];
+travelNav.push(diaryLink);
+financeNav.push(diaryLink);
+const experiencesNav=[financeNav[3],diaryLink,travelNav[3]];
+function navigation(finance,active,diary){
+  dock.classList.toggle('five',!diary);
+  dock.ariaLabel=diary?'Experiences':finance?'Finance':'Travel';
+  dock.innerHTML=(diary?experiencesNav:finance?financeNav:travelNav).map(([path,label,d],i)=>`<a href="#/${path}" ${i===active?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${label}</a>`).join('');
 }
 function toast(message,detail,actions=[],duration=2300){
   if(settings.open)settings.querySelector('[role=status]').textContent=message;
@@ -103,7 +144,8 @@ function toast(message,detail,actions=[],duration=2300){
 function render(){
   window.closeMoneyBooks?.();
   const [,view='travel',id,tab]=location.hash.split('/');
-  const category=view==='travel'?'Travel':['finance','money','accounts','subs','assets','coupons','vouchers','referrals','plate'].includes(view)?'Finance':'Life';
+  const diary=view==='experiences';
+  const category=diary?'Experiences':view==='travel'?'Travel':['finance','money','accounts','subs','assets','coupons','vouchers','referrals','plate'].includes(view)?'Finance':'Life';
   $('.mast small').textContent=category;
   document.title='Gentle Summer · '+category;
   const landing=view==='travel'&&!id;
@@ -111,19 +153,22 @@ function render(){
   dock.hidden=landing;
   const finance=view==='money'||view==='accounts'||view==='finance';
   document.body.classList.toggle('in-finance',finance);
-  $('.mast a').href=finance?'#/money':'#/travel/all';
-  $('.mast a').ariaLabel=finance?'Finance home':'Gentle Summer home';
-  if(dock.dataset.section!==String(finance)){
-    navigation(finance,-1);
-    dock.dataset.section=String(finance);
+  $('.mast a').href=diary?'#/experiences':finance?'#/money':'#/travel/all';
+  $('.mast a').ariaLabel=diary?'Experiences home':finance?'Finance home':'Gentle Summer home';
+  const section=diary?'experiences':finance?'finance':'travel';
+  if(dock.dataset.section!==section){
+    navigation(finance,-1,diary);
+    dock.dataset.section=section;
   }
-  const active=finance?(view==='accounts'?1:id==='reserve'?2:0):view!=='travel'?-1:id==='friends'?2:id==='all'?0:1;
+  const active=diary?1:finance?(view==='accounts'?1:id==='reserve'?2:0):view!=='travel'?-1:id==='friends'?2:id==='all'?0:1;
   [...dock.children].forEach((el,i)=>{
     if(i===active)el.setAttribute('aria-current','page');
     else el.removeAttribute('aria-current');
   });
   $('meta[name=theme-color]').content=landing?'#aaa8aa':getComputedStyle(document.body).backgroundColor;
-  if(finance){
+  if(diary){
+    window.mountExperiences({main,db,uid,esc,today,save,render,toast},id);
+  }else if(finance){
     const snapshot=db;
     window.mountFinance({main,db,uid,esc,cash,today,addTxn,applyTxn,removeTxn,save,render,accOpts,accById,toast,isCurrent:()=>snapshot===db},view,id);
   }else if(landing){
@@ -141,8 +186,9 @@ function render(){
 function themeLabel(){
   $('#themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'Use light mode':'Use dark mode';
 }
-main.addEventListener('click',e=>{
+document.addEventListener('click',e=>{
   if(!e.target.closest('[data-settings]'))return;
+  e.target.closest('dialog')?.close();
   themeLabel();
   settings.querySelector('[role=status]').textContent='';
   settings.showModal();
@@ -180,14 +226,6 @@ $('#importInput').onchange=async e=>{
     render();toast('Backup restored.');
   }catch{toast('Import failed. Check the backup file and available space.')}
 };
-let installer;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});
-$('#homeInstall').hidden=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
-$('#homeInstall').onclick=()=>{
-  if(!installer){$('#installHelp').hidden=false;return}
-  installer.prompt();installer=null;
-};
-addEventListener('appinstalled',()=>$('#homeInstall').hidden=true);
 addEventListener('hashchange',()=>{
   settings.close();$('#notice').textContent='';
   render();scrollTo(0,0);main.focus({preventScroll:true});

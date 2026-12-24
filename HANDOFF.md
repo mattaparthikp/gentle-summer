@@ -1,6 +1,15 @@
 # Gentle Summer · continuation guide
 
-**Accounts and sync** on `feature/public-blog`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
+## Experiences preview
+
+Local work on `feature/experiences` builds 43 static files. Production is still v2.0.9. Use the release instructions in README when publication is requested. The next version comes from the fetched Pages parent. Keep main unchanged.
+
+- Top-right Profile or your name → Settings now holds theme, backup, archive, blog and other sections. The install button uses the browser prompt when available and otherwise opens platform help. Installed standalone mode hides it.
+- `experiences.js` reads cinema visits and stores ratings in the notebook's `experiences` collection. The diary uses ticket metadata when available and retains the saved snapshot when a ticket is removed. Personal ratings are excluded from shared itineraries.
+- For trip comparisons the linked Finance transaction owns the discount when you pay. A friend’s comparison stays on the plan. Trip splits and account postings use actual payments. Edit linked comparisons in Travel.
+- Preview checks passed with `verify-experiences.mjs`, `verify-cloud.mjs`, `verify-travel.mjs`, `verify-finance.mjs` and `verify-blog.mjs`. The Google and cloud tests use local fixtures. Browser install prompts were simulated. Verify actual installation and keyboard behavior on a physical phone.
+
+**Accounts and sync** on `feature/experiences`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
 
 ## Transport v2.0.9
 

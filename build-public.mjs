@@ -37,7 +37,7 @@ if(project||key){
   html=html.replace('<script src="journal.js">','<script src="account.js"></script>\n<script src="journal.js">')
 }
 const files=[...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js))(\?[^"]*)?"/g)]
-assert.equal(files.length,project?16:15,'Review the web asset list before publishing')
+assert.equal(files.length,project?18:17,'Review the web asset list before publishing')
 const extras=['app.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 const travelMedia=['travel-source-sans-3.woff2','travel-source-sans-3-license.txt',...['coast','city','sky','hills','lake','palms','peaks','temple','falls','dusk','isle','cloud','fuji','santorini'].map(k=>'travel-'+k+'.webp')]
 const allowed=new Set([...pageNames,...extras,...travelMedia,'sw.js','index.html','.nojekyll',...files.map(m=>m[1])])

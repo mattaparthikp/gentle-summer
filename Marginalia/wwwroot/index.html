@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="travel.css">
 <link rel="stylesheet" href="summer-controls.css">
 <link rel="stylesheet" href="finance-studio.css">
+<link rel="stylesheet" href="experiences.css">
 </head>
 <body>
 <header class="mast">
@@ -30,16 +31,15 @@
 <dialog id="mobileMenu" aria-labelledby="settingsTitle">
   <header><h2 id="settingsTitle">Settings</h2><button id="closeMenu">Done</button></header>
   <button id="themeBtn">Dark mode</button>
-  <button id="homeInstall">Install app</button>
-  <p id="installHelp" hidden>In your browser menu or Share menu, choose Add to Home Screen.</p>
+
   <h3>Your data</h3>
-  <p>Trips, finances and photos stay on this device. A backup includes your entire Gentle Summer notebook.</p>
+  <p>Trips, finances, experiences and photos stay on this device. A backup includes your entire Gentle Summer notebook.</p>
   <button id="exportBtn">Export JSON</button>
   <label>Import JSON<input type="file" id="importInput" accept="application/json,.json"></label>
   <a href="#/travel/journal">Trip photo archive</a>
   <a href="blog.html">Blog · Offers and guides</a>
   <details><summary>Other sections</summary><div id="sections"></div></details>
-  <p>Drifted · gentle summer <small class="app-version">Dev</small></p>
+  <p>gentle summer <small class="app-version">Dev</small></p>
   <p role="status"></p>
 </dialog>
 <div id="notice" role="status"></div>
@@ -51,6 +51,7 @@
 <script src="money.js"></script>
 <script src="savings.js"></script>
 <script src="finance-studio.js"></script>
+<script src="experiences.js"></script>
 <script src="journal.js"></script>
 </body>
 </html>

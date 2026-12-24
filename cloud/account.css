@@ -1,13 +1,3 @@
-#gs-account{margin-left:auto;display:grid;gap:0;justify-items:end;max-width:34%;min-height:44px;font-size:13px;font-weight:600;color:var(--sun)}
-#gs-account b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#gs-account small{font-size:11px;color:var(--muted);font-weight:500;line-height:1.15}
-.landing #gs-account,.landing #gs-account small{color:white;text-shadow:0 1px 4px #0006}
-body:has(#gs-account) .tr-top{left:calc(var(--pad) + 7px);right:calc(var(--pad) + 49px);top:4px;z-index:1;color:white;gap:4px;justify-content:flex-end}
-body:has(#gs-account) .tr-top :is(a,button){background:#17131192;border:1px solid #ffffff47;border-radius:6px;height:36px;min-width:36px;padding:0 8px;backdrop-filter:blur(10px)}
-body:has(#gs-account) .tr-banner.spread{padding-top:48px;padding-bottom:11px}
-body:has(#gs-account) .tr-banner button{top:3px;right:9px;height:36px;min-width:36px;border-radius:6px;background:#17131192}
-body:has(#gs-account) .tr-top [aria-pressed=true] svg{color:#ffa975;fill:currentColor}
-body:has(#gs-account) .tr-top a{margin-right:auto}
 .gs-panel{font-size:14px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
 .gs-panel h3{font-size:18px;color:var(--dark);font-weight:620}
 .gs-panel p{font-size:13px;margin:7px 0 12px;color:var(--muted)}

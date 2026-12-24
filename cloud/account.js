@@ -6,10 +6,8 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
   const style=document.createElement('style')
   style.textContent=css
   document.head.append(style)
-  const chip=document.createElement('button')
-  chip.id='gs-account'
-  chip.textContent='Sign in'
-  document.querySelector('.mast').append(chip)
+  const chip=document.querySelector('#gs-account')
+  const settingsLink='<button data-settings class="gs-row"><b>Settings</b><small>Theme, backups & more →</small></button>'
   const sheet=document.createElement('dialog')
   sheet.className='gs-panel tr-sheet'
   sheet.setAttribute('aria-labelledby','gs-title')
@@ -59,7 +57,7 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
   })
   if(!user){
     const login=()=>{
-      page('Your account',`<p>Sign in to sync trips, photos and finances across your devices. Only itineraries you choose to share are visible to friends.</p>
+      page('Profile',`${settingsLink}<p>Sign in to sync trips, photos, experiences and finances across your devices. Only itineraries you choose to share are visible to friends.</p>
         <button class="gs-primary" id="gs-google">Continue with Google</button>
         <p>You can keep using this device without signing in. Local records are lost if site data is cleared.</p>`)
       bind('#gs-google',async button=>{
@@ -86,6 +84,7 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
   }
 
   const name=user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Account'
+  chip.removeAttribute('aria-label')
   chip.innerHTML=`<b>${esc(String(name).split(' ')[0])}</b><small></small>`
   document.querySelector('#mobileMenu h3+p').textContent='Your signed-in notebook syncs to your private account. JSON exports include all records and photos.'
   function status(label){
@@ -144,7 +143,7 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
       else{
         const original=localStorage.getItem(guest)
         if(original){
-          page('Bring your records?',`<p>Sync this device’s trips, photos, finances and private savings to <strong>${esc(user.email)}</strong>? After the upload, these records move out of guest mode.</p>
+          page('Bring your records?',`<p>Sync this device’s trips, photos, experiences, finances and private savings to <strong>${esc(user.email)}</strong>? After the upload, these records move out of guest mode.</p>
           <button class="gs-primary" id="gs-move">Move my records</button>
           <button id="gs-empty">Start empty · leave guest data here</button><button id="gs-out">Sign out</button>`,true)
           bind('#gs-out',logout)
@@ -224,7 +223,8 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
   }
   const shared=sharing({rpc,q,bind,page,esc,message,read})
   function profile(){
-    page('Your account',`<h3>${esc(name)}</h3><p>${esc(user.email)}</p>
+    page('Profile',`<h3>${esc(name)}</h3><p>${esc(user.email)}</p>
+      ${settingsLink}
       <div class="gs-info"><strong id="gs-state">${esc(chip.lastChild.textContent)}</strong>
       <p>${record.modified?'Last synced '+new Date(record.modified).toLocaleString():'Your first backup is pending.'}</p>
       <p>Wait for Synced before clearing site data. Offline edits stay on this device until then.</p></div>

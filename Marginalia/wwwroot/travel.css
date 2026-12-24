@@ -42,11 +42,13 @@ dialog footer button{min-height:44px}
 .dr-full img{max-height:66dvh;object-fit:contain}
 .dr-full+footer{font-size:13px}
 #mobileMenu{padding-bottom:max(28px,env(safe-area-inset-bottom))}
-#mobileMenu :is(button,label,a,summary){position:relative;padding:12px 0;min-height:44px;font-size:15px}
-#mobileMenu>button,#mobileMenu label{display:block;border-bottom:1px solid var(--rule);text-align:left;width:100%}
-#mobileMenu h3{margin:22px 0 8px;font-size:21px}
-#mobileMenu p{margin-top:12px;font-size:14px;color:var(--muted)}
+#mobileMenu :is(button,label,a,summary){position:relative;padding:12px 0;min-height:44px;font-size:14px}
+#mobileMenu>button,#mobileMenu>a,#mobileMenu label{display:block;border-bottom:1px solid var(--rule);text-align:left;width:100%}
+#mobileMenu h3{margin:18px 0 8px;font-size:16px;font-weight:630}
+#mobileMenu p{margin-top:8px;font-size:13px;color:var(--muted)}
 #mobileMenu small{display:inline}
+#mobileMenu header h2{font-size:18px;font-weight:630}
+#mobileMenu #closeMenu{color:var(--sun);font-weight:600}
 #sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #sections a{justify-content:start}
 @media(max-width:600px){
@@ -100,3 +102,5 @@ body dialog.tr-sheet button[aria-label="Close"]:before,body .summer-picker heade
 .tr-page .travel-tip svg{width:16px;height:16px;color:var(--sun)}
 .tr-page .travel-tip svg:last-child{width:14px;margin-left:auto;color:var(--muted)}
 .tr-page .travel-tip:hover{color:var(--sun)}
+.tr-discount button{min-height:34px;color:var(--sun);font-weight:600}
+.tr-discount output{display:block;margin:7px 0;font-size:12px;color:var(--muted)}

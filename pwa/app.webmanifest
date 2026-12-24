@@ -1,7 +1,7 @@
 {
   "name": "Gentle Summer",
   "short_name": "Gentle Summer",
-  "description": "Drifted · Plan trips and keep a travel journal.",
+  "description": "Plan trips, track spending and keep a cinema diary.",
   "id": "./",
   "start_url": "./#/travel",
   "scope": "./",
@@ -15,6 +15,8 @@
   ],
   "shortcuts": [
     {"name":"Trips","url":"./#/travel/all"},
-    {"name":"Friends","url":"./#/travel/friends"}
+    {"name":"Friends","url":"./#/travel/friends"},
+    {"name":"Finance","url":"./#/money"},
+    {"name":"Experiences","url":"./#/experiences"}
   ]
 }
