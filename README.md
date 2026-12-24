@@ -1,6 +1,6 @@
 # gentle summer
 
-**Drifted** is a standalone mobile travel journal on `redesign/drifted`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Memo to record memories. Other Gentle Summer routes show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `redesign/drifted`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. Other Gentle Summer routes show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -14,7 +14,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 | --- | --- |
 | Continue development | Use `redesign/drifted`. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Its data stays in the current browser profile on that origin. |
-| Record a travel expense | Add a plan with an amount, choose Paid and select the account. |
+| Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Trip → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
 | Check the installed version | Open Trip → Settings. |
 | Build the next release | Fetch `origin/gh-pages`, run `node build-public.mjs --release` and test `dist` before publishing. |
@@ -36,7 +36,7 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | `#/apps/bus` and `#/apps/hotel` | Travel catalogue, offer links, copied codes and local edits | First part of `apps.js`. Keep this separate from the personal savings records. |
 | [`#/calendar`](https://gentlesummer.com/#/calendar) | Monday–Sunday schedule, next five tasks, overlapping meetings, reminder pins and half-hour bookings | `app.js` → `viewCalendar`, `calendar.css` |
 | [Watchlist](https://gentlesummer.com/#/watch/movie) | Five queues, catalogue lookup, posters, cinema bookings, priority, episode progress, ratings and Undo | `app.js` → `viewWatch`, `watch.css`, `watch-shelf.css`, `cin-book2.css` |
-| `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `journal.js` and `drift.css` |
+| `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `journal.js` and `travel-costs.js` |
 | Watched | Partial catalogue | `app.js` and related styles |
 | Cinemas, restaurants, grocery and vouchers | Partial entry and integration flows | Corresponding JS and CSS in the web root |
 | [Net worth](https://gentlesummer.com/#/accounts) | Seven account types, net balances, scheduled interest and EMI entries, repayments, due tickets and Payback fund. See the [screen guide](03-finance-net-worth-status.md). | `app.js` → `viewAccounts`, `processDues` and `finance.css` |
@@ -49,15 +49,16 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 
 Select **Explore** then **Trip → New trip**. Add a destination, choose one to 366 days and pick a cover photo. Dates and a budget are optional.
 
-- **Home** lists upcoming and active destinations. **Trip** lists all destinations. Use the heart inside a trip to add it to **Saved**. **Past** includes finished dates and trips marked Past. **Trip → Ideas** shows templates, where each destination prefills an editable form. Only Create trip saves a trip. The photos are decorative and you can change the cover in Edit.
+- **Home** lists upcoming and active destinations. **Trip** lists all destinations. Use the heart inside a trip to add it to **Saved**. **Past** includes finished dates and trips marked Past. **Trip → Ideas** shows templates, where each destination prefills an editable form. Only Create trip saves a trip. Tap the camera on a trip cover to upload a photo, adjust the vertical crop and preview the overlay. Edit lets you switch back to a built-in cover.
 - **Plan** groups stays, transport and places. Record check-in and check-out, departure and arrival, ticket details, meals, addresses and notes. Tap a row to edit it. The checkbox marks completion independently of payment.
 - **Timeline** connects every day and its stops in time order. Tap a day heading to jump to another day. Add a stop directly on its day or move an unscheduled item there. The planner and timeline share the same entries.
 - **Distance** appears between consecutive stops. Use Location & notes to add a pin or tap the connector to enter kilometres. Two pins give a straight-line estimate offline. Find sends a search to OpenStreetMap Nominatim. Driving km sends the two coordinates to OSRM. Both online services are optional. Driving results are estimates and can differ from the actual journey.
-- **Paid** posts a positive amount once to Money on the payment date. Choose an account or create a bank account with its pre-payment balance. The app updates its local records only. A credit card payment for a purchase increases outstanding debt. An **Estimate** leaves all balances unchanged. Editing or deleting the plan, switching to Estimate or deleting the trip reverses the linked posting. Edit expenses in Plan or Timeline while Money is hidden.
+- **Paid by you** posts a positive amount once to Money on the payment date. A friend’s payment never charges your account. Changing the payer reverses any previous posting first. Choose an account or create a bank account with its pre-payment balance. The app updates its local records only. A credit card payment for a purchase increases outstanding debt. An **Estimate** leaves all balances unchanged. Editing or deleting the plan, switching to Estimate or deleting the trip reverses the linked posting. Trip costs lists all expenses, including standalone purchases that have no timeline stop.
 - A movie marked Paid adds a cinema visit. If the trip has a date it also adds a Watchlist booking. Moving the trip changes the show date while preserving the expense date. Earlier trip notes and costs remain available as unscheduled entries and estimates.
 
-- **Friends** groups trips by the names entered in Trip name & friends. Select a name to add or replace a portrait. Initials appear until a photo is supplied. Names are local labels. This feature sends no invitations.
-- **Memo** counts dated trips completed this year. Use **Write a memo** on a timeline day or in Memo. Add text or up to 12 photos per entry. Select the story to edit it, or a photo to enlarge it or set it as a cover. Deleting a trip also removes its memories and reverses its payments.
+- **Friends** inside a trip manages the travellers who can pay and share expenses. The main Friends screen groups trips by name. Select a name to add or replace a portrait. Initials appear until a photo is supplied. Names are local labels. This feature sends no invitations.
+- **Trip costs** shows the total paid, budget remaining, estimates, individual payments and shares, and who owes whom. Everyone splits recalculate when the group changes. Choose people to split equally among a fixed subset. Each extra paise goes to one participant in list order. The suggested transfers are informational and never move money.
+- **Photos & notes** opens from the camera on each day. Find older entries under **Trip → Settings → Trip photo archive**. Add text or up to 12 photos per entry. Select the story to edit it, or a photo to enlarge it or set it as a cover. Deleting a trip also removes its memories and reverses its payments.
 
 #### Travel photos and backups
 

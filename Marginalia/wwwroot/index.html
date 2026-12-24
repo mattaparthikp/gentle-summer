@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Drifted</title>
+<title>Gentle Summer · Travel</title>
 <meta name="theme-color" content="#aaa8aa">
-<meta name="apple-mobile-web-app-title" content="Drifted">
+<meta name="apple-mobile-web-app-title" content="Gentle Summer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -17,6 +17,12 @@
 <link rel="stylesheet" href="travel.css">
 </head>
 <body>
+<header class="mast">
+  <a href="#/travel/all" aria-label="Gentle Summer home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="15" r="10" fill="#d85a24" stroke="none"/><path d="M0 21Q8 14 18 20T32 19V32H0Z" fill="var(--paper)" stroke="none"/><path d="M2 22Q10 16 18 21T31 20M5 26Q11 22 18 26" stroke-width="1.6"/></svg>
+    <span>gentle summer.<small>Travel</small></span>
+  </a>
+</header>
 <main id="main" tabindex="-1"></main>
 <nav id="mobileDock" aria-label="Travel" hidden></nav>
 <dialog id="mobileMenu" aria-labelledby="settingsTitle">
@@ -28,6 +34,7 @@
   <p>Trips and photos stay on this device. A backup includes your entire Gentle Summer notebook.</p>
   <button id="exportBtn">Export JSON</button>
   <label>Import JSON<input type="file" id="importInput" accept="application/json,.json"></label>
+  <a href="#/travel/journal">Trip photo archive</a>
   <details><summary>Other sections</summary><div id="sections"></div></details>
   <p>Drifted · gentle summer <small class="app-version">Dev</small></p>
   <p role="status"></p>
@@ -35,6 +42,7 @@
 <div id="notice" role="status"></div>
 <script src="travel-art.js"></script>
 <script src="drift.js"></script>
+<script src="travel-costs.js"></script>
 <script src="travel.js"></script>
 <script src="journal.js"></script>
 </body>

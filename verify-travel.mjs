@@ -25,7 +25,8 @@ try{
   const load=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('marginalia.v1')))
   const snap=async name=>{
     if(!process.env.TRAVEL_SHOTS)return
-    await p.waitForTimeout(300)
+    await p.waitForFunction(()=>!document.querySelector("#notice").textContent)
+    await p.waitForTimeout(150)
     await p.screenshot({path:process.env.TRAVEL_SHOTS+'/'+name+'.png'})
   }
   const tap=sel=>p.locator(sel).first().tap()
@@ -146,8 +147,104 @@ try{
   await add('food',{name:'MTR',day:'2',time:'09:30'})
   await tap('[data-done]')
   await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+  const layout=async()=>{
+    for(const width of [320,360,390,430,600,740,761,768,980,981,1024,1366]){
+      await p.setViewportSize({width,height:740})
+      for(const theme of ['dark','light']){
+        const over=await p.evaluate(theme=>{
+          document.documentElement.dataset.theme=theme
+          return [...document.querySelectorAll('html,.tr-page,.tr-filters,.dr-caption,.tr-banner,.tr-summary,.tr-road,.tr-top,.tr-row,.tr-ticket,.tr-shortcuts,.tr-sheet[open],.tr-pair,.tr-tabs,.crew,.balance,.ledger,.shares,.receipts,.split-fields,.tr-section')].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className+' '+(el.scrollWidth-el.clientWidth))
+        },theme)
+        assert.deepEqual(over,[],width+'px '+theme+' overflow '+over)
+      }
+    }
+    await p.setViewportSize({width:390,height:844})
+  }
   await snap('plan')
+  await layout()
   assert.ok(await p.evaluate(()=>document.querySelector('.tr-shortcuts').getBoundingClientRect().bottom<=document.querySelector('#mobileDock').getBoundingClientRect().top))
+  await tap('[data-photo-editor]')
+  await p.locator('.tr-sheet [type=file]').setInputFiles('dist/travel-lake.webp')
+  await p.waitForSelector('.cover-preview img[src^="data:"]')
+  await fill({shade:'37',position:'24'})
+  await snap('cover')
+  await save()
+  await p.waitForSelector('.tr-banner img[src^="data:"]')
+  assert.equal((await load()).trips[0].shade,37)
+  assert.equal((await load()).trips[0].position,24)
+  await tap('[data-photo-editor]')
+  assert.equal(await p.evaluate(async()=>{
+    const backup=await travelPhotos.backup(JSON.parse(localStorage.getItem('marginalia.v1')))
+    const key=backup.trips[0].upload
+    const bytes=backup.travelMedia[key]
+    await travelPhotos.restore(backup)
+    const copy=await travelPhotos.backup(backup)
+    const fresh=copy.trips[0].upload
+    travelPhotos.discard(backup.trips)
+    return fresh!==key&&bytes===copy.travelMedia[fresh]
+  }),true)
+  await tap('[data-reset-cover]')
+  await save()
+  await tap('.tr-tabs a:nth-child(3)')
+  for(const friend of ['Maya','Leo']){
+    await tap('[data-add-friend]')
+    await fill({friend})
+    await save()
+  }
+  await snap('friends')
+  await layout()
+  await tap('.tr-tabs a:last-child')
+  await tap('[data-add-stop=expense]')
+  await fill({name:'Lunch',amount:'600',payer:'Maya'})
+  assert.equal(await p.locator('.tr-payment').isVisible(),false)
+  await save()
+  const lunch=(await load()).plans.find(x=>x.name==='Lunch')
+  const editLunch=()=>tap('[data-edit="'+lunch.id+'"]')
+  assert.equal((await load()).accounts[0].balance,4679.50)
+  assert.match(await p.innerText('.ledger'),/920.50/)
+  assert.match(await p.innerText('.balance'),/13.66/)
+  assert.match(await p.innerText('.balance'),/Leo pays you.*13\.66.*Leo pays Maya.*293\.17/s)
+  await snap('costs')
+  await layout()
+  await p.reload()
+  await p.waitForSelector('.cost-layout')
+  assert.match(await p.innerText('.balance'),/Leo pays Maya.*293\.17/s)
+  await editLunch()
+  await fill({payer:'',accountId:d.accounts[0].id})
+  await save()
+  assert.equal((await load()).accounts[0].balance,4079.50)
+  await editLunch()
+  await fill({payer:'Maya',sharing:'custom'})
+  await tap('.chips input[value=""]')
+  await layout()
+  await snap('sharing')
+  await save()
+  assert.deepEqual((await load()).plans.find(x=>x.id===lunch.id).split,['Maya','Leo'])
+  assert.equal((await load()).accounts[0].balance,4679.50)
+  assert.equal((await load()).txns.length,1)
+  await tap('.tr-tabs a:nth-child(3)')
+  await tap('[data-remove-friend="Maya"]')
+  await save()
+  assert.match(await p.innerText('.tr-sheet [role=alert]'),/Edit Lunch/)
+  await tap('.tr-sheet header button')
+  await tap('.tr-tabs a:last-child')
+  await editLunch()
+  await tap('.tr-remove')
+  await save()
+  await tap('.tr-tabs a:nth-child(3)')
+  for(const name of ['Maya','Leo']){
+    await tap('[data-remove-friend="'+name+'"]')
+    await save()
+  }
+  await tap('.tr-tabs a:first-child')
+  await p.emulateMedia({reducedMotion:'no-preference'})
+  await tap('[data-add-stop=hotel]')
+  assert.equal(await p.locator('.tr-sheet').evaluate(el=>getComputedStyle(el).animationName),'rise')
+  await snap('stay')
+  await tap('.tr-sheet header button')
+  await p.waitForSelector('.tr-sheet[open]',{state:'hidden'})
+  await p.emulateMedia({reducedMotion:'reduce'})
+  console.log('Cover restore, group splits, payer reversals and trip friends passed')
   await tap('[data-favourite]')
   assert.equal((await load()).trips[0].favourite,true)
   await tap('.tr-top a')
@@ -156,7 +253,7 @@ try{
   assert.equal(await p.locator('.catalogue a').count(),1)
   await tap('.catalogue a')
   await p.waitForSelector('.tr-banner')
-  await tap('.tr-tabs a:last-child')
+  await tap('.tr-tabs a:nth-child(2)')
   await p.waitForSelector('.tr-road')
   assert.equal(await p.locator('.tr-road section').count(),5)
   assert.equal(await p.locator('.tr-marker').count(),7)
@@ -179,7 +276,7 @@ try{
     await p.waitForSelector('.tr-sheet[open]',{state:'hidden'})
   }
   await attach(['city','lake','temple'])
-  await tap('#mobileDock a[href="#/travel/journal"]')
+  await goto('travel/journal')
   await p.waitForSelector('.stories')
   await tap('.stories>.action')
   await fill({destination:trip.id,story:'Breakfast at MTR, then a walk through Cubbon Park in the morning light.',day:'2'})
@@ -320,19 +417,6 @@ try{
   await save()
   assert.equal((await load()).accounts[0].balance,4650)
   console.log('Hidden sections, day jumps, Money link, edits, failed storage, switching accounts and estimate reversals passed')
-  const layout=async()=>{
-    for(const width of [320,360,390,430,600,740,761,768,980,981,1024,1366]){
-      await p.setViewportSize({width,height:740})
-      for(const theme of ['dark','light']){
-        const over=await p.evaluate(theme=>{
-          document.documentElement.dataset.theme=theme
-          return [...document.querySelectorAll('html,.tr-page,.tr-filters,.dr-caption,.tr-banner,.tr-summary,.tr-road,.tr-top,.tr-row,.tr-ticket,.tr-shortcuts,.tr-sheet[open],.tr-pair,.tr-tabs')].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className+' '+(el.scrollWidth-el.clientWidth))
-        },theme)
-        assert.deepEqual(over,[],width+'px '+theme+' overflow '+over)
-      }
-    }
-    await p.setViewportSize({width:390,height:844})
-  }
   await tap(film)
   await layout()
   await tap('.tr-sheet header button')

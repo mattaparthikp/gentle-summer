@@ -94,3 +94,18 @@
  .welcome:after{content:'';position:absolute;inset:0;z-index:-1;background:#0006}
  .tr-ticket:before{background:linear-gradient(#0009,transparent,#000c)}
 }
+.tr-home h1,.tr-browse h1,.dr-journal h2,.story span{font-size:clamp(25px,6vw,32px)}
+.tr-home h1{margin-bottom:18px}
+.tr-page.tr-browse,.tr-page.dr-journal{padding-top:12px;--margin:var(--pad)}
+.tr-browse .tools{margin:12px 0}
+.tr-ticket{min-height:232px;max-height:330px;padding:16px;font-size:15px}
+.tr-ticket small{font-size:12px}
+.catalogue>*{font-size:17px;gap:13px}
+.catalogue img{height:72px;width:72px}
+.catalogue{gap:13px}
+.catalogue small,.tr-filters a,.topline button{font-size:12px}
+.stories{gap:24px;padding-top:21px}
+.stories p{font-size:12px}
+.welcome h1{font-size:clamp(42px,11.6vw,68px)}
+.welcome p{font-size:14px}
+.welcome a{min-height:49px;font-size:15px}

@@ -1,13 +1,23 @@
 # Gentle Summer · continuation guide
 
-## Drifted clean build
+## Travel refinement on redesign/drifted
+
+The new work is local and unreleased. Production remains v2.0.1. Keep the Gentle Summer masthead and right-aligned section label. The dock has Home, Trip and Friends. Each trip has Plan, Timeline, Friends and Trip costs. The old Memo link is gone. Keep the photo archive under Trip → Settings and the day cameras on Timeline.
+
+- `travel-costs.js` uses integer minor units. An empty payer means the owner, and a named payer never creates a Money transaction. A missing split uses the current group. An explicit array fixes the participants, including the empty string for the owner. Edit linked expenses before removing a named participant. Standalone expenses stay off the timeline.
+- The trip camera stores a resized cover in IndexedDB. The trip holds the media ID, crop position and overlay darkness. Preserve journal covers and uploads during backup and restore.
+- Run `node build-public.mjs` then `node verify-travel.mjs` for the current flow, including payer changes, custom shares, cover backup and reversal of linked payments. Follow the release procedure below for the next requested deployment.
+
+Preview `8d06a88` passed the Chromium suite across 12 widths and both themes. An installed v2.0.1 worker updated to the preview locally and kept the five-day trip, paid ticket, linked records and account balance through an offline restart. Physical device checks and live distance providers remain unverified.
+
+## Last published Drifted build
 
 Published v2.0.1 at [gentlesummer.com](https://gentlesummer.com/) from source `5e037fd` via Pages `ffb5300`. All 31 live responses matched the build. Mobile Chromium emulation verified Explore, Trip → Settings, offline reload and Memo. Cache `gentle-summer-shell-4b9b7944ee150031`.
 
 Work on `redesign/drifted`. The previous implementation is preserved at `c7f2a9f` on `version-2.0`. Keep `main` unchanged. Release only on request from a fresh `dist` build. See [deployment](README.md#public-deployment).
 
 - The attached three-screen reference replaces the old design. Keep the uninterrupted sky and Explore action at `#/travel`, the photo cards at `#/travel/all` and the editorial photo rows at `#/travel/journal`. Use `#/travel/trips` for the full list and Settings. Friends matches names on this device and supports optional portraits.
-- `index.html` loads four scripts and four stylesheets. No legacy shell, sidebar, global picker or Money view is mounted. `journal.js` reads and writes the existing document, preserving other modules. `drift.js` stores photos locally, including friend portraits. The hidden Money, account and movie records still update from paid plans. Do not seed production with example trips.
+- `index.html` loads five scripts and four stylesheets. No legacy shell, sidebar, global picker or Money view is mounted. `journal.js` reads and writes the existing document, preserving other modules. `drift.js` stores photos locally, including friend portraits. The hidden Money, account and movie records still update from paid plans. Do not seed production with example trips.
 - Run `node build-public.mjs` and `node verify-travel.mjs`. Set `TRAVEL_SHOTS` to an existing scratch directory for mobile screenshots. The other suites target older versions. Use `node build-public.mjs --release` only against the fetched Pages parent when preparing a production candidate. Trip → Settings contains the version and backups.
 - Tested the offline worker upgrade from v2.0.0, phone and desktop layouts, portrait changes, memo backup restoration, inactive routes, payment reversals, and mocked distance providers in Chromium. Physical phone and real routing checks remain open.
 
