@@ -1,6 +1,6 @@
 # gentle summer
 
-**Drifted** is the Gentle Summer travel journal on `redesign/drifted`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The local `finance/travel-style` preview adds **Finance** to the dock. Open it to manage transactions, accounts and savings. All remaining modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `finance/travel-style`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trip to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. Release v2.0.4 on `finance/travel-style` adds **Finance** to the dock. Open it to manage transactions, accounts and savings. All remaining modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -12,7 +12,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `finance/travel-style` for the Finance preview or `redesign/drifted` for published Travel. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `finance/travel-style` for Travel and Finance. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Its data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Trip → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -23,7 +23,7 @@ Use `https://gentlesummer.com` consistently. The old GitHub Pages address, local
 
 ### Module reference
 
-Travel is live on `redesign/drifted`. Ledger, Net worth and Real savings are enabled in the Finance preview. All remaining rows describe preserved v1 implementations.
+Travel, Ledger, Net worth and Real savings are live in v2.0.4. All remaining rows describe preserved v1 implementations.
 
 The first six screens in the planned 25-screen reconstruction are Today, Tasks, Notes with Notebooks, Calendar, Watchlist and Net worth. App savings is an additional feature. Several other routes are previews. A route rendering successfully does not mean its business rules are complete.
 
@@ -117,13 +117,13 @@ Run from the repository root with a modern Node.js installation, Python 3 and th
 ```sh
 node build-public.mjs
 node verify-travel.mjs
-node verify-finance.mjs  # Finance preview only
+node verify-finance.mjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `redesign/drifted` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `finance/travel-style` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Trip → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -131,12 +131,13 @@ The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy 
 
 ```sh
 git fetch origin
-git switch redesign/drifted
-git pull --ff-only origin redesign/drifted
+git switch finance/travel-style
+git pull --ff-only origin finance/travel-style
 git status --short
 git rev-parse HEAD
 node build-public.mjs --release
 node verify-travel.mjs
+node verify-finance.mjs
 git worktree add --detach ../gentle-summer-release origin/gh-pages
 rsync -av --delete --exclude=.git --exclude=CNAME dist/ ../gentle-summer-release/
 git -C ../gentle-summer-release add -A
@@ -156,7 +157,7 @@ To roll back a release, restore the previous app changes on the source branch wh
 
 ### Money and savings
 
-In the Finance preview, choose **Explore → Finance**. The bottom bar switches between Ledger, Accounts, Savings and Travel. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
+Choose **Explore → Finance**. The bottom bar switches between Ledger, Accounts, Savings and Travel. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
 
 Use **Movie ticket** in Ledger for an individual booking. The show date can differ from the payment date. Choose a trip in the editor for a shared ticket or add the ticket from Travel. Trip payments have a single editable source. Tap a linked row and use **Edit in Travel** to change its price, date, payer or split.
 

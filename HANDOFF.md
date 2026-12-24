@@ -1,11 +1,11 @@
 # Gentle Summer · continuation guide
 
 
-## Finance preview on finance/travel-style
+## Finance v2.0.4 on finance/travel-style
 
-This branch starts at `b70ba3e`. Production is Travel v2.0.3. Keep `main` unchanged. The Finance preview awaits review. Rebuild with a fresh release number only when publication is requested.
+Published source `23c4de8` via Pages `94d5d1f`. All 38 HTTPS responses matched the release build. Both test suites passed. Keep `main` unchanged.
 
-- Run `node build-public.mjs`, `node verify-travel.mjs` and `node verify-finance.mjs`. The preview has 38 static files. Set `TRAVEL_SHOTS` to a scratch directory for inline design reviews including the dialogs. Keep test data and screenshots outside the repo.
+- Run `node build-public.mjs`, `node verify-travel.mjs` and `node verify-finance.mjs`. The release has 38 static files. Set `TRAVEL_SHOTS` to a scratch directory for inline design reviews including the dialogs. Keep test data and screenshots outside the repo.
 - `journal.js` owns the local notebook, navigation, and reversible account posting. `finance-studio.js` adapts that data for the ledger and savings views and implements Net worth. `finance-studio.css` reuses Travel's type, colours and component sizes. All select, date and time controls use `summer-controls.js`.
 - Ledger uses `#/money` or `#/finance`. Open `#/accounts` for assets and debts and `#/money/reserve` for actual savings. Entering Finance runs existing due schedules, including local interest and opted-in EMI entries. No bank API is involved. Savings movements are manual records separate from account postings.
 - Keep trip expenses editable through Travel. The ledger links to the original plan. A friend payment or estimate creates no owner charge. Standalone movie tickets in Finance create a ledger transaction and a matching visit. The calendar date of the visit is independent from the payment date.
