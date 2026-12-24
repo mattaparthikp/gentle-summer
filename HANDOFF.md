@@ -2,6 +2,10 @@
 
 **Accounts and sync** on `feature/public-blog`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
 
+## Travel offers v2.0.8
+
+Published source `d4237ce` on `feature/public-blog` via Pages `21ee490`. All 41 production responses matched the release. Blog checks passed. Travel links and post titles now open with a question about the reader’s plans. Supply `question` and `icon` for each Travel post and explain the provider and eligibility in the summary and article. See README for the hotel example.
+
 ## Public blog v2.0.7
 
 Published source `e2cd017` on `feature/public-blog` via Pages `e996f90`. All 41 HTTPS responses matched. Blog, Travel, Finance, cloud and installed upgrade checks passed. The live mobile Chromium smoke test used a test-only certificate bypass and stopped before personal login. The Google provider is now enabled. Supabase reported a Google sign-in and synced notebook via existence checks.
