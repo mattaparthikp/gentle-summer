@@ -108,3 +108,12 @@ body dialog.tr-sheet button[aria-label="Close"]:before,body .summer-picker heade
 .travel-tip a{margin-left:auto;white-space:nowrap;color:var(--sun);font-weight:610;min-height:44px;gap:3px}
 .travel-tip a svg,.travel-tip .pick-trigger svg{width:14px;height:14px}
 .travel-tip .pick-trigger:hover{color:var(--sun)}
+#mobileMenu #updateApp{display:flex;justify-content:flex-start;gap:8px;color:var(--dark);font-weight:570}
+#updateApp svg{width:16px;height:16px;color:var(--sun)}
+#updateApp .app-version{margin-left:auto;color:var(--muted);font-weight:470}
+#mobileMenu #updateStatus{color:var(--ink);font-size:12px}
+#updateStatus:empty{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #updateApp:disabled svg{animation:checking-update 1s linear infinite}
+ @keyframes checking-update{to{transform:rotate(360deg)}}
+}

@@ -271,7 +271,108 @@ addEventListener('storage',event=>{
 if(!location.hash||location.hash==='#/')history.replaceState(null,'','#/travel');
 render();
 cloud?.ready?.();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)reg.update().catch(()=>{})});
-}).catch(()=>toast('Offline setup unavailable. Reopen online to retry.'));
+// Only the tab that requested an update reloads. Other tabs may contain drafts.
+function setupUpdates(){
+  const button=$('#updateApp'),status=$('#updateStatus');
+  const version=$('.app-version').textContent;
+  const sw=navigator.serviceWorker;
+  if(!sw){
+    button.disabled=true;
+    status.textContent='App updates are unavailable in this browser.';
+    return;
+  }
+  const marker='gs.update.from';
+  try{
+    const previous=sessionStorage.getItem(marker);
+    if(previous){
+      sessionStorage.removeItem(marker);
+      toast(previous===version?'Update incomplete. Try again in Settings.':'Updated to '+version);
+    }
+  }catch{}
+  const register=()=>sw.register('./sw.js',{updateViaCache:'none'});
+  function ready(){
+    if(!button.disabled)status.textContent='Update ready. Tap Update app to restart.';
+  }
+  function watch(reg){
+    if(reg.waiting)ready();
+    function check(){
+      const worker=reg.installing;
+      worker?.addEventListener('statechange',()=>{
+        if(worker.state==='installed'&&sw.controller)ready();
+      });
+    }
+    check();
+    reg.addEventListener('updatefound',check);
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden&&navigator.onLine)reg.update().catch(()=>{});
+    });
+    return reg;
+  }
+  const registration=register().then(watch).catch(()=>{toast('Offline setup unavailable. Reopen online to retry.')});
+  // Follow both a background installation and a fresh manual check.
+  function activate(worker,signal){
+    return new Promise((resolve,reject)=>{
+      function changed(){
+        if(signal.aborted||worker.state==='redundant')return reject();
+        if(worker.state==='installed')worker.postMessage('APPLY_UPDATE');
+        if(worker.state==='activated')resolve();
+      }
+      worker.addEventListener('statechange',changed,{signal});
+      signal.addEventListener('abort',()=>reject(),{once:true});
+      changed();
+    });
+  }
+  button.onclick=async()=>{
+    const controller=new AbortController(),signal=controller.signal;
+    const cancel=()=>controller.abort();
+    const timeout=setTimeout(cancel,60000);
+    settings.addEventListener('close',cancel,{once:true});
+    button.disabled=true;
+    status.textContent='Checking for updates…';
+    async function update(){
+      const reg=await registration||watch(await register());
+      if(signal.aborted)return;
+      if(!navigator.onLine&&!reg.waiting){
+        status.textContent='You’re offline. Reconnect to check for updates.';
+        return;
+      }
+      if(!reg.installing&&navigator.onLine){
+        try{await reg.update()}catch(err){if(!reg.waiting)throw err}
+      }
+      if(signal.aborted)return;
+      const worker=reg.installing||reg.waiting||reg.active;
+      if(!worker)throw Error();
+      if(worker.state!=='activated'){
+        status.textContent='Installing update…';
+        await activate(worker,signal);
+      }
+      // Read the version from the activated shell, including updates applied by another tab.
+      const channel=new MessageChannel();
+      signal.addEventListener('abort',()=>channel.port1.close(),{once:true});
+      const current=await new Promise(resolve=>{
+        channel.port1.onmessage=e=>resolve(e.data);
+        worker.postMessage('APP_VERSION',[channel.port2]);
+      });
+      if(signal.aborted||!settings.open)return;
+      if(current===version){
+        status.textContent='You’re up to date.';
+        return;
+      }
+      status.textContent='Restarting with '+current+'…';
+      try{sessionStorage.setItem(marker,version)}catch{}
+      location.reload();
+    }
+    try{
+      await Promise.race([update(),new Promise((_,reject)=>signal.addEventListener('abort',reject,{once:true}))]);
+    }catch{
+      status.textContent=settings.open?'Couldn’t update. Check your connection and try again.':'';
+    }finally{
+      clearTimeout(timeout);
+      settings.removeEventListener('close',cancel);
+      cancel();
+      button.disabled=false;
+    }
+  };
+}
+setupUpdates();
 })();

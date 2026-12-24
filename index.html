@@ -14,13 +14,13 @@
 <link rel="stylesheet" href="drift.css?v=329c301e56ec">
 <link rel="stylesheet" href="travel-home.css?v=0d14a6dc175c">
 <link rel="stylesheet" href="travel-trip.css?v=9c336d2dbf4a">
-<link rel="stylesheet" href="travel.css?v=0120809cd794">
+<link rel="stylesheet" href="travel.css?v=14bd3ef762b3">
 <link rel="stylesheet" href="summer-controls.css?v=af2991ee7cdf">
 <link rel="stylesheet" href="finance-studio.css?v=2de6a4ca94d3">
 <link rel="stylesheet" href="experiences.css?v=9c151e0f133d">
 <link rel="stylesheet" href="voucher-wallet.css?v=07b28b5ef4b8">
 <link rel="stylesheet" href="local-documents.css?v=b4c96f424242">
-<meta name="app-version" content="v2.0.11">
+<meta name="app-version" content="v2.0.12">
 </head>
 <body>
 <header class="mast">
@@ -35,6 +35,11 @@
 <dialog id="mobileMenu" aria-labelledby="settingsTitle">
   <header><h2 id="settingsTitle">Settings</h2><button id="closeMenu">Done</button></header>
   <button id="themeBtn">Dark mode</button>
+  <button id="updateApp" aria-describedby="updateStatus">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M20 15a8.5 8.5 0 0 1-14 3l-3-4"/></svg>
+    Update app <small class="app-version">v2.0.12</small>
+  </button>
+  <p id="updateStatus" aria-live="polite"></p>
 
   <h3>Your data</h3>
   <p>Trips, finances, experiences, vouchers and photos stay on this device. JSON backups exclude local documents and receipts.</p>
@@ -43,7 +48,7 @@
   <a href="#/travel/journal">Trip photo archive</a>
   <a href="blog.html">Blog · Offers and guides</a>
   <details><summary>Other sections</summary><div id="sections"></div></details>
-  <p>gentle summer <small class="app-version">v2.0.11</small></p>
+
   <p role="status"></p>
 </dialog>
 <div id="notice" role="status"></div>
@@ -59,6 +64,6 @@
 <script src="experiences.js?v=591dc5675386"></script>
 <script src="voucher-wallet.js?v=60e8da35c775"></script>
 <script src="account.js?v=417336480ae1"></script>
-<script src="journal.js?v=2338532d6282"></script>
+<script src="journal.js?v=855b55ade4d3"></script>
 </body>
 </html>
