@@ -128,6 +128,7 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
     <div class="xp-hero">${theatre}<div><h1>Cinema diary</h1>
       <p>${count(films.length,'film')} · ${count(theatres.length,'theatre')}</p>
       <button data-log>+ Log a visit</button></div></div>
+    ${window.voucherWallet.link({db,today},'movies')}
     ${pending.length?`<section class="xp-pending"><h2>From your tickets</h2>
       ${pending.map((v,i)=>`<button data-rate="${i}">${poster(v.film)}<span><strong>${esc(v.film)}</strong>
         <small>${esc(v.theatre)}${v.day?' · '+date(v.day):''}</small></span><b>Rate →</b></button>`).join('')}</section>`:''}

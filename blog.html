@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="drift.css?v=c23313b98f01">
+<link rel="stylesheet" href="drift.css?v=329c301e56ec">
 <style>body{font-size:14px;line-height:1.45}
 .mast,main{max-width:620px;margin:auto}
 main{padding:0 var(--pad) max(env(safe-area-inset-bottom),24px)}
@@ -41,6 +41,12 @@ footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
 @media(max-width:370px){.ticket{padding:9px}.body,.copy{padding:13px}code{font-size:12px}button{padding-inline:8px}}
 @media(min-width:600px){.copy,.body{padding:22px 25px}li p,.note,.disclosure{font-size:14px}}
 @media(hover:hover){.story:hover h2,nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:3px}}
+.topics{justify-content:flex-start;gap:0 14px;flex-wrap:wrap;margin:-8px 0 16px;border-bottom:1px solid var(--rule)}
+.topics a{font-weight:520;color:var(--ink)}
+.topics a[aria-current],.topics a:hover{color:var(--sun);box-shadow:inset 0 -2px currentColor}
+.no-posts{padding:20px;background:var(--sheet);border-radius:var(--card)}
+.no-posts h2{font-size:19px;font-weight:580;color:var(--dark);margin-bottom:6px}
+.no-posts a{min-height:44px;color:var(--sun);font-weight:600}
 </style>
 </head><body><header class="mast">
   <a href="blog.html" aria-label="Blog home">
@@ -48,7 +54,9 @@ footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
     <span>gentle summer.<small>Blog</small></span>
   </a>
 <a href="./#/travel/all">Travel →</a></header><main>
-<h1>Offers &amp; guides</h1><div class="stories"><a class="story" href="blog-zingbus.html"><svg class="landscape" viewBox="0 0 640 214" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<h1>Offers &amp; guides</h1>
+    <nav class="topics" aria-label="Offer categories"><a href="blog.html" aria-current="page">All</a><a href="offers-bus.html" >Bus tickets</a><a href="offers-hotels.html" >Hotels</a><a href="offers-movies.html" >Movies</a><a href="offers-dining.html" >Dining</a><a href="offers-activities.html" >Activities</a></nav>
+    <div class="stories"><a class="story" href="blog-zingbus.html"><svg class="landscape" viewBox="0 0 640 214" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <rect width="640" height="214" fill="#ffefd7"/>
   <circle cx="441" cy="95" r="73" fill="#f38b4a"/>
   <path d="M342 62h57m-31 7h52m62 19h88m-63-6h80M63 65h101m-54-7h90" fill="none" stroke="#fff8e8" stroke-width="4"/>

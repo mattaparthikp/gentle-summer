@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offers for movies · Gentle Summer</title><meta name="description" content="Travel offers, referral codes and guides from Gentle Summer.">
+<link rel="canonical" href="https://gentlesummer.com/offers-movies.html"><meta property="og:title" content="Offers for movies · Gentle Summer">
+<meta property="og:url" content="https://gentlesummer.com/offers-movies.html"><meta property="og:description" content="Travel offers, referral codes and guides from Gentle Summer.">
+<meta property="og:type" content="website">
+
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="drift.css?v=329c301e56ec">
+<style>body{font-size:14px;line-height:1.45}
+.mast,main{max-width:620px;margin:auto}
+main{padding:0 var(--pad) max(env(safe-area-inset-bottom),24px)}
+.mast>a:last-child,nav a,footer a{font-size:13px;color:var(--sun);min-height:44px;font-weight:600}
+.mast>a:last-child{margin-left:auto}
+main>h1{font-size:26px;font-weight:550;margin:12px 0 17px}
+.stories{display:grid;gap:16px}
+.story,article{display:block;background:var(--sheet);border-radius:var(--card);overflow:hidden;box-shadow:0 1px 3px #5239200b}
+.landscape{width:100%;height:auto;display:block;stroke:none;stroke-width:0}
+.copy,.body{padding:16px}
+.labels{font-size:12px;color:var(--muted)}
+.labels b{font-weight:650;color:var(--sun)}
+.story h2,article h1{font-size:clamp(23px,5vw,29px);color:var(--dark);font-weight:580;line-height:1.08;margin:8px 0}
+p{margin:0}
+.byline,nav,.ticket,footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.byline{border-top:1px solid var(--rule);margin-top:15px;padding-top:12px}
+.byline span{font-size:14px;font-weight:600;color:var(--sun)}
+.disclosure{font-size:13px;margin-top:8px}
+strong{font-weight:650;color:var(--sun);margin-right:4px}
+.ticket{padding:11px 12px;background:var(--paper);border-radius:6px;margin:15px 0;color:var(--dark)}
+.ticket small{font-size:12px}
+code{font:600 14px/1.6 ui-monospace,monospace;user-select:all}
+button{background:var(--dark);color:var(--sheet);border-radius:6px;min-height:44px;padding:6px 13px;font-size:13px;font-weight:580}
+ol{list-style:none;counter-reset:step;padding:0;margin:16px 0}
+li{position:relative;padding-left:29px;margin-top:13px}
+li:before{counter-increment:step;content:counter(step,decimal-leading-zero);color:var(--sun);font-size:13px;position:absolute;left:0;font-weight:600}
+li h2{font-size:15px;font-weight:650;color:var(--dark);margin-bottom:3px}
+li p,.note{font-size:13px}
+.note{border-top:1px solid var(--rule);padding-top:13px;color:var(--muted)}
+footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
+@media(max-width:370px){.ticket{padding:9px}.body,.copy{padding:13px}code{font-size:12px}button{padding-inline:8px}}
+@media(min-width:600px){.copy,.body{padding:22px 25px}li p,.note,.disclosure{font-size:14px}}
+@media(hover:hover){.story:hover h2,nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:3px}}
+.topics{justify-content:flex-start;gap:0 14px;flex-wrap:wrap;margin:-8px 0 16px;border-bottom:1px solid var(--rule)}
+.topics a{font-weight:520;color:var(--ink)}
+.topics a[aria-current],.topics a:hover{color:var(--sun);box-shadow:inset 0 -2px currentColor}
+.no-posts{padding:20px;background:var(--sheet);border-radius:var(--card)}
+.no-posts h2{font-size:19px;font-weight:580;color:var(--dark);margin-bottom:6px}
+.no-posts a{min-height:44px;color:var(--sun);font-weight:600}
+</style>
+</head><body><header class="mast">
+  <a href="blog.html" aria-label="Blog home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="15" r="10" fill="#d85a24" stroke="none"/><path d="M0 21Q8 14 18 20T32 19V32H0Z" fill="var(--paper)" stroke="none"/><path d="M2 22Q10 16 18 21T31 20M5 26Q11 22 18 26" stroke-width="1.6"/></svg>
+    <span>gentle summer.<small>Blog</small></span>
+  </a>
+<a href="./#/travel/all">Travel →</a></header><main>
+<h1>Offers for movies</h1>
+    <nav class="topics" aria-label="Offer categories"><a href="blog.html" >All</a><a href="offers-bus.html" >Bus tickets</a><a href="offers-hotels.html" >Hotels</a><a href="offers-movies.html" aria-current="page">Movies</a><a href="offers-dining.html" >Dining</a><a href="offers-activities.html" >Activities</a></nav>
+    <div class="stories"><section class="no-posts"><h2>No offers here yet</h2><p>New posts in this category will appear here.</p><a href="blog.html">Browse all offers →</a></section></div>
+</main>
+<script>
+try{if(localStorage.getItem('marginalia.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}
+const button=document.querySelector('.ticket button')
+if(button){
+  button.hidden=false
+  const code=document.querySelector('code')
+  button.onclick=async()=>{
+    try{await navigator.clipboard.writeText(code.textContent);button.textContent='Copied'}
+    catch{getSelection().selectAllChildren(code);button.textContent='Select & copy'}
+    setTimeout(()=>button.textContent='Copy code',2400)
+  }
+}
+</script></body></html>

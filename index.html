@@ -11,14 +11,16 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preload" as="font" type="font/woff2" href="travel-source-sans-3.woff2" crossorigin>
-<link rel="stylesheet" href="drift.css?v=c23313b98f01">
+<link rel="stylesheet" href="drift.css?v=329c301e56ec">
 <link rel="stylesheet" href="travel-home.css?v=0d14a6dc175c">
 <link rel="stylesheet" href="travel-trip.css?v=9c336d2dbf4a">
-<link rel="stylesheet" href="travel.css?v=d1434600bb39">
+<link rel="stylesheet" href="travel.css?v=0120809cd794">
 <link rel="stylesheet" href="summer-controls.css?v=af2991ee7cdf">
 <link rel="stylesheet" href="finance-studio.css?v=2de6a4ca94d3">
 <link rel="stylesheet" href="experiences.css?v=9c151e0f133d">
-<meta name="app-version" content="v2.0.10">
+<link rel="stylesheet" href="voucher-wallet.css?v=07b28b5ef4b8">
+<link rel="stylesheet" href="local-documents.css?v=b4c96f424242">
+<meta name="app-version" content="v2.0.11">
 </head>
 <body>
 <header class="mast">
@@ -27,33 +29,36 @@
     <span>gentle summer.<small>Travel</small></span>
   </a>
 </header>
+<nav id="sectionNav" hidden></nav>
 <main id="main" tabindex="-1"></main>
-<nav id="mobileDock" aria-label="Travel" hidden></nav>
+<nav id="mobileDock" aria-label="Sections" hidden></nav>
 <dialog id="mobileMenu" aria-labelledby="settingsTitle">
   <header><h2 id="settingsTitle">Settings</h2><button id="closeMenu">Done</button></header>
   <button id="themeBtn">Dark mode</button>
 
   <h3>Your data</h3>
-  <p>Trips, finances, experiences and photos stay on this device. A backup includes your entire Gentle Summer notebook.</p>
+  <p>Trips, finances, experiences, vouchers and photos stay on this device. JSON backups exclude local documents and receipts.</p>
   <button id="exportBtn">Export JSON</button>
   <label>Import JSON<input type="file" id="importInput" accept="application/json,.json"></label>
   <a href="#/travel/journal">Trip photo archive</a>
   <a href="blog.html">Blog · Offers and guides</a>
   <details><summary>Other sections</summary><div id="sections"></div></details>
-  <p>gentle summer <small class="app-version">v2.0.10</small></p>
+  <p>gentle summer <small class="app-version">v2.0.11</small></p>
   <p role="status"></p>
 </dialog>
 <div id="notice" role="status"></div>
 <script src="travel-art.js?v=69b54493f9fd"></script>
 <script src="drift.js?v=5b58d10e7720"></script>
 <script src="travel-costs.js?v=fed66621ad64"></script>
-<script src="travel.js?v=5d6574eaece4"></script>
+<script src="local-documents.js?v=26c46a90a2b9"></script>
+<script src="travel.js?v=29623cee1dd2"></script>
 <script src="summer-controls.js?v=da9fba833695"></script>
-<script src="money.js?v=3c5321037541"></script>
+<script src="money.js?v=f05bdbcb9f65"></script>
 <script src="savings.js?v=7fe9c6dcd88b"></script>
 <script src="finance-studio.js?v=75086d1a144f"></script>
-<script src="experiences.js?v=966b3612cd11"></script>
-<script src="account.js?v=2963becb303b"></script>
-<script src="journal.js?v=3116ee635fbd"></script>
+<script src="experiences.js?v=591dc5675386"></script>
+<script src="voucher-wallet.js?v=60e8da35c775"></script>
+<script src="account.js?v=417336480ae1"></script>
+<script src="journal.js?v=2338532d6282"></script>
 </body>
 </html>
