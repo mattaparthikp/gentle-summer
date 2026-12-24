@@ -34,6 +34,7 @@ const sketches={
     <path d="M2 30h52M6 27 22 6l13 17m-21-6 6-2 3 3 3-4 4 2m-2 14 12-15 11 15M10 30l6-8m20-2 4 1 2-2m-23 3-4 5M4 9q3-1 5 2 1-3 5-3M13 4q2 0 3 1 1-2 3-2"/> `
 };
 const sketch=k=>`<svg class="miniature" viewBox="0 0 56 34" aria-hidden="true">${sketches[k]}</svg>`;
+window.ticketSketch=()=>sketch('movie');
 const quickActions=()=>`<div class="tr-shortcuts" role="group" aria-label="Add to trip">
   ${Object.keys(sketches).map(k=>{
     const label=k==='movie'?'Movie ticket':kinds[k];
@@ -631,7 +632,7 @@ window.mountTravel=function(ctx,id,tab){
     const due=dateAt(t,p.day);
     let c=db.cinemas.find(c=>key(c.name)===key(p.venue));
     if(!c){c={id:uid(),name:p.venue};db.cinemas.push(c)}
-    const tx=db.txns.find(x=>x.id===p.txId);
+    const tx=p.txId&&db.txns.find(x=>x.id===p.txId);
     if(tx)Object.assign(tx,{cinemaId:c.id,visitId:p.visitId});
     db.visits.push({id:p.visitId,parent:c.id,name:p.name,due,seat:p.seat,time:p.time,amount:p.amount,tx:p.txId});
     if(!due)return;
@@ -654,7 +655,7 @@ window.mountTravel=function(ctx,id,tab){
     const items=p?[p]:plans;
     const paid=totals(items.filter(p=>p.txId)).paid;
     const form=show(p?'Delete entry?':'Delete trip?',`<p>${esc(p?p.name:tripName(trip))}${p?'':' and all its plans, journal entries and photos'} will be removed.
-      ${paid?'This reverses '+fmt(paid)+' in Money and the linked accounts.':''} Linked cinema bookings will also be removed.</p>
+      ${paid?'This reverses '+fmt(paid)+' in Finance and the linked accounts.':''} Linked cinema bookings will also be removed.</p>
       <button class="tr-cancel" type="button">Cancel</button>`,'Confirm delete');
     $('.tr-cancel').onclick=()=>sheet.close();
     form.onsubmit=e=>{
@@ -783,7 +784,7 @@ window.mountTravel=function(ctx,id,tab){
         <div class="tr-pair tr-bank">${input('New account name','bank')+input('Balance before payment '+currency,'opening','','number','inputmode="decimal" step="0.01"')}</div>
         <small class="tr-effect"></small>
       </div>
-      ${prior?`<small class="tr-reverse" hidden>Saving reverses ${fmt(prior.amount)} in Money.</small>`:''}
+      ${prior?`<small class="tr-reverse" hidden>Saving reverses ${fmt(prior.amount)} in Finance.</small>`:''}
       <details ${p.notes||p.address?'open':''}><summary>Location & notes</summary>
         ${input('Address or landmark','address',p.address)}
         ${pinField('pin',p.pin)}
@@ -855,7 +856,7 @@ window.mountTravel=function(ctx,id,tab){
       f.paidOn.required=f.accountId.required=f.bank.required=f.opening.required=true;
       const a=accById(f.accountId.value);
       const before=(a?.balance||0)+(a?.id===prior?.accountId&&prior?(a.type==='card'?-1:1)*prior.amount:0);
-      $('.tr-effect').textContent=a?(a.type==='card'?'Outstanding':'Balance')+' after payment · '+cash(cents(before+(a.type==='card'?1:-1)*+f.amount.value)/100):'Records one expense in Money when saved.';
+      $('.tr-effect').textContent=a?(a.type==='card'?'Outstanding':'Balance')+' after payment · '+cash(cents(before+(a.type==='card'?1:-1)*+f.amount.value)/100):'Records one expense in Finance when saved.';
       if(ticket&&!+f.day.value)f.time.disabled=false;
       const warning=$('.tr-reverse');
       if(warning)warning.hidden=mine;
@@ -1027,6 +1028,7 @@ window.mountTravel=function(ctx,id,tab){
     const item=plans.find(p=>encodeURIComponent(p.id)===target);
     history.replaceState(null,'',planURL);
     if(item)stopEditor(item);
+    else if(target==='new-ticket')stopEditor(null,'movie',1);
   }
 };
 })();
