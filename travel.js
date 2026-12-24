@@ -2,6 +2,21 @@
 (() => {
 'use strict';
 const kinds={place:'Place',hotel:'Stay',ride:'Transport',movie:'Movie',food:'Meal',activity:'Activity',expense:'Expense'};
+const localRide={service:'Ride provider',from:'Pickup',to:'Drop-off',vehicle:'Vehicle number'};
+const transportModes={
+  bikeTaxi:{...localRide,label:'Bike taxi'},
+  cab:{...localRide,label:'Cab'},
+  bus:{label:'Bus',service:'Bus or operator',from:'Boarding stop',to:'Drop-off stop',seat:'Seat / berth',boarding:'Bay / stand'},
+  auto:{...localRide,label:'Auto'},
+  flight:{label:'Flight',service:'Flight number',from:'From airport',to:'To airport',seat:'Seat',boarding:'Terminal / gate',ref:'Booking code'},
+  train:{label:'Train',service:'Train name or no.',from:'From station',to:'To station',seat:'Coach / berth',boarding:'Platform',ref:'PNR'},
+  bikeShare:{label:'Bike share',service:'Bike provider',from:'Pickup point',to:'Return point',vehicle:'Bike ID'},
+  other:{label:'Other',service:'Service or route',from:'From',to:'To',seat:'Seat / coach'}
+};
+function rideLabel(p){
+  const mode=transportModes[p.transportMode]?.label;
+  return mode&&mode!=='Other'&&mode!==p.name?join([mode,p.name]):p.name;
+}
 const {covers,ideas}=window.travelArt;
 const paths={
  camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
@@ -353,12 +368,13 @@ window.mountTravel=function(ctx,id,tab){
   }
   function entry(p,event){
     const k=kindOf(p),end=event?.suffix;
-    const title=event&&k==='ride'?event.place:p.name;
+    const title=k==='ride'?(event?event.place:rideLabel(p)):p.name;
     const tag=p.tab&&!p.kind?({pack:'Packing',packing:'Packing',spend:'Cost',story:'Note'}[p.tab]||'Earlier plan'):'';
     const day=p.day?'Day '+p.day+(p.endDay>p.day?'–'+p.endDay:''):'Unscheduled';
     const when=event?event.label:join([day,[p.time,p.endTime].filter(Boolean).join(' – ')]);
     const route=k==='ride'&&!event?p.venue+' → '+p.to:'';
-    const detail=join([when,tag,k==='ride'?(event?p.name:''):p.venue,p.seat,p.ref,p.address,p.notes]);
+    const boarding=k==='ride'&&!end&&p.boarding?join([transportModes[p.transportMode]?.boarding,p.boarding]):'';
+    const detail=join([when,tag,k==='ride'?(event?rideLabel(p):''):p.venue,boarding,p.seat,p.vehicle,p.ref,p.address,p.notes]);
     return `<div class="tr-row ${p.done?'tr-done':''}" data-tone="${k}">
       <button data-edit="${esc(p.id)}">${event?`<span class="tr-time-label">${esc(event.time)||'—'}</span>`:badge(k)}
       <span class="tr-info"><strong>${esc(title)}</strong><small>${esc(detail)}</small>${route?`<small>${esc(route)}</small>`:''}</span>
@@ -751,6 +767,8 @@ window.mountTravel=function(ctx,id,tab){
   function stopEditor(old,kind,n){
     const p=old||{kind,day:n||1};
     const type=kindOf(p);
+    const modeId=old&&type==='ride'?(p.transportMode||'other'):'';
+    const modeOptions=Object.entries(transportModes).map(([id,m])=>opt(id,m.label,modeId)).join('');
     const payment=p.payment||(p.amount&&!p.txId?'estimate':'paid');
     const prior=p.txId&&db.txns.find(t=>t.id===p.txId);
     const fields=(k)=>`data-types="${k}"`;
@@ -758,17 +776,20 @@ window.mountTravel=function(ctx,id,tab){
       <div class="tr-pair">${select('Type','kind',Object.entries(kinds).map(([k,v])=>opt(k,v,type)).join(''))}
       ${chooseDay('Day','day',p.day||0,true)}</div>
       <div class="tr-fields">
-      ${input('<span class="tr-name"></span>','name',p.name,'text','required maxlength="140" autofocus')}
+      <div ${fields('ride')}>${select('Transport mode','transportMode','<option value="" selected disabled hidden>Choose mode</option>'+modeOptions)}</div>
+      ${input('<span class="tr-name"></span>','name',modeId&&p.name===transportModes[modeId]?.label?'':p.name,'text','required maxlength="140"'+(type==='ride'?'':' autofocus'))}
       <div ${fields('movie ride')}>${input('<span class="tr-venue"></span>','venue',p.venue,'text','autocomplete="off" maxlength="160"')}
       <div class="tr-cinema-hints"></div></div>
-      <div ${fields('ride')}>${input('To','to',p.to)}</div>
+      <div ${fields('ride')}>${input('<span class="tr-to"></span>','to',p.to)}</div>
       ${input('<span class="tr-time"></span>','time',p.time,'time')}
-      <div ${fields('movie ride hotel')}>${input('<span class="tr-seat"></span>','seat',p.seat)}</div>
+      <div class="tr-seat-field">${input('<span class="tr-seat"></span>','seat',p.seat)}</div>
+      <div class="tr-vehicle-field">${input('<span class="tr-vehicle"></span>','vehicle',p.vehicle)}</div>
       <div class="tr-pair" data-end ${fields('hotel ride')}>
         ${chooseDay('<span class="tr-end"></span>','endDay',p.endDay||p.day||1,false)}
-        ${input('Time','endTime',p.endTime,'time')}
+        ${input('<span class="tr-end-time"></span>','endTime',p.endTime,'time')}
       </div>
-      <div class="tr-ref" ${fields('movie ride hotel')}>${input('Booking reference','ref',p.ref)}</div>
+      <div class="tr-boarding-field">${input('<span class="tr-boarding"></span>','boarding',p.boarding)}</div>
+      <div class="tr-ref">${input('<span class="tr-reference"></span>','ref',p.ref)}</div>
       </div>
       <div class="tr-pair">
         ${input('Amount '+currency,'amount',p.amount||'','number','min="0" step="0.01" inputmode="decimal" placeholder="Optional"')}
@@ -819,22 +840,48 @@ window.mountTravel=function(ctx,id,tab){
       }
     }
     f.venue.onfocus=f.venue.oninput=suggestCinema;
+    // Keep booking details with their mode while comparing options in this sheet.
+    let lastMode=f.transportMode.value;
+    const drafts=new Map();
+    f.transportMode.oninput=()=>{
+      const nextMode=f.transportMode.value;
+      const keys=['name','seat','ref','vehicle','boarding'];
+      drafts.set(lastMode,keys.map(key=>f[key].value));
+      if(lastMode&&lastMode!=='other'||drafts.has(nextMode)){
+        keys.forEach((key,i)=>{f[key].value=drafts.get(nextMode)?.[i]||''});
+      }
+      lastMode=nextMode;
+    };
     function showGroup(el,on){
       el.hidden=!on;
       for(const field of el.querySelectorAll('input,select'))field.disabled=!on;
     }
     function update(){
       const k=f.kind.value,ride=k==='ride',hotel=k==='hotel',ticket=k==='movie';
+      const mode=ride&&transportModes[f.transportMode.value];
+      const local=!!mode?.vehicle;
       $('.tr-fields').dataset.kind=k;
-      $('.tr-name').textContent={ride:'Service or route',hotel:'Hotel or stay',place:'Place',movie:'Movie title',food:'Restaurant',activity:'Activity',expense:'Expense'}[k];
+      f.transportMode.required=ride;
+      f.name.required=!ride||mode===transportModes.other;
+      f.name.placeholder=f.name.required?'':'Optional';
+      $('.tr-name').textContent={ride:mode?.service||'Service',hotel:'Hotel or stay',place:'Place',movie:'Movie title',food:'Restaurant',activity:'Activity',expense:'Expense'}[k];
       $('.tr-pin').textContent=ride?'Departure pin':'Map pin';
       $('.tr-toPin').textContent='Arrival pin';
-      $('.tr-venue').textContent=ride?'From':'Theatre';
+      $('.tr-venue').textContent=ride?mode?.from||'From':'Theatre';
+      $('.tr-to').textContent=mode?.to||'To';
       $('.tr-cinema-hints').hidden=!ticket;
       f.venue.required=ride||ticket;f.to.required=ride;
-      $('.tr-seat').textContent=hotel?'Room':ticket?'Screen & seat':'Seat / coach';
-      $('.tr-time').textContent=ride?'Departure':hotel?'Check-in':ticket?'Show time':'Time';
-      $('.tr-end').textContent=ride?'Arrival day':'Check-out day';
+      showGroup($('.tr-seat-field'),hotel||ticket||!!mode?.seat);
+      showGroup($('.tr-vehicle-field'),local);
+      showGroup($('.tr-boarding-field'),!!mode?.boarding);
+      showGroup($('.tr-ref'),hotel||ticket||!!mode?.seat);
+      $('.tr-seat').textContent=hotel?'Room':ticket?'Screen & seat':mode?.seat||'Seat / coach';
+      $('.tr-vehicle').textContent=mode?.vehicle||'';
+      $('.tr-boarding').textContent=mode?.boarding||'';
+      $('.tr-reference').textContent=mode?.ref||'Booking reference';
+      $('.tr-time').textContent=local?'Pickup time':ride?'Departure':hotel?'Check-in':ticket?'Show time':'Time';
+      $('.tr-end').textContent=mode===transportModes.bikeShare?'Return day':local?'Drop-off day':ride?'Arrival day':'Check-out day';
+      $('.tr-end-time').textContent=mode===transportModes.bikeShare?'Return time':local?'Drop-off time':ride?'Arrival time':'Time';
       if(!+f.day.value&&(hotel||ride))f.day.value='1';
       f.day.options[0].disabled=hotel||ride;
       for(const el of sheet.querySelectorAll('[data-types]'))showGroup(el,el.dataset.types.split(' ').includes(k));
@@ -871,7 +918,7 @@ window.mountTravel=function(ctx,id,tab){
         else if(e.target!==f.name||f.venue.disabled)f.pin.value='';
         for(const box of form.querySelectorAll('.tr-hits'))box.replaceChildren();
       }
-      if(![f.day,f.kind,f.amount,f.payment,f.accountId,f.payer,f.sharing].includes(e.target)&&e.target.name!=='participant')return;
+      if(![f.day,f.kind,f.transportMode,f.amount,f.payment,f.accountId,f.payer,f.sharing].includes(e.target)&&e.target.name!=='participant')return;
       if(e.target===f.day||e.target===f.kind){
         if(!old||+f.day.value>+f.endDay.value||p.endDay===p.day)f.endDay.value=String(Math.min(daysOf(trip),Math.max(1,+f.day.value)+(f.kind.value==='hotel'?1:0)));
       }
@@ -883,7 +930,8 @@ window.mountTravel=function(ctx,id,tab){
       e.preventDefault();
       const d=Object.fromEntries(new FormData(form));
       for(const k of Object.keys(d))d[k]=text(d[k]);
-      const {kind,name,time,venue,to,seat,ref,notes,address}=d;
+      const {kind,transportMode,time,venue,to,seat,vehicle,boarding,ref,notes,address}=d;
+      const name=d.name||transportModes[transportMode]?.label;
       const day=+d.day,endDay=+d.endDay||0,amount=cents(d.amount)/100;
       if(!name||kind==='movie'&&!venue||kind==='ride'&&(!venue||!to))return error('Complete the name and locations.');
       if(endDay&&(endDay<day||endDay===day&&time&&d.endTime&&d.endTime<time))return error('The end must follow the start.');
@@ -898,7 +946,7 @@ window.mountTravel=function(ctx,id,tab){
       if(bank&&!Number.isSafeInteger(cents(d.opening)))return error('Enter a valid opening balance.');
       if(mine&&!bank&&!accById(d.accountId))return error('Choose an account.');
       const next={...p,id:p.id||uid(),parent:trip.id,kind,name,day,time,endDay,endTime:d.endTime,
-        venue,to,seat,ref,notes,address,amount,payment:d.payment,paidOn:paid?d.paidOn:undefined,
+        transportMode,venue,to,seat,vehicle,boarding,ref,notes,address,amount,payment:d.payment,paidOn:paid?d.paidOn:undefined,
         payer,split,txId:mine?(p.txId||uid()):undefined,visitId:kind==='movie'&&d.payment==='paid'?(p.visitId||uid()):undefined};
       next.pin=readPin(d.pin);
       next.toPin=readPin(d.toPin);

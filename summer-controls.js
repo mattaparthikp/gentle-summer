@@ -137,6 +137,13 @@ function time(el,body,set){
   let pm=h>=12;
   body.innerHTML=`<div class="pick-clock"><label>Hour<input inputmode="numeric" maxlength="2" value="${pad(h%12||12)}"></label><b>:</b><label>Minute<input inputmode="numeric" maxlength="2" value="${pad(m)}"></label><div><button>AM</button><button>PM</button></div></div><div class="pick-quick"></div><p hidden>Enter an hour from 1 to 12 and minutes from 00 to 59.</p>`;
   const [hour,min]=body.querySelectorAll('input');
+  // Keep the soft keyboard and sheet position stable while using time shortcuts.
+  // Leave click activation and keyboard navigation intact.
+  const keepTyping=e=>{
+    if((document.activeElement===hour||document.activeElement===min)&&
+       e.target.closest('.pick-clock button,.pick-quick button'))e.preventDefault();
+  };
+  body.onpointerdown=body.onmousedown=keepTyping;
   const refresh=()=>q('.pick-clock div').childNodes.forEach((b,i)=>b.setAttribute('aria-pressed',!!i===pm));
   q('.pick-clock div').onclick=e=>{if(e.target.matches('button')){pm=e.target.textContent==='PM';refresh()}};
   refresh();
