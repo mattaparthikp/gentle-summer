@@ -2,6 +2,10 @@
 
 **Accounts and sync** on `feature/public-blog`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
 
+## Transport v2.0.9
+
+Source `f55c1b4` on `feature/public-blog`, Pages `87f0207`. Verified all 41 live files against the build. Travel, Finance, blog and cloud tests passed. The shared clock keeps focus during touch shortcuts in mobile Chromium emulation. Physical keypad testing remains open. Existing rides default to Other on edit.
+
 ## Travel offers v2.0.8
 
 Published source `d4237ce` on `feature/public-blog` via Pages `21ee490`. All 41 production responses matched the release. Blog checks passed. Travel links and post titles now open with a question about the reader’s plans. Supply `question` and `icon` for each Travel post and explain the provider and eligibility in the summary and article. See README for the hotel example.
