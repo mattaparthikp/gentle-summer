@@ -1,0 +1,66 @@
+/* Cinema diary */
+.xp{max-width:820px;margin:auto;padding:0 var(--pad) calc(var(--nav) + 32px);color:var(--dark)}
+body:has(.xp) .mast{max-width:820px}
+.xp-hero{position:relative;isolation:isolate;border-radius:var(--card);overflow:hidden;background:#102331;color:#fffbf2;min-height:clamp(159px,43vw,222px);display:flex;align-items:center;padding:5%}
+.xp-cinema{position:absolute;z-index:-1;right:0;top:0;height:100%;width:auto;stroke:none}
+.xp-hero h1{font-size:clamp(21px,6vw,32px);letter-spacing:-.04em;font-weight:570}
+.xp-hero p{margin:4px 0 18px;font-size:13px;color:#fff0d8}
+.xp-hero button{min-height:40px;padding:0 15px;font-weight:630;background:#fff9ed;color:#20222b;border-radius:var(--control)}
+.xp nav{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0;padding:3px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:var(--card)}
+.xp nav a{min-height:38px;color:var(--muted);font-weight:560;border-radius:var(--control)}
+.xp nav a[aria-current]{color:var(--sun);background:var(--sheet);font-weight:650;box-shadow:0 1px 4px #3f271213}
+.xp-list{display:grid;gap:10px;align-items:start}
+.xp :is(strong,h2){display:block;font-size:16px;letter-spacing:-.02em;font-weight:620}
+.xp small{font-size:12px;margin-top:2px}
+.xp-print{width:46px;height:auto;stroke:none;border-radius:4px}
+.xp-pending{margin:17px 0 12px}
+.xp-pending h2{margin-bottom:6px}
+.xp-pending button,.xp-rank summary,.xp-source{display:flex;gap:12px;align-items:center;width:100%;padding:10px 0;text-align:left;border-bottom:1px solid var(--rule)}
+.xp-pending button span,.xp-rank summary span{flex:1;min-width:0}
+.xp-pending b,.xp-empty b{font-weight:620;color:var(--sun)}
+.xp-pending .xp-print,.xp-rank .xp-print{width:31px}
+.xp-ticket,.xp-rank{background:var(--sheet);border-radius:var(--card);box-shadow:0 2px 6px #4e331008}
+.xp-ticket{display:grid;width:100%;gap:10px;grid-template-columns:auto minmax(0,1fr) auto;text-align:left;padding:14px;position:relative}
+.xp-meta small{margin:0 0 3px}
+.xp-meta>span{color:var(--muted);font-size:13px}
+.xp-stub{align-self:stretch;display:grid;align-content:center;gap:5px;position:relative;padding-left:11px;border-left:1px dashed var(--rule)}
+.xp-stub small,.xp-score{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.xp-score{color:var(--dark);font-weight:650;gap:4px;font-size:14px;font-variant-numeric:tabular-nums}
+.xp-score svg{width:14px;height:14px;fill:var(--sun);stroke:none}
+.xp-note{grid-column:1/-1;color:var(--ink);border-top:1px solid var(--rule);padding-top:9px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:pre-line}
+.xp-rank summary{list-style:none;padding:12px;border:0}
+.xp-rank summary::-webkit-details-marker{display:none}
+.xp-rank summary:after{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:4px}
+.xp-rank[open] summary:after{transform:rotate(225deg)}
+.xp-rank .xp-ticket{border-radius:0;border-top:1px solid var(--rule);box-shadow:none}
+.xp-empty{display:flex;flex-direction:column;gap:5px;padding:35px 0;color:var(--muted);grid-column:1/-1}
+.xp-empty strong{font-size:19px;color:var(--dark)}
+.xp-empty b{margin-top:10px}
+.xp-stack{display:flex;margin-bottom:18px}
+.xp-stack .xp-print{width:56px;border:2px solid white;box-shadow:0 3px 9px #191b2833;transform:rotate(-12deg)}
+.xp-stack .xp-print:nth-child(2){transform:translateY(-6px);z-index:1;margin:0 -9px}
+.xp-stack .xp-print:last-child{transform:rotate(12deg)}
+.xp-source{padding-top:0}
+.xp-source strong{font-size:18px}
+.xp-edit .xp-stars{padding:0}
+.xp-stars legend{padding:0;font-weight:600}
+.xp-stars div{display:flex;align-items:center;gap:2px}
+.xp-stars label{position:relative;cursor:pointer}
+.xp-edit .xp-stars input{opacity:0;position:absolute;inset:0;margin:0;height:100%;cursor:pointer}
+.xp-stars svg{display:block;width:42px;height:42px;padding:7px;stroke:var(--pale);stroke-width:1.25}
+.xp-stars label:has(:focus-visible){outline:2px solid var(--sun)}
+.xp-stars label:has(:checked) svg,.xp-stars label:has(~ label :checked) svg{fill:var(--sun);stroke:var(--sun)}
+.xp-stars output{margin-left:auto;font-weight:620;font-size:14px}
+.xp-suggest{display:flex;gap:5px;flex-wrap:wrap}
+.xp-suggest:empty{display:none}
+.xp-suggest button{font-size:12px;padding:6px 9px;background:var(--paper);color:var(--sun);border-radius:var(--control)}
+@media(min-width:700px){.xp-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:365px){.xp-cinema{right:-20px}.xp-hero{padding:4%}.xp-hero h1{font-size:20px}.xp-hero p{font-size:12px}.xp-hero button{min-height:36px}}
+@media(prefers-reduced-motion:no-preference){
+ .xp-bulbs{animation:marquee-glow 2s ease-in-out infinite alternate}
+ @keyframes marquee-glow{from{opacity:.65}to{opacity:1}}
+ .xp-stars svg{transition:fill .16s}
+}
+.xp-confirm{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding:14px 0;border-top:1px solid var(--rule)}
+.xp-confirm p{flex-basis:100%}
+.xp-confirm button{min-height:44px;padding:0 10px;font-weight:600}

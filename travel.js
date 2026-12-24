@@ -241,7 +241,7 @@ window.mountTravel=function(ctx,id,tab){
     const result=id==='saved'?allTrips.filter(t=>t.favourite):id==='past'?allTrips.filter(finished).reverse():allTrips;
     const tabs=[['trips','All'],['saved','Saved'],['past','Past'],['ideas','Ideas']];
     const items=id==='ideas'?ideas:result;
-    return `<div class="topline"><h1>Trips</h1><button data-settings aria-label="Settings">Settings</button></div>
+    return `<div class="topline"><h1>Trips</h1></div>
       <div class="tools">${create}<nav class="tr-filters" aria-label="Browse trips">${tabs.map(([path,label])=>
         `<a href="#/travel/${path}" ${path===id?'aria-current="page"':''}>${label}</a>`).join('')}</nav></div>
       <div class="catalogue">${items.map((t,i)=>{
@@ -771,6 +771,8 @@ window.mountTravel=function(ctx,id,tab){
     const modeOptions=Object.entries(transportModes).map(([id,m])=>opt(id,m.label,modeId)).join('');
     const payment=p.payment||(p.amount&&!p.txId?'estimate':'paid');
     const prior=p.txId&&db.txns.find(t=>t.id===p.txId);
+    const comparison=prior?.deal||p.deal;
+    let compare=!!comparison;
     const fields=(k)=>`data-types="${k}"`;
     const form=show(old?'Edit plan':'Add to trip',`
       <div class="tr-pair">${select('Type','kind',Object.entries(kinds).map(([k,v])=>opt(k,v,type)).join(''))}
@@ -794,6 +796,16 @@ window.mountTravel=function(ctx,id,tab){
       <div class="tr-pair">
         ${input('Amount '+currency,'amount',p.amount||'','number','min="0" step="0.01" inputmode="decimal" placeholder="Optional"')}
         ${select('Payment','payment',opt('paid','Paid',payment)+opt('estimate','Estimate',payment))}
+      </div>
+      <div class="tr-discount">
+        <button type="button" aria-controls="tr-discount-fields"></button>
+        <div id="tr-discount-fields">
+          <div class="tr-pair">
+            ${input('Usual price '+currency,'usual',comparison?.usual,'number','min="0.01" step="0.01" inputmode="decimal" required')}
+            ${input('How you saved','method',comparison?.method,'text','maxlength="100" placeholder="Optional"')}
+          </div>
+          <output aria-live="polite"></output>
+        </div>
       </div>
       <div class="split-fields">
         <div class="tr-pair">${select('Paid by','payer',group.map(n=>opt(n,n||'You',p.payer||'')).join(''))}
@@ -856,6 +868,13 @@ window.mountTravel=function(ctx,id,tab){
       el.hidden=!on;
       for(const field of el.querySelectorAll('input,select'))field.disabled=!on;
     }
+    const discount=$('.tr-discount button');
+    discount.onclick=()=>{
+      compare=!compare;
+      $('[role=alert]').hidden=true;
+      update();
+      if(compare)f.usual.focus();
+    };
     function update(){
       const k=f.kind.value,ride=k==='ride',hotel=k==='hotel',ticket=k==='movie';
       const mode=ride&&transportModes[f.transportMode.value];
@@ -887,6 +906,14 @@ window.mountTravel=function(ctx,id,tab){
       for(const el of sheet.querySelectorAll('[data-types]'))showGroup(el,el.dataset.types.split(' ').includes(k));
       f.time.disabled=!+f.day.value;
       const paid=+f.amount.value>0&&f.payment.value==='paid';
+      $('.tr-discount').hidden=!paid;
+      discount.textContent=compare?'Remove discount':'Paid less?';
+      discount.setAttribute('aria-expanded',String(compare));
+      showGroup($('#tr-discount-fields'),paid&&compare);
+      const gap=cents(f.usual.value)-cents(f.amount.value);
+      $('.tr-discount output').textContent=gap>0?
+        'Saved '+cash(gap/100)+' · '+Math.round(gap/cents(f.usual.value)*100)+'% off'+(f.payer.value?' · Trip only':''):
+        'Enter the usual price above what you paid.';
       showGroup($('.split-fields'),paid);
       showGroup($('.chips'),paid&&f.sharing.value==='custom');
       const mine=paid&&!f.payer.value;
@@ -913,12 +940,13 @@ window.mountTravel=function(ctx,id,tab){
       if(warning)warning.hidden=mine;
     }
     form.oninput=e=>{
+      $('[role=alert]').hidden=true;
       if([f.kind,f.venue,f.address,f.to,f.name].includes(e.target)){
         if(e.target===f.to)f.toPin.value='';
         else if(e.target!==f.name||f.venue.disabled)f.pin.value='';
         for(const box of form.querySelectorAll('.tr-hits'))box.replaceChildren();
       }
-      if(![f.day,f.kind,f.transportMode,f.amount,f.payment,f.accountId,f.payer,f.sharing].includes(e.target)&&e.target.name!=='participant')return;
+      if(![f.day,f.kind,f.transportMode,f.amount,f.usual,f.payment,f.accountId,f.payer,f.sharing].includes(e.target)&&e.target.name!=='participant')return;
       if(e.target===f.day||e.target===f.kind){
         if(!old||+f.day.value>+f.endDay.value||p.endDay===p.day)f.endDay.value=String(Math.min(daysOf(trip),Math.max(1,+f.day.value)+(f.kind.value==='hotel'?1:0)));
       }
@@ -937,6 +965,8 @@ window.mountTravel=function(ctx,id,tab){
       if(endDay&&(endDay<day||endDay===day&&time&&d.endTime&&d.endTime<time))return error('The end must follow the start.');
       if(+d.amount&&!positive(amount))return error('Enter a valid amount.');
       const paid=amount>0&&d.payment==='paid';
+      if(paid&&compare&&(!positive(+d.usual)||cents(d.usual)<=cents(amount)))return error('Usual price must be higher than the amount paid.');
+      const deal=paid&&compare?{usual:cents(d.usual)/100,method:d.method,scope:'ledger'}:undefined;
       const payer=paid?d.payer||'':'';
       const mine=paid&&!payer;
       const split=paid&&d.sharing==='custom'?new FormData(form).getAll('participant'):undefined;
@@ -947,7 +977,7 @@ window.mountTravel=function(ctx,id,tab){
       if(mine&&!bank&&!accById(d.accountId))return error('Choose an account.');
       const next={...p,id:p.id||uid(),parent:trip.id,kind,name,day,time,endDay,endTime:d.endTime,
         transportMode,venue,to,seat,vehicle,boarding,ref,notes,address,amount,payment:d.payment,paidOn:paid?d.paidOn:undefined,
-        payer,split,txId:mine?(p.txId||uid()):undefined,visitId:kind==='movie'&&d.payment==='paid'?(p.visitId||uid()):undefined};
+        payer,split,deal:payer?deal:undefined,txId:mine?(p.txId||uid()):undefined,visitId:kind==='movie'&&d.payment==='paid'?(p.visitId||uid()):undefined};
       next.pin=readPin(d.pin);
       next.toPin=readPin(d.toPin);
       if((d.pin&&!next.pin)||(d.toPin&&!next.toPin))return error('Use latitude, longitude or clear the map pin.');
@@ -963,7 +993,7 @@ window.mountTravel=function(ctx,id,tab){
               history:[{at:created,balance}],created});
           }
           const cat={movie:'Entertainment',food:'Food',hotel:'Travel',ride:'Transport'}[kind]||'Travel';
-          addTxn({id:next.txId,type:'out',accountId,amount,at:fromIso(d.paidOn),cat,note:name,tripId:trip.id,stopId:next.id,created:prior?.created});
+          addTxn({id:next.txId,type:'out',accountId,amount,deal,at:fromIso(d.paidOn),cat,note:name,tripId:trip.id,stopId:next.id,created:prior?.created});
         }
         movie(next,trip);
         clearStaleLegs(trip);
