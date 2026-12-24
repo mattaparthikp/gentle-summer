@@ -21,6 +21,15 @@ function notebook(data){
        ![x.filmRating,x.theatreRating].every(v=>Number.isInteger(v)&&v>=1&&v<=5))throw Error('Invalid cinema review');
   }
   window.voucherWallet.validate(data.offerWallet);
+  const seen=new Set();
+  for(const record of [...data.trips,...data.plans,...data.txns]){
+    if(record.localDocIds===undefined)continue;
+    if(!Array.isArray(record.localDocIds))throw Error('Invalid attachments');
+    for(const id of record.localDocIds){
+      if(typeof id!=='string'||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)||seen.has(id))throw Error('Invalid attachment ID');
+      seen.add(id);
+    }
+  }
   data.settings??={currency:'INR',ticket:150};
   data.budgets??={};
   for(const t of data.txns){
@@ -73,6 +82,7 @@ try{
     if(!cloud)return;
     store=cloud.store;
   }
+  window.localDocs.setOwner(store);
   db=cloud?.initial||notebook(JSON.parse(localStorage.getItem(store)??'{}'));
   document.documentElement.dataset.theme=localStorage.getItem(themeKey)||'light';
 }catch{
@@ -236,7 +246,7 @@ $('#exportBtn').onclick=async()=>{
 $('#importInput').onchange=async e=>{
   const file=e.target.files[0];
   e.target.value='';
-  if(!file||!confirm('Replace all current Gentle Summer records and photos with this backup?'))return;
+  if(!file||!confirm('Replace your current records and photos? Local documents are excluded. Save originals before replacing your records.'))return;
   try{
     const data=JSON.parse(await file.text());
     if(!Array.isArray(data.notes)||!Array.isArray(data.tasks))throw Error();

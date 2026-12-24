@@ -482,6 +482,9 @@ window.mountMoney = function(ctx, route) {
       if(visit)db.visits=db.visits.filter(v=>v.id!==visit.id);
     }))return;
     sheet.close();render();
+    if(localDocs.ids(t).length)setTimeout(()=>{
+      if(ctx.isCurrent()&&!db.txns.some(x=>x.id===t.id))localDocs.remove(localDocs.ids(t)).catch(()=>{});
+    },6500);
     toast('Transaction removed',t.note||t.name,[{label:'Undo',fn:()=>{
       if(!ctx.isCurrent()||db.txns.some(x=>x.id===t.id))return;
       if(persist(()=>{addTxn(t);if(visit)(db.visits??=[]).push(visit)}))render();
@@ -506,17 +509,18 @@ window.mountMoney = function(ctx, route) {
       <label>Pay from<select name="accountId">${accOpts(preferred,()=>true,'No account')}<option value="new">+ New bank account</option></select></label>
       <div class="tr-pair m-new-bank">${input('bank','New account name','text','','required')}
       ${input('opening','Balance before payment','number','','required step="0.01" inputmode="decimal"')}</div>
-      <small>Recorded as Entertainment.</small>
+      <small>Recorded as Entertainment.</small><div data-docs></div>
       ${alert}<footer>${old?'<button class="m-remove" type="button">Delete</button>':''}<button class="m-save" type="submit">Save changes</button></footer>
     </form>`);
     const form=$('.ticket-form'),f=form.elements;
+    const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),old);
     f.accountId.onchange=()=>{
       const hidden=f.accountId.value!=='new';
       $('.m-new-bank').hidden=f.bank.disabled=f.opening.disabled=hidden;
     };
     f.accountId.onchange();
     if(old)$('.m-remove').onclick=()=>erase(old);
-    form.onsubmit=e=>{
+    form.onsubmit=async e=>{
       e.preventDefault();
       const d=Object.fromEntries(new FormData(form));
       const venue=d.venue.trim(),name=d.title.trim();
@@ -528,13 +532,13 @@ window.mountMoney = function(ctx, route) {
       const next={...old,id:old?.id||uid(),visitId:old?.visitId||uid(),cinemaId:cinema.id,
         accountId:create?uid():d.accountId,at:fromIso(d.due),amount:cents(d.amount)/100,
         note:name,cat:'Entertainment',type:'out',ticket:{venue,show:d.show,time:d.time,seat:d.seat,ref:d.ref}};
-      if(!persist(()=>{
+      if(!await saveDocs(next,()=>persist(()=>{
         if(create)db.accounts.push({name:d.bank.trim(),id:next.accountId,type:'bank',balance:+d.opening,principal:+d.opening,created:Date.now(),history:[{at:Date.now(),balance:+d.opening}]});
         if(!db.cinemas.includes(cinema))db.cinemas.push(cinema);
         if(old){applyTxn(old,-1);applyTxn(next);db.txns[db.txns.indexOf(old)]=next}
         else addTxn(next);
         syncVisit(next,d.show);
-      }))return;
+      })))return;
       sheet.close();
       if(d.due.slice(0,7)===month)render();else location.hash='#/money/'+d.due.slice(0,7);
       toast('Movie ticket saved');
@@ -551,7 +555,8 @@ window.mountMoney = function(ctx, route) {
           ${plan.kind==='movie'?window.ticketSketch():icon('travel')}<h3>${esc(row.name)}</h3>
           <p>${esc([trip.place||trip.name,plan.day?'Day '+plan.day:'',plan.venue,plan.time,plan.seat,plan.ref].filter(Boolean).join(' · '))}</p>
           <strong>${fmt(row.value)}</strong><small>${esc(accName(old.accountId))} · ${shortDate(fromIso(row.due))}</small></section>
-          <a class="m-save" href="#/travel/${encodeURIComponent(trip.id)}/plan/${encodeURIComponent(old.stopId)}">Edit in Travel</a>`);
+          <div data-docs></div><a class="m-save" href="#/travel/${encodeURIComponent(trip.id)}/plan/${encodeURIComponent(old.stopId)}">Edit in Travel</a>`);
+        if(localDocs.ids(plan).length)localDocs.bind($('[data-docs]'),plan,{readOnly:true});
         return;
       }
     }
@@ -591,9 +596,10 @@ window.mountMoney = function(ctx, route) {
             <label>How you saved<input name="method" placeholder="Coupon, sale…" maxlength="100" value="${esc(old?.deal?.method)}"></label></div>
           <output aria-live="polite"></output>
         </div>
-        ${alert}<div class="m-actions">${remove}<button type="submit" class="m-save btn primary"></button></div>
+        <div data-docs></div>${alert}<div class="m-actions">${remove}<button type="submit" class="m-save btn primary"></button></div>
       </form>`);
     const form=$('#txnForm'), f=form.elements, toggle=$('.m-compare');
+    const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),old);
     let compare=!!row?.discount,manual=!!old;
     const setVisible=(sel,visible)=>{
       const region=$(sel);
@@ -633,7 +639,7 @@ window.mountMoney = function(ctx, route) {
     if(old)$('.m-remove').onclick=()=>erase(old);
     update();
     f.amount.focus();f.amount.select();
-    form.onsubmit=e=>{
+    form.onsubmit=async e=>{
       e.preventDefault();
       const transfer=kind==='Transfer',expense=kind==='Expense';
       const name=f.name.value.trim()||f.category.value.trim()||(transfer?'Transfer':'');
@@ -650,7 +656,7 @@ window.mountMoney = function(ctx, route) {
       else next.accountId=f.accountId.value;
       if(expense&&compare)next.deal={usual:cents(f.usual.value)/100,method:f.method.value.trim(),scope:'ledger'};
       if(f.cinema&&!f.cinema.disabled&&f.cinema.value){next.cinemaId=f.cinema.value;next.visitId=old?.visitId||uid()}
-      if(!persist(()=>{
+      if(!await saveDocs(next,()=>persist(()=>{
         if(old){applyTxn(old,-1);applyTxn(next);db.txns[db.txns.indexOf(old)]=next}
         else addTxn(next);
         if(old?.visitId&&!next.visitId)db.visits=(db.visits||[]).filter(v=>v.id!==old.visitId);
@@ -658,7 +664,7 @@ window.mountMoney = function(ctx, route) {
           syncVisit(next,f.due.value);
         }
         if(!transfer&&!old&&db.accounts.length)db.settings.lastAcc=next.accountId;
-      }))return;
+      })))return;
       sheet.close();
       const target=f.due.value.slice(0,7);
       if(target!==month)location.hash='#/money/'+target;

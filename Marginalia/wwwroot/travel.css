@@ -98,9 +98,13 @@ body dialog.tr-sheet button[aria-label="Close"]:before,body .summer-picker heade
   content:"";width:18px;height:18px;transform:rotate(45deg);
   background:linear-gradient(currentColor,currentColor) center/100% 1.7px no-repeat,linear-gradient(currentColor,currentColor) center/1.7px 100% no-repeat
 }
-.tr-page .travel-tip{display:flex;gap:8px;min-height:44px;font-size:13px;color:var(--muted);margin-top:8px;justify-content:flex-start;line-height:1.25}
-.tr-page .travel-tip svg{width:16px;height:16px;color:var(--sun)}
-.tr-page .travel-tip svg:last-child{width:14px;margin-left:auto;color:var(--muted)}
-.tr-page .travel-tip:hover{color:var(--sun)}
 .tr-discount button{min-height:34px;color:var(--sun);font-weight:600}
 .tr-discount output{display:block;margin:7px 0;font-size:12px;color:var(--muted)}
+.tr-page .travel-tip{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0;line-height:1.25}
+.travel-tip>svg{width:16px;height:16px;color:var(--sun)}
+.travel-tip label{min-width:0}
+.tr-page .travel-tip .pick-trigger{width:auto;max-width:100%;min-height:44px;font-size:inherit;background:none;color:var(--ink);margin:0;padding:0;gap:4px}
+.travel-tip .pick-trigger span{border-bottom:1px dashed var(--pale);padding:3px 0}
+.travel-tip a{margin-left:auto;white-space:nowrap;color:var(--sun);font-weight:610;min-height:44px;gap:3px}
+.travel-tip a svg,.travel-tip .pick-trigger svg{width:14px;height:14px}
+.travel-tip .pick-trigger:hover{color:var(--sun)}

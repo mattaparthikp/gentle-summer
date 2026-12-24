@@ -1,4 +1,4 @@
-import {blogPages,travelLink,pageNames} from './blog/render.mjs'
+import {blogPages,travelTopics,pageNames} from './blog/render.mjs'
 // Build only the browser client. No database, exports, appsettings or server files.
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -37,15 +37,18 @@ if(project||key){
   html=html.replace('<script src="journal.js">','<script src="account.js"></script>\n<script src="journal.js">')
 }
 const files=[...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js))(\?[^"]*)?"/g)]
-assert.equal(files.length,project?20:19,'Review the web asset list before publishing')
-const extras=['app.webmanifest','icon-180.png','icon-192.png','icon-512.png']
+assert.equal(files.length,project?22:21,'Review the web asset list before publishing')
+// Ship the viewer and worker locally, including in the offline shell.
+const pdfRoot=join(root,'node_modules','pdfjs-dist')
+const pdfAssets={'pdf-reader.js':'legacy/build/pdf.min.mjs','pdf-worker.js':'legacy/build/pdf.worker.min.mjs','pdf-license.txt':'LICENSE'}
+const extras=[...Object.keys(pdfAssets),'app.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 const travelMedia=['travel-source-sans-3.woff2','travel-source-sans-3-license.txt',...['coast','city','sky','hills','lake','palms','peaks','temple','falls','dusk','isle','cloud','fuji','santorini'].map(k=>'travel-'+k+'.webp')]
 const allowed=new Set([...pageNames,...extras,...travelMedia,'sw.js','index.html','.nojekyll',...files.map(m=>m[1])])
 if(existsSync(out))for(const file of readdirSync(out))assert(allowed.has(file),'Unexpected file in dist: '+file)
 mkdirSync(out,{recursive:true})
 for(const [,name,suffix=''] of files){
   let data=name==='account.js'?accountBundle:readFileSync(join(src,name),'utf8')
-  if(name==='travel.js')data=data.replace('/* blog-link */ null',()=>JSON.stringify(travelLink||null))
+  if(name==='travel.js')data=data.replace('/* blog-link */ null',()=>JSON.stringify(travelTopics))
   assert(!data.includes('/api/state')&&!data.includes('Ticket Bureau'))
   const hash=createHash('sha256').update(data).digest('hex').slice(0,12)
   html=html.replace('"'+name+suffix+'"','"'+name+'?v='+hash+'"')
@@ -59,7 +62,7 @@ assert.equal(html.split(slot).length,2,'Expected one version label in Settings')
 html=html.replaceAll(slot,`<small class="app-version">${label}</small>`)
          .replace('</head>',`<meta name="app-version" content="${label}">\n</head>`)
 writeFileSync(join(out,'index.html'),html)
-for(const asset of extras)writeFileSync(join(out,asset),readFileSync(join(root,'pwa',asset)))
+for(const asset of extras)writeFileSync(join(out,asset),readFileSync(pdfAssets[asset]?join(pdfRoot,pdfAssets[asset]):join(root,'pwa',asset)))
 for(const asset of travelMedia)writeFileSync(join(out,asset),readFileSync(join(src,asset)))
 const worker=readFileSync(join(root,'pwa','worker.js'),'utf8')
 const precache=['index.html',...pageNames,...extras,...travelMedia,...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js)\?v=\w+)"/g)].map(x=>typeof x==='string'?x:x[1])

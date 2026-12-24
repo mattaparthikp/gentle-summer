@@ -56,8 +56,16 @@ const quickActions=()=>`<div class="tr-shortcuts" role="group" aria-label="Add t
     return `<button data-add-stop="${k}" aria-label="Add ${label.toLowerCase()}">${sketch(k)}<span>${icon('plus')}${label}</span></button>`;
   }).join('')}</div>`;
 
-const blogLink=/* blog-link */ null;
-const travelTip=()=>blogLink?`<a class="travel-tip" href="${blogLink.href}">${icon(blogLink.icon)}<span>${blogLink.text.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>${icon('next')}</a>`:'';
+const topics=/* blog-link */ null;
+let selectedTopic=0;
+function travelTip(){
+  if(!topics?.length)return '';
+  const t=topics[selectedTopic];
+  return `<div class="travel-tip">${icon(t.icon)}
+    <label><select aria-label="What are you planning?">${topics.map((topic,i)=>
+      `<option value="${i}" ${i===selectedTopic?'selected':''}>${topic.question}</option>`).join('')}</select></label>
+    <a href="${t.href}">${t.link} ${icon('next')}</a></div>`;
+}
 const positive=n=>n>0&&Number.isSafeInteger(Math.round(n*100));
 const cents=n=>Math.round((+n||0)*100);
 const text=val=>String(val||'').trim();
@@ -377,7 +385,7 @@ window.mountTravel=function(ctx,id,tab){
     const detail=join([when,tag,k==='ride'?(event?rideLabel(p):''):p.venue,boarding,p.seat,p.vehicle,p.ref,p.address,p.notes]);
     return `<div class="tr-row ${p.done?'tr-done':''}" data-tone="${k}">
       <button data-edit="${esc(p.id)}">${event?`<span class="tr-time-label">${esc(event.time)||'—'}</span>`:badge(k)}
-      <span class="tr-info"><strong>${esc(title)}</strong><small>${esc(detail)}</small>${route?`<small>${esc(route)}</small>`:''}</span>
+      <span class="tr-info"><strong>${esc(title)}${localDocs.ids(p).length?localDocs.clip:''}</strong><small>${esc(detail)}</small>${route?`<small>${esc(route)}</small>`:''}</span>
       ${p.amount&&!end?`<span class="tr-price">${fmt(p.amount)}<small>${isPaid(p)?(p.payer?esc(p.payer):'Paid'):'Est.'}</small></span>`:''}${end?icon('next'):''}</button>
       ${end?'':`<button class="tr-check" data-done="${esc(p.id)}" aria-label="Mark ${esc(p.name)} ${p.done?'planned':'done'}" aria-pressed="${!!p.done}">${icon('check')}</button>`}
     </div>`;
@@ -446,6 +454,7 @@ window.mountTravel=function(ctx,id,tab){
         <div class="tr-sections">${panel('hotel','Stays','Add stay')}${panel('ride','Transport','Add ride')}
         ${panel('place','Places to visit','Add place')}</div>
         ${quickActions()}
+        <button class="trip-docs" data-trip-files>${localDocs.clip} Tickets &amp; receipts <span>${[trip,...plans].flatMap(localDocs.ids).length||'Add files'}</span>${icon('next')}</button>
         <a class="tr-summary" href="${tripLink(trip)}/costs"><span>Paid <b>${fmt(paid)}</b></span><span>Estimated <b>${fmt(estimated)}</b></span>
         ${trip.budget?`<span>Budget <b>${fmt(trip.budget)}</b></span>`:''}${icon('next')}</a>${travelTip()}`}</div>`;
   }
@@ -494,6 +503,15 @@ window.mountTravel=function(ctx,id,tab){
   }
   main.innerHTML=`<div class="tr-page ${trip?'tr-detail':journal?'dr-journal':id==='all'?'tr-home':'tr-browse'}">${trip?detail():journal?diary():home()}<dialog class="tr-sheet" aria-labelledby="tr-title"></dialog></div>`;
   const root=main.querySelector('.tr-page'), sheet=root.querySelector('dialog');
+  const tip=root.querySelector('.travel-tip');
+  if(tip)tip.querySelector('select').onchange=e=>{
+    selectedTopic=Number(e.target.value);
+    const t=topics[selectedTopic];
+    const link=tip.querySelector('a');
+    link.href=t.href;
+    link.firstChild.textContent=t.link+' ';
+    tip.firstElementChild.outerHTML=icon(t.icon);
+  };
   if(trip&&ctx.share)root.querySelector('[data-share-trip]').onclick=()=>ctx.share(trip);
   photos.display(root);
   function findMemory(id){
@@ -672,11 +690,24 @@ window.mountTravel=function(ctx,id,tab){
     }
     db.trips=db.trips.map(x=>x.id===t.id?{...t,legs}:x);
   }
+  function tripFiles(){
+    const linked=plans.filter(p=>localDocs.ids(p).length);
+    const form=show('Tickets &amp; receipts',`<div data-docs></div>
+      ${linked.map((p,i)=>`<section class="doc-group"><h3>${p.day?'Day '+esc(p.day)+' · ':''}${esc(p.name)}</h3>
+        <div data-files="${i}"></div></section>`).join('')}`,'Save changes');
+    const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),trip);
+    linked.forEach((p,i)=>localDocs.bind(form.querySelector('[data-files="'+i+'"]'),p,{readOnly:true}));
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const next={...trip};
+      saveDocs(next,()=>commit(()=>{db.trips=db.trips.map(t=>t===trip?next:t)}));
+    };
+  }
   function confirmDelete(p){
     const items=p?[p]:plans;
     const paid=totals(items.filter(p=>p.txId)).paid;
     const form=show(p?'Delete entry?':'Delete trip?',`<p>${esc(p?p.name:tripName(trip))}${p?'':' and all its plans, journal entries and photos'} will be removed.
-      ${paid?'This reverses '+fmt(paid)+' in Finance and the linked accounts.':''} Linked cinema bookings will also be removed.</p>
+      ${paid?'This reverses '+fmt(paid)+' in Finance and the linked accounts.':''} Linked cinema bookings and local attachments will also be removed.</p>
       <button class="tr-cancel" type="button">Cancel</button>`,'Confirm delete');
     $('.tr-cancel').onclick=()=>sheet.close();
     form.onsubmit=e=>{
@@ -687,6 +718,7 @@ window.mountTravel=function(ctx,id,tab){
         if(p)clearStaleLegs(trip);
         else db.trips=db.trips.filter(x=>x!==trip);
       },p?null:'#/travel/trips');
+      if(deleted)localDocs.remove((p?items:[trip,...items]).flatMap(localDocs.ids)).catch(()=>{});
       if(deleted&&!p)photos.discard([trip]);
     };
   }
@@ -824,6 +856,7 @@ window.mountTravel=function(ctx,id,tab){
         <small class="tr-effect"></small>
       </div>
       ${prior?`<small class="tr-reverse" hidden>Saving reverses ${fmt(prior.amount)} in Finance.</small>`:''}
+      <div data-docs></div>
       <details ${p.notes||p.address?'open':''}><summary>Location & notes</summary>
         ${input('Address or landmark','address',p.address)}
         ${pinField('pin',p.pin)}
@@ -833,6 +866,7 @@ window.mountTravel=function(ctx,id,tab){
       </details>
       `,old?'Save changes':'Add plan',old?()=>confirmDelete(p):null);
     const f=form.elements;
+    const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),p);
     for(const button of sheet.querySelectorAll('[data-locate]')){
       const name=button.dataset.locate;
       const query=()=>{
@@ -957,7 +991,7 @@ window.mountTravel=function(ctx,id,tab){
     };
     if(!old&&type==='hotel')f.endDay.value=String(Math.min(daysOf(trip),p.day+1));
     update();
-    form.onsubmit=e=>{
+    form.onsubmit=async e=>{
       e.preventDefault();
       const d=Object.fromEntries(new FormData(form));
       for(const k of Object.keys(d))d[k]=text(d[k]);
@@ -985,7 +1019,7 @@ window.mountTravel=function(ctx,id,tab){
       next.toPin=readPin(d.toPin);
       if((d.pin&&!next.pin)||(d.toPin&&!next.toPin))return error('Use latitude, longitude or clear the map pin.');
       if(!+d.day&&kind==='movie'&&next.visitId)return error('Choose a day for this ticket.');
-      const saved=commit(()=>{
+      const saved=await saveDocs(next,()=>commit(()=>{
         if(old){removePost(p);db.plans[db.plans.indexOf(p)]=next}
         else db.plans.push(next);
         if(mine){
@@ -1000,7 +1034,7 @@ window.mountTravel=function(ctx,id,tab){
         }
         movie(next,trip);
         clearStaleLegs(trip);
-      });
+      }));
       if(saved){
         toast(kinds[kind]+(old?' updated':' added'));
         const row=[...main.querySelectorAll('[data-edit]')].find(el=>el.dataset.edit===next.id);
@@ -1088,6 +1122,7 @@ window.mountTravel=function(ctx,id,tab){
     const btn=e.target.closest('button');
     if(!btn||sheet.contains(btn))return;
     const d=btn.dataset;
+    if('tripFiles' in d)return tripFiles();
     if('addFriend' in d)return addFriend();
     if('removeFriend' in d)return removeFriend(d.removeFriend);
     if('photoEditor' in d)return coverEditor();

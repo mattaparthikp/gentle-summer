@@ -11,7 +11,6 @@ const art=p=>p.art?read(p.art+'.svg'):''
 for(const p of posts){
   if(p.topics.includes('Travel')){
     assert(p.question?.trim().endsWith('?'),'Start with a question about the traveller’s plans')
-    assert(['ride','hotel','place','activity','plane'].includes(p.icon),'Choose a matching travel icon')
   }
   if(p.question)p.title=p.question+' '+p.title
   assert(/^[a-z0-9-]+$/.test(p.slug)&&(!p.art||/^[a-z0-9-]+$/.test(p.art)))
@@ -21,9 +20,26 @@ for(const p of posts){
 }
 assert.equal(new Set(posts.map(p=>p.slug)).size,posts.length)
 
-export const pageNames=['blog.html',...posts.map(path)]
-const travel=posts.find(p=>p.topics.includes('Travel'))
-export const travelLink=travel&&{href:path(travel),icon:travel.icon,text:travel.linkText?travel.question+' '+travel.linkText:travel.title}
+// Public topic listings double as offline destinations for the trip switcher.
+export const travelTopics=[
+  ['bus','Travelling by bus?','ride','Bus tickets','Bus offers',['bus','bus ticket','bus tickets']],
+  ['hotels','Staying at a hotel?','hotel','Hotels','Stay offers',['hotels','hotel','stay','stays']],
+  ['movies','Seeing a movie?','movie','Movies','Movie offers',['movies','movie','movie tickets','cinema']],
+  ['dining','Dining out?','food','Dining','Dining offers',['food','dining','dining out','restaurants']],
+  ['activities','Planning an activity?','activity','Activities','Activity offers',['activities','activity','experiences']]
+].map(([slug,question,icon,label,link,tags])=>({href:'offers-'+slug+'.html',question,icon,label,link,tags}))
+const topicTitle=t=>'Offers for '+t.label.toLowerCase()
+export const pageNames=['blog.html',...posts.map(path),...travelTopics.map(t=>t.href)]
+assert.equal(new Set(pageNames).size,pageNames.length)
+
+function listing(topic){
+  const items=topic?posts.filter(p=>p.topics.some(t=>topic.tags.includes(t.trim().toLowerCase()))):posts
+  const links=[{href:'blog.html',label:'All'},...travelTopics].map(t=>
+    `<a href="${t.href}" ${t.href===(topic?.href||'blog.html')?'aria-current="page"':''}>${escape(t.label)}</a>`).join('')
+  return `<h1>${topic?escape(topicTitle(topic)):'Offers &amp; guides'}</h1>
+    <nav class="topics" aria-label="Offer categories">${links}</nav>
+    <div class="stories">${items.map(card).join('')||'<section class="no-posts"><h2>No offers here yet</h2><p>New posts in this category will appear here.</p><a href="blog.html">Browse all offers →</a></section>'}</div>`
+}
 
 function card(p){
   return `<a class="story" href="${path(p)}">${art(p)}
@@ -50,9 +66,10 @@ export function blogPages(shell){
     .replace('#/travel/all','blog.html').replace('Gentle Summer home','Blog home')
     .replace('<small>Travel</small>','<small>Blog</small>').replace('</header>','<a href="./#/travel/all">Travel →</a></header>')
   const pages={}
-  for(const p of [null,...posts]){
-    const filename=p?path(p):'blog.html'
-    const title=escape(p?.title||'Blog')+' · Gentle Summer'
+  for(const filename of pageNames){
+    const p=posts.find(post=>path(post)===filename)
+    const topic=travelTopics.find(t=>t.href===filename)
+    const title=escape(p?.title||(topic?topicTitle(topic):'Blog'))+' · Gentle Summer'
     const description=escape(p?.summary||'Travel offers, referral codes and guides from Gentle Summer.')
     const url='https://gentlesummer.com/'+filename
     pages[filename]=`<!doctype html>
@@ -67,7 +84,7 @@ ${p?[p.type,...p.topics].map(tag=>`<meta property="article:tag" content="${escap
 ${shell.match(/<link rel="stylesheet" href="drift.css[^"]*">/)[0]}
 <style>${read('style.css')}</style>
 </head><body>${brand}<main>
-${p?article(p):`<h1>Offers &amp; guides</h1><div class="stories">${posts.map(card).join('')}</div>`}
+${p?article(p):listing(topic)}
 </main>
 <script>
 try{if(localStorage.getItem('marginalia.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}

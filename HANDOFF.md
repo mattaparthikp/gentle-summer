@@ -1,5 +1,14 @@
 # Gentle Summer · continuation guide
 
+## Local attachments and travel offers preview
+
+Branch `feature/local-documents` includes the voucher wallet changes and builds 55 files with account support. Production is still v2.0.10. Release only on request following the README procedure. Keep main unchanged.
+
+- `local-documents.js` stores names and blobs in a separate IndexedDB database keyed by notebook owner and UUID. Only `localDocIds` live on trips, plans or independent transactions. Never put files into the synced photo store or notebook. Guest migration moves local keys after the cloud copy is verified. A restore elsewhere has IDs only. Sign-out leaves files on this device, scoped to that account.
+- The trip's Plan tab gathers attachments from its bookings. Edit the source entry to remove a booking file. Linked ledger entries read from the plan. The public build bundles PDF.js and its worker and license for offline use. Preview failures retain the Save a copy option.
+- The Travel question and link come from `travelTopics` in `blog/render.mjs`. The generated pages use case-insensitive post topics. Only bus tickets currently has an article. The other four categories link back to all posts until populated.
+- Run `verify-documents.mjs` and `verify-blog.mjs` with Node against the built output. `verify-cloud.mjs` tests the guest handoff and missing files in a clean profile using local fixtures. Also run Travel, Finance, Experiences and Vouchers checks before release.
+
 ## Voucher wallet preview
 
 Local branch `feature/voucher-wallet` builds 45 files. Production remains v2.0.10 until a new release is requested. Follow README for publishing and keep main unchanged.

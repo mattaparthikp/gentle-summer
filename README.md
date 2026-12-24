@@ -1,8 +1,8 @@
 # gentle summer
 
-**Accounts and sync** on `feature/voucher-wallet`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
+**Accounts and sync** on `feature/local-documents`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
 
-**Drifted** is the Gentle Summer travel journal on `feature/voucher-wallet`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `feature/local-documents`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -14,7 +14,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `feature/voucher-wallet` for Travel, Finance, Experiences and Vouchers. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `feature/local-documents` for Travel, Finance, Experiences and Vouchers. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Profile → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -49,11 +49,19 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | Subscriptions, assets and Plate | Finance previews. Full subscription rules remain incomplete. | `app.js` → `financeView`, `finance.css` and screen styles |
 | `#/vault` | Locked placeholder. Never store credentials or card data here. | `vault.js` |
 
+### Tickets and receipts
+
+In a trip, use **Plan → Tickets & receipts** to add files or see them together. Attach a document to a specific stay, ride, ticket or other entry from that entry's editor. Remove these files from the same editor. Finance can open attachments on a linked Travel transaction. Independent ledger entries accept their own files.
+
+The app copies PDFs, JPEGs, PNGs and WebP images up to 20 MB each into IndexedDB for this browser and account. Open a file to zoom, page through a PDF or save a copy. Keep the original somewhere safe. Clearing site data or losing browser storage can erase attachments. A different browser, installation or phone may have a separate store even when signed in to the same account.
+
+Only random attachment IDs travel in the private notebook and its JSON export. Another device displays an unavailable notice. Shared trips omit the IDs too. **Journal photos still sync** with the private notebook. Use the attachment control for confidential receipts. Run `node verify-documents.mjs` after building to check local storage and the offline viewer.
+
 ### Public blog
 
-[Offers and guides](https://gentlesummer.com/blog.html) and each article render as independent HTML. Anyone with the link can read them without opening the private notebook. Travel → Profile → Settings links to the index. The first post tagged Travel appears below upcoming trips and the plan summary.
+[Offers and guides](https://gentlesummer.com/blog.html) and each article render as independent HTML. Anyone with the link can read them without opening the private notebook. Travel → Profile → Settings links to the index. On Travel Home and each trip’s Plan tab, tap the underlined question to change what you’re planning. The adjacent link opens matching posts. The five category pages work offline with the installed app.
 
-To publish a post, prepend an entry to `blog/posts.json` using the existing example. Choose Offer, Referral or Guide. Use a permanent lowercase slug, topics, a short link label, the date last checked, a summary, steps, a note and official HTTPS sources. For Travel posts set a brand-free question such as “Booking a hotel?”, an icon such as `hotel`, and short title and linkText endings. Introduce the provider and eligibility in the summary and benefit. The optional art field names a trusted SVG in `blog/`. For referrals, disclose the publisher benefit in both the summary and disclosure. New records are public after a static build and release. Never add account details, credentials or booking references. Recheck offers regularly and update expired posts and their topic labels.
+To publish a post, prepend an entry to `blog/posts.json` using the existing example. Choose Offer, Referral or Guide. Use a permanent lowercase slug, topics, the date last checked, a summary, steps, a note and official HTTPS sources. For Travel posts set a brand-free question such as “Booking a hotel?” and a short title ending. Include at least one specific topic such as `Bus tickets`, `Hotels`, `Movies`, `Dining` or `Activities` to appear in the corresponding offer lists. `travelTopics` in `blog/render.mjs` defines additional accepted tags. Introduce the provider and eligibility in the summary and benefit. The optional art field names a trusted SVG in `blog/`. For referrals, disclose the publisher benefit in both the summary and disclosure. New records are public after a static build and release. Never add account details, credentials or booking references. Recheck offers regularly and update expired posts and their topic labels.
 
 Run `node verify-blog.mjs` on the built client. When removing posts, use clean build output and remove obsolete HTML from the Pages worktree.
 
@@ -157,7 +165,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/voucher-wallet` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/local-documents` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -165,8 +173,8 @@ The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy 
 
 ```sh
 git fetch origin
-git switch feature/voucher-wallet
-git pull --ff-only origin feature/voucher-wallet
+git switch feature/local-documents
+git pull --ff-only origin feature/local-documents
 git status --short
 git rev-parse HEAD
 # Set GS_SUPABASE_URL and GS_PUBLISHABLE_KEY per cloud/README.md.
@@ -174,6 +182,7 @@ npm ci
 node verify-cloud.mjs
 node build-public.mjs --release
 node verify-blog.mjs
+node verify-documents.mjs
 node verify-travel.mjs
 node verify-experiences.mjs
 node verify-vouchers.mjs

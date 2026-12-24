@@ -86,7 +86,7 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
   const name=user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Account'
   chip.removeAttribute('aria-label')
   chip.innerHTML=`<b>${esc(String(name).split(' ')[0])}</b><small></small>`
-  document.querySelector('#mobileMenu h3+p').textContent='Your signed-in notebook syncs to your private account. JSON exports include all records and photos.'
+  document.querySelector('#mobileMenu h3+p').textContent='Your signed-in notebook syncs to your private account. Documents and receipts stay in the original browser and are excluded from sync and JSON exports.'
   function status(label){
     chip.lastChild.textContent=label
     const line=q('#gs-state')
@@ -167,6 +167,7 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
               // Restore the verified cloud copy before retiring guest data.
               await receive(copy)
               if(localStorage.getItem(guest)===original){
+                await window.localDocs.moveGuest(data,guest,store)
                 localStorage.removeItem(guest)
                 await travelPhotos.discard(data.trips,data.travelPortraits)
               }

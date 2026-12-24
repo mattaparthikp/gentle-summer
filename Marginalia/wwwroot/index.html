@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="finance-studio.css">
 <link rel="stylesheet" href="experiences.css">
 <link rel="stylesheet" href="voucher-wallet.css">
+<link rel="stylesheet" href="local-documents.css">
 </head>
 <body>
 <header class="mast">
@@ -35,7 +36,7 @@
   <button id="themeBtn">Dark mode</button>
 
   <h3>Your data</h3>
-  <p>Trips, finances, experiences, vouchers and photos stay on this device. A backup includes your entire Gentle Summer notebook.</p>
+  <p>Trips, finances, experiences, vouchers and photos stay on this device. JSON backups exclude local documents and receipts.</p>
   <button id="exportBtn">Export JSON</button>
   <label>Import JSON<input type="file" id="importInput" accept="application/json,.json"></label>
   <a href="#/travel/journal">Trip photo archive</a>
@@ -48,6 +49,7 @@
 <script src="travel-art.js"></script>
 <script src="drift.js"></script>
 <script src="travel-costs.js"></script>
+<script src="local-documents.js"></script>
 <script src="travel.js"></script>
 <script src="summer-controls.js"></script>
 <script src="money.js"></script>
