@@ -2,6 +2,14 @@
 
 **Accounts and sync** on `feature/google-sync`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON before clearing site data.
 
+## Accounts v2.0.6
+
+Published source `e44e10f` on `feature/google-sync` via Pages `e506270`. All 39 HTTPS responses matched the build. Chromium verified the account sheet, disabled-provider handling, guest ledger and offline reload using a test-only certificate bypass due to cloud browser trust errors. Travel, Finance and local cloud tests passed, including an offline v2.0.5 upgrade.
+
+- Project `orbqgpylhjfwdtwatniw` in the separate organization is healthy. Migration `private_notebooks_and_shared_itineraries` is installed. Anonymous RPC returned 401. A transaction rolled back after testing access isolation, stale writes and viewer restrictions with two temporary users. Private tables intentionally deny direct access. Authenticated RPCs enforce permissions.
+- At release, Google was disabled. Follow [provider setup](cloud/README.md). No rebuild is needed when the correct provider and redirects are configured. Verify the real Google round trip, migration from guest and clean-profile restore before clearing local records. Use the phone containing the old records for the first sign-in.
+- Release builds need production GS_SUPABASE_URL and GS_PUBLISHABLE_KEY. Use the publishable key from the project connector. Do not publish the test fixture or any secrets.
+
 ## Finance v2.0.5
 
 Source `b72cf4e`, Pages `7ebffab`. All 38 live responses matched. Both suites passed. New movie tickets belong to Travel. Ledger offers Expense, Income and Transfer, preserves edits for v2.0.4 tickets, and links trip payments back to Travel. Wishlist progress uses a sun marker.
