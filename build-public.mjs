@@ -1,3 +1,4 @@
+import {blogPages,travelLink,pageNames} from './blog/render.mjs'
 // Build only the browser client. No database, exports, appsettings or server files.
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -39,17 +40,20 @@ const files=[...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js))(\?[^"]*)?"/g)
 assert.equal(files.length,project?16:15,'Review the web asset list before publishing')
 const extras=['app.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 const travelMedia=['travel-source-sans-3.woff2','travel-source-sans-3-license.txt',...['coast','city','sky','hills','lake','palms','peaks','temple','falls','dusk','isle','cloud','fuji','santorini'].map(k=>'travel-'+k+'.webp')]
-const allowed=new Set([...extras,...travelMedia,'sw.js','index.html','.nojekyll',...files.map(m=>m[1])])
+const allowed=new Set([...pageNames,...extras,...travelMedia,'sw.js','index.html','.nojekyll',...files.map(m=>m[1])])
 if(existsSync(out))for(const file of readdirSync(out))assert(allowed.has(file),'Unexpected file in dist: '+file)
 mkdirSync(out,{recursive:true})
 for(const [,name,suffix=''] of files){
-  const data=name==='account.js'?accountBundle:readFileSync(join(src,name),'utf8')
+  let data=name==='account.js'?accountBundle:readFileSync(join(src,name),'utf8')
+  if(name==='travel.js')data=data.replace('/* blog-link */ null',()=>JSON.stringify(travelLink||null))
   assert(!data.includes('/api/state')&&!data.includes('Ticket Bureau'))
   const hash=createHash('sha256').update(data).digest('hex').slice(0,12)
   html=html.replace('"'+name+suffix+'"','"'+name+'?v='+hash+'"')
   writeFileSync(join(out,name),data)
 }
-const label=release || 'Preview '+createHash('sha256').update(html).digest('hex').slice(0,7)
+const pages=blogPages(html)
+for(const [file,page] of Object.entries(pages))writeFileSync(join(out,file),page)
+const label=release || 'Preview '+createHash('sha256').update(html).update(JSON.stringify(pages)).digest('hex').slice(0,7)
 const slot='<small class="app-version">Dev</small>'
 assert.equal(html.split(slot).length,2,'Expected one version label in Settings')
 html=html.replaceAll(slot,`<small class="app-version">${label}</small>`)
@@ -58,10 +62,10 @@ writeFileSync(join(out,'index.html'),html)
 for(const asset of extras)writeFileSync(join(out,asset),readFileSync(join(root,'pwa',asset)))
 for(const asset of travelMedia)writeFileSync(join(out,asset),readFileSync(join(src,asset)))
 const worker=readFileSync(join(root,'pwa','worker.js'),'utf8')
-const precache=['index.html',...extras,...travelMedia,...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js)\?v=\w+)"/g)].map(x=>typeof x==='string'?x:x[1])
-assert.equal(precache.length,1+extras.length+travelMedia.length+files.length)
+const precache=['index.html',...pageNames,...extras,...travelMedia,...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js)\?v=\w+)"/g)].map(x=>typeof x==='string'?x:x[1])
+assert.equal(precache.length,1+pageNames.length+extras.length+travelMedia.length+files.length)
 const digest=createHash('sha256').update(worker).update(html)
-for(const asset of [...extras,...travelMedia])digest.update(readFileSync(join(out,asset)))
+for(const asset of [...pageNames,...extras,...travelMedia])digest.update(readFileSync(join(out,asset)))
 const version=digest.digest('hex').slice(0,16)
 writeFileSync(join(out,'sw.js'),`const VERSION='${version}', FILES=${JSON.stringify(precache)};\n`+worker)
 writeFileSync(join(out,'.nojekyll'),'')

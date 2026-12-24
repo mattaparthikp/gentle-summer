@@ -48,3 +48,6 @@
 
 !/cloud/
 !/verify-cloud.mjs
+
+!/blog/
+!/verify-blog.mjs

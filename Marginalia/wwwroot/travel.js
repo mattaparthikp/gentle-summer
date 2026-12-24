@@ -41,6 +41,8 @@ const quickActions=()=>`<div class="tr-shortcuts" role="group" aria-label="Add t
     return `<button data-add-stop="${k}" aria-label="Add ${label.toLowerCase()}">${sketch(k)}<span>${icon('plus')}${label}</span></button>`;
   }).join('')}</div>`;
 
+const blogLink=/* blog-link */ null;
+const travelTip=()=>blogLink?`<a class="travel-tip" href="${blogLink.href}">${icon('ride')}<span>${blogLink.text.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>${icon('next')}</a>`:'';
 const positive=n=>n>0&&Number.isSafeInteger(Math.round(n*100));
 const cents=n=>Math.round((+n||0)*100);
 const text=val=>String(val||'').trim();
@@ -218,7 +220,7 @@ window.mountTravel=function(ctx,id,tab){
       return heading('You have '+count,title+(count===1?' trip':' trips'))+`<div class="postcards">
         ${count?upcoming.map(card).join(''):`<button data-trip class="tr-ticket">${print({cover:'Fuji'})}
         <span class="caption">Plan your next trip<small>Choose a destination</small></span><span class="view">Create</span></button>`}
-        </div>`;
+        </div>${travelTip()}`;
     }
     if(id==='friends')return friendsPage();
     const result=id==='saved'?allTrips.filter(t=>t.favourite):id==='past'?allTrips.filter(finished).reverse():allTrips;
@@ -428,7 +430,7 @@ window.mountTravel=function(ctx,id,tab){
         ${panel('place','Places to visit','Add place')}</div>
         ${quickActions()}
         <a class="tr-summary" href="${tripLink(trip)}/costs"><span>Paid <b>${fmt(paid)}</b></span><span>Estimated <b>${fmt(estimated)}</b></span>
-        ${trip.budget?`<span>Budget <b>${fmt(trip.budget)}</b></span>`:''}${icon('next')}</a>`}</div>`;
+        ${trip.budget?`<span>Budget <b>${fmt(trip.budget)}</b></span>`:''}${icon('next')}</a>${travelTip()}`}</div>`;
   }
 
   // Preview the same crop and overlay that will be saved to the trip.

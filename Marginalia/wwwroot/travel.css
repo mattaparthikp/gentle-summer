@@ -86,3 +86,17 @@ dialog footer button{min-height:44px}
  @keyframes rise{from{opacity:.3;transform:translateY(60px)}to{opacity:1;transform:none}}
  .split-fields,.tr-payment{animation:slide-up .22s}
 }
+
+/* Keep the close mark consistent across text and SVG buttons. */
+body dialog.tr-sheet button[aria-label="Close"],body .summer-picker header button[aria-label="Cancel"]{
+  flex:none;min-width:44px;min-height:44px;font-size:0;position:relative
+}
+body dialog.tr-sheet button[aria-label="Close"] svg,body .summer-picker header button[aria-label="Cancel"] svg{display:none}
+body dialog.tr-sheet button[aria-label="Close"]:before,body .summer-picker header button[aria-label="Cancel"]:before{
+  content:"";width:18px;height:18px;transform:rotate(45deg);
+  background:linear-gradient(currentColor,currentColor) center/100% 1.7px no-repeat,linear-gradient(currentColor,currentColor) center/1.7px 100% no-repeat
+}
+.tr-page .travel-tip{display:flex;gap:8px;min-height:44px;font-size:13px;color:var(--muted);margin-top:8px;justify-content:flex-start;line-height:1.25}
+.tr-page .travel-tip svg{width:16px;height:16px;color:var(--sun)}
+.tr-page .travel-tip svg:last-child{width:14px;margin-left:auto;color:var(--muted)}
+.tr-page .travel-tip:hover{color:var(--sun)}

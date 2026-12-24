@@ -1,0 +1,25 @@
+[
+  {
+    "slug": "zingbus",
+    "type": "Referral",
+    "topics": ["Travel", "Bus tickets"],
+    "title": "How to claim your 30% zingbus coupon",
+    "summary": "New to zingbus? Enter the code when you sign up to get a 30% discount coupon. We get one too.",
+    "linkText": "New to zingbus? How to get 30% off",
+    "checked": "2026-12-24",
+    "art": "bus",
+    "code": "Yd4DpDsSsUPBRph",
+    "benefit": "You get a 30% discount coupon when zingbus accepts the referral.",
+    "disclosure": "We also get a 30% discount coupon when you use our code.",
+    "steps": [
+      ["Copy the referral code", "Keep it handy before you create your zingbus account."],
+      ["Sign up in the zingbus app", "Enter the code in the referral field during sign-up. If you already have an account, check the offers in your app instead."],
+      ["Check the fare before you pay", "Choose your bus and seat, then apply the coupon at checkout. Compare the final price with any other offer available for your trip."]
+    ],
+    "note": "Check the coupon in the app for eligible routes, expiry and any maximum discount.",
+    "sources": [
+      ["Google Play", "https://play.google.com/store/apps/details?id=com.zingbusbtoc.zingbus&hl=en_IN"],
+      ["App Store", "https://apps.apple.com/in/app/zingbus-book-bus-ticket-online/id1600049529"]
+    ]
+  }
+]
