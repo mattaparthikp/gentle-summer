@@ -1,5 +1,10 @@
 # Gentle Summer · continuation guide
 
+
+## Travel v2.0.3
+
+Published source `03aacb0` via Pages `09ff46b`. The 34 public responses matched local files. Chromium with test certificate bypass reported v2.0.3 and reloaded offline. `summer-controls.js` enhances date, time and select inputs in the active forms. Retain the native field for validation and dispatch input and change on selection.
+
 ## Travel refinement on redesign/drifted
 
 Published v2.0.2 from source `0f3c6e2` via Pages `dc799c3`. All 32 HTTPS responses matched the build with curl. Mobile Chromium confirmed Settings and offline reload with certificate checks bypassed in the test browser due to local trust errors. Cache `gentle-summer-shell-c89834e37e527383`. Keep the Gentle Summer masthead and right-aligned section label. The dock has Home, Trip and Friends. Each trip has Plan, Timeline, Friends and Trip costs. The old Memo link is gone. Keep the photo archive under Trip → Settings and the day cameras on Timeline.
