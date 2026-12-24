@@ -10,9 +10,9 @@
  background:url(travel-cloud.webp) center top / 100% 100% no-repeat;
  transform:translateY(21%);mask-image:linear-gradient(transparent,#000 25%)
 }
-.welcome h1{font-size:clamp(46px,13.9vw,78px);letter-spacing:-.063em;line-height:1.16;font-weight:450}
+.welcome h1{font-size:clamp(46px,13.9vw,78px);letter-spacing:-.04em;line-height:1.16;font-weight:450}
 .welcome p{font-size:clamp(15px,4.05vw,20px);line-height:1.32;margin-top:7px;letter-spacing:-.015em;font-weight:400}
-.welcome a{background:black;color:white;width:100%;border-radius:100px;font-size:clamp(16px,4.2vw,19px);min-height:clamp(52px,6.85dvh,64px);font-weight:480}
+.welcome a{background:black;color:white;width:100%;border-radius:var(--control);font-size:clamp(16px,4.2vw,19px);min-height:clamp(52px,6.85dvh,64px);font-weight:480}
 @media(min-aspect-ratio:3/4){
  .welcome{padding-inline:max(7vw,calc(50vw - 460px));background:#a5a5aa}
  .welcome:before{background-size:cover;background-position:center 33%;transform:none;mask-image:none}
@@ -23,7 +23,7 @@
 .postcards{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr))}
 .tr-ticket,.spread{
  display:flex;position:relative;isolation:isolate;overflow:hidden;background:#787572;color:white;
- text-align:left;width:100%;border-radius:clamp(20px,6vw,27px)
+ text-align:left;width:100%;border-radius:var(--card)
 }
 .tr-ticket{
  aspect-ratio:.91;min-height:275px;align-items:flex-end;justify-content:space-between;
@@ -34,13 +34,13 @@
 .tr-ticket small{font-size:14px;margin-top:2px;color:#fff;opacity:.78}
 .tr-ticket .location{position:absolute;top:17px;right:20px;text-align:right;max-width:52%;text-shadow:0 1px 6px #302f3980}
 .location small{margin-top:0;opacity:.96}
-.view{font-size:14px;background:white;color:#141313;padding:4px 13px;border-radius:30px;flex:none;align-self:flex-end;margin-bottom:4px;font-weight:520}
+.view{font-size:14px;background:white;color:#141313;padding:4px 13px;border-radius:var(--control);flex:none;align-self:flex-end;margin-bottom:4px;font-weight:520}
 .portraits{position:absolute;top:21px;left:20px;display:flex}
 .portraits i,.friend i{overflow:hidden;display:grid;place-items:center;width:38px;height:38px;background:#425853;color:white;border:1.5px solid #fff;border-radius:50%;font-size:15px;font-style:normal}
 .portraits i+i{margin-left:-13px;background:#ae6b55}
 .portraits i:nth-child(3){background:#555c73}
 .tr-browse,.dr-journal{--margin:calc(var(--pad) * .73);padding-inline:var(--margin);padding-top:calc(var(--top) + 9px)}
-.spread{flex-direction:column;justify-content:space-between;aspect-ratio:2.08;padding:clamp(17px,4.8vw,28px) clamp(20px,5.3vw,30px);border-radius:20px;min-height:148px}
+.spread{flex-direction:column;justify-content:space-between;aspect-ratio:2.08;padding:clamp(17px,4.8vw,28px) clamp(20px,5.3vw,30px);border-radius:var(--card);min-height:148px}
 .spread img{object-position:center 57%}
 .spread:before{content:'';z-index:-1;background:linear-gradient(96deg,#101322b8,#190e0c57)}
 .spread h1{font-size:clamp(16px,4.4vw,20px);line-height:1.35;letter-spacing:-.01em;font-weight:400}
@@ -53,7 +53,7 @@
 .stories p{font-size:14px;line-height:1.34;letter-spacing:-.01em;color:var(--muted);margin-top:10px}
 .story p{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:pre-line}
 .prints{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;gap:clamp(23px,6.9vw,32px);margin:2px calc(-1 * var(--margin)) -22px;padding:18px var(--margin) 28px;scroll-padding-inline:var(--margin)}
-.print{display:block;flex:none;width:clamp(128px,35.3vw,184px);aspect-ratio:.875;scroll-snap-align:start;background:white;border:4px solid white;box-shadow:0 4px 9px #30211840,0 1px 3px #38251e1a;border-radius:10px}
+.print{display:block;flex:none;width:clamp(128px,35.3vw,184px);aspect-ratio:.875;scroll-snap-align:start;background:white;border:4px solid white;box-shadow:0 4px 9px #30211840,0 1px 3px #38251e1a;border-radius:var(--card)}
 .print:nth-child(even){transform:translateY(7px) rotate(8deg)}
 .stories article:nth-child(even) .print:nth-child(odd){transform:rotate(-3deg)}
 .print img{border-radius:6px}
@@ -67,7 +67,7 @@
 .catalogue{display:grid;gap:18px}
 .catalogue>*{justify-content:flex-start;text-align:left;gap:17px;font-size:21px;letter-spacing:-.035em}
 .catalogue small{letter-spacing:normal;margin-top:4px}
-.catalogue img{height:88px;width:90px;border-radius:14px}
+.catalogue img{height:88px;width:90px;border-radius:var(--card)}
 .catalogue svg{margin-left:auto;color:var(--pale)}
 .catalogue p{color:var(--muted);font-size:15px;letter-spacing:0;margin-top:20px}
 @media(min-width:620px){
@@ -94,3 +94,18 @@
  .welcome:after{content:'';position:absolute;inset:0;z-index:-1;background:#0006}
  .tr-ticket:before{background:linear-gradient(#0009,transparent,#000c)}
 }
+.tr-home h1,.tr-browse h1,.dr-journal h2,.story span{font-size:clamp(25px,6vw,32px)}
+.tr-home h1{margin-bottom:18px}
+.tr-page.tr-browse,.tr-page.dr-journal{padding-top:12px;--margin:var(--pad)}
+.tr-browse .tools{margin:12px 0}
+.tr-ticket{min-height:232px;max-height:330px;padding:16px;font-size:15px}
+.tr-ticket small{font-size:12px}
+.catalogue>*{font-size:17px;gap:13px}
+.catalogue img{height:72px;width:72px}
+.catalogue{gap:13px}
+.catalogue small,.tr-filters a,.topline button{font-size:12px}
+.stories{gap:24px;padding-top:21px}
+.stories p{font-size:12px}
+.welcome h1{font-size:clamp(42px,11.6vw,68px)}
+.welcome p{font-size:14px}
+.welcome a{min-height:49px;font-size:15px}

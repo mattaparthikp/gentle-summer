@@ -1,9 +1,12 @@
 // Travel and its ledger entries share the same local document.
 (() => {
 'use strict';
-const kinds={place:'Place',hotel:'Stay',ride:'Transport',movie:'Movie',food:'Meal',activity:'Activity'};
+const kinds={place:'Place',hotel:'Stay',ride:'Transport',movie:'Movie',food:'Meal',activity:'Activity',expense:'Expense'};
 const {covers,ideas}=window.travelArt;
 const paths={
+ camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ route:'M5 6a2 2 0 1 1 4 0 2 2 0 1 1-4 0M7 8v4h10v4m-2 2a2 2 0 1 1 4 0 2 2 0 1 1-4 0',
+ expense:'M5 3l3 2 4-2 4 2 3-2v18l-4-2-3 2-4-2-3 2zM9 9h6m-6 5h4',
  heart:'M20.7 4.9a5.65 5.65 0 0 0-8 0l-.7.8-.7-.8a5.65 5.65 0 0 0-8 8L12 21l8.7-8.1a5.65 5.65 0 0 0 0-8Z',
  plane:'m3 12 7-3 1-6a1 1 0 0 1 2 0l1 6 7 3v2l-7-1-1 5 3 2v1l-4-1-4 1v-1l3-2-1-5-7 1Z',
  plus:'M12 5v14M5 12h14',back:'m11 5-7 7 7 7M4 12h16',next:'m9 5 7 7-7 7',close:'M6 6l12 12M6 18 18 6',
@@ -19,6 +22,24 @@ const paths={
  days:'M7 7v10M5 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 5h7m-7 14h7m-7-7h4',
 };
 const icon=k=>`<svg class="tr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+// Miniatures share the rising sun from the Gentle Summer wordmark.
+const sketches={
+  movie:`<circle cx="39" cy="12" r="9"/>
+    <path d="M3 30h49M13 15l25-7-1-5-25 7zM13 15h26v15H13zM17 9l4 4m3-6 4 4m3-6 4 4M13 19h26m-20-4-3 4m10-4-3 4m10-4-3 4M24 22l5 2.5-5 2.5z"/>
+    <path d="M7 18v5m-2.5-2.5h5M46 23v4m-2-2h4"/> `,
+  food:`<circle cx="20" cy="14" r="10"/>
+    <path d="M5 30h46m-28 0v-3m10 3v-3M11 15h34c-2 8-8 13-17 13S13 23 11 15zM13 19h30m-25 3q2 2 5 3M30 15L45 2M35 15l14-8M19 12c3-4-3-5 0-9m5 9c3-3-2-4 0-7"/>
+    <path d="M7 9v4M5 11h4"/> `,
+  activity:`<circle cx="36" cy="11" r="9"/>
+    <path d="M2 30h52M6 27 22 6l13 17m-21-6 6-2 3 3 3-4 4 2m-2 14 12-15 11 15M10 30l6-8m20-2 4 1 2-2m-23 3-4 5M4 9q3-1 5 2 1-3 5-3M13 4q2 0 3 1 1-2 3-2"/> `
+};
+const sketch=k=>`<svg class="miniature" viewBox="0 0 56 34" aria-hidden="true">${sketches[k]}</svg>`;
+const quickActions=()=>`<div class="tr-shortcuts" role="group" aria-label="Add to trip">
+  ${Object.keys(sketches).map(k=>{
+    const label=k==='movie'?'Movie ticket':kinds[k];
+    return `<button data-add-stop="${k}" aria-label="Add ${label.toLowerCase()}">${sketch(k)}<span>${icon('plus')}${label}</span></button>`;
+  }).join('')}</div>`;
+
 const positive=n=>n>0&&Number.isSafeInteger(Math.round(n*100));
 const cents=n=>Math.round((+n||0)*100);
 const text=val=>String(val||'').trim();
@@ -65,7 +86,7 @@ async function lookup(q){
 function events(plans){
   const points=[];
   for(const p of plans){
-    if(!p.day)continue;
+    if(!p.day||p.kind==='expense')continue;
     const hotel=p.kind==='hotel', ride=p.kind==='ride';
     const add=(suffix,day,time,place,label,pin)=>points.push({
       id:p.id+suffix,day,time,place,label,pin,plan:p,suffix,
@@ -104,8 +125,9 @@ window.mountTravel=function(ctx,id,tab){
   const currency=esc(db.settings.currency==='INR'?'₹':db.settings.currency);
   // The original Rail postcards become mountain landscapes.
   const coverOf=t=>covers.includes(t.cover)?t.cover:t.cover==='Rail'?'Peaks':'Lake';
-  const custom=t=>t.coverPhoto&&t.journal?.some(n=>n.photos.includes(t.coverPhoto));
-  const print=t=>`<img class="tr-print" alt="" ${custom(t)?'data-photo="'+esc(t.coverPhoto)+'"':''} src="travel-${coverOf(t).toLowerCase()}.webp">`;
+  const journalCover=t=>t.coverPhoto&&t.journal?.some(n=>n.photos.includes(t.coverPhoto));
+  const custom=t=>t.upload||journalCover(t);
+  const print=t=>`<img class="tr-print" alt="" style="object-position:50% ${Number(t.position??50)}%;filter:brightness(${100-Number(t.shade??0)}%)" ${custom(t)?'data-photo="'+esc(t.upload||t.coverPhoto)+'"':''} src="travel-${coverOf(t).toLowerCase()}.webp">`;
   const opt=(v,label,sel)=>option(v,label,sel,esc);
   const input=(title,name,value='',type='text',attrs='')=>`<label>${title}<input class="pk-native" type="${type}" name="${name}" value="${esc(value)}" ${attrs}></label>`;
   const select=(title,name,opts)=>`<label>${title}<select class="pk-native" name="${name}">${opts}</select></label>`;
@@ -113,15 +135,19 @@ window.mountTravel=function(ctx,id,tab){
     Array.from({length:daysOf(trip)},(_,i)=>opt(i+1,dayName(trip,i+1),n)).join(''));
   const add=(kind,label,day='')=>`<button type="button" data-add-stop="${kind}" data-day="${day}" class="tr-add">${icon('plus')}${label}</button>`;
   const planURL=trip&&tripLink(trip)+'/plan';
+  const isPaid=travelCosts.paid;
+  const person=name=>esc(name||'You');
+  const badge=k=>`<span class="badge">${icon(k)}</span>`;
   const totals=list=>({
-    paid:list.reduce((s,p)=>s+(p.txId?cents(p.amount):0),0)/100,
-    estimated:list.reduce((s,p)=>s+(!p.txId?cents(p.amount):0),0)/100
+    paid:list.reduce((s,p)=>s+(isPaid(p)?cents(p.amount):0),0)/100,
+    estimated:list.reduce((s,p)=>s+(!isPaid(p)?cents(p.amount):0),0)/100
   });
   const photos=window.travelPhotos;
   const journal=id==='journal';
   const memories=t=>t.journal||[];
   const thumbnail=src=>`<img alt="Travel photo" loading="lazy" data-photo="${esc(src)}">`;
-  const people=t=>[...new Set(text(t.companions).split(',').map(text).filter(Boolean))];
+  const people=travelCosts.people;
+  const group=['',...(trip?people(trip):[])];
   const allTrips=[...db.trips].sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
   const finished=t=>t.status==='Past'||(t.due&&dateAt(t,daysOf(t))<today());
   const upcoming=allTrips.filter(t=>!finished(t));
@@ -224,6 +250,8 @@ window.mountTravel=function(ctx,id,tab){
     form.onsubmit=e=>{
       e.preventDefault();
       const t=current();
+      const issue=rosterError(t,people({companions:form.elements.companions.value}));
+      if(issue)return error(issue);
       commit(()=>db.trips=db.trips.map(x=>x===t?{...x,companions:form.elements.companions.value.trim()}:x));
     };
   }
@@ -231,46 +259,118 @@ window.mountTravel=function(ctx,id,tab){
     const year=today().slice(0,4);
     const count=allTrips.filter(t=>finished(t)&&dateAt(t,daysOf(t)).startsWith(year)).length;
     const entries=allTrips.flatMap(t=>memories(t).map(n=>({t,n}))).sort((a,b)=>b.n.created-a.n.created);
-    const note=`<button data-post class="action">${icon('edit')} Write a memo</button>`;
+    const note=`<button data-post class="action">${icon('edit')} Add photos or note</button>`;
     return spread('santorini','Trips completed<br>this year',count)+`<div class="stories">
       ${entries.map(({t,n})=>`<article>
         <button class="story" data-post="${esc(n.id)}" aria-label="Edit memory for ${esc(tripName(t))}, day ${n.day}">
           <span>${esc(tripName(t))}</span><p>${esc(n.text||dayName(t,n.day))}</p>
         </button>
         ${n.photos.length?`<div class="prints">${n.photos.map((src,i)=>`<button class="print" data-view-photo="${esc(n.id)}" data-index="${i}" aria-label="View photo ${i+1}">${thumbnail(src)}</button>`).join('')}</div>`:''}</article>`).join('')||
-        `<article><h2>Your first memo</h2><p>${allTrips.length?'Add a story or a photo from a day on your trip.':'Create a trip to start collecting stories and photos.'}</p></article>`}
+        `<article><h2>Trip photos</h2><p>${allTrips.length?'Add a story or a photo from a day on your trip.':'Create a trip to start collecting stories and photos.'}</p></article>`}
       ${allTrips.length?note:create}</div>`;
   }
+  function rosterError(t,names){
+    const seen=new Set();
+    for(const name of names){
+      if(['you','me'].includes(key(name))||seen.has(key(name)))return 'Use distinct names for friends. You are included automatically.';
+      seen.add(key(name));
+    }
+    for(const p of forTrip(t)){
+      const missing=[p.payer,...(p.split||[])].find(name=>name&&!names.includes(name));
+      if(missing)return 'Edit '+p.name+' before removing '+missing+' from this trip.';
+    }
+  }
+  function changeFriends(names){
+    const errorText=rosterError(trip,names);
+    if(errorText)return error(errorText);
+    return commit(()=>db.trips=db.trips.map(t=>t===trip?{...trip,companions:names.join(', ')}:t));
+  }
+  function addFriend(){
+    const others=[...new Set(allTrips.flatMap(people))].filter(name=>!group.includes(name));
+    const form=show('Add friend',input('Name','friend','','text','maxlength="60" required autofocus placeholder="Friend’s name"')+
+      (others.length?`<div class="chips">${others.map(name=>`<button type="button" data-pick="${esc(name)}">${esc(name)}</button>`).join('')}</div>`:'')+
+      '<small>Expenses shared with everyone will be recalculated for the new group.</small>','Add to trip');
+    form.onclick=e=>{
+      const choice=e.target.closest('[data-pick]');
+      if(choice)form.elements.friend.value=choice.dataset.pick;
+    };
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const name=text(form.elements.friend.value);
+      if(!name||name.includes(','))return error('Enter one name without commas.');
+      if(changeFriends([...group.slice(1),name]))toast('Friend added');
+    };
+  }
+  function removeFriend(name){
+    const names=group.slice(1).filter(x=>x!==name);
+    const form=show('Remove '+esc(name)+'?', '<p>Expenses shared with everyone will be recalculated for the remaining group.</p>','Remove friend');
+    form.onsubmit=e=>{e.preventDefault();changeFriends(names)};
+  }
+  function tripFriends(){
+    return `<section class="crew"><header><h2>Travellers · ${group.length}</h2>
+      <button data-add-friend>${icon('plus')}Add friend</button></header>
+      ${group.map(name=>`<div class="member">
+        ${name?`<button data-portrait="${esc(name)}">${face(name)}<span>${esc(name)}<small>${portraitOf(name)?'Change':'Add'} photo</small></span></button>
+          <button data-remove-friend="${esc(name)}" aria-label="Remove ${esc(name)}">${icon('close')}</button>`:
+          '<span><i>Y</i>You</span>'}</div>`).join('')}
+      <p>“Everyone” splits update when the group changes. Custom splits stay fixed.</p>
+      <a class="action" href="${tripLink(trip)}/costs">View trip costs ${icon('next')}</a></section>`;
+  }
+  function costs(){
+    const {total,estimated,rows,transfers}=travelCosts.calculate(plans,group);
+    const me=rows[0];
+    const money=n=>fmt(n/100);
+    const entries=plans.filter(p=>p.amount).sort((a,b)=>(a.day||999)-(b.day||999));
+    const budget=cents(trip.budget);
+    const portion=total?100*me.paid/total:0;
+    return `<div class="cost-layout">
+      <section class="ledger">
+        <header><div>Trip total<strong>${money(total)}</strong></div>
+        <button class="action" data-add-stop="expense">${icon('plus')} Expense</button></header>
+        <div class="paid-track" style="--part:${portion}%;${total?'':'background:var(--rule)'}"></div>
+        <div class="paid-legend"><span>You paid <b>${money(me.paid)}</b></span><span>Friends paid <b>${money(total-me.paid)}</b></span></div>
+        ${budget||estimated?`<small>${join([budget?money(Math.abs(budget-total))+(budget<total?' over budget':' left in budget'):'',estimated?money(estimated)+' estimated':''])}</small>`:''}
+      </section>
+      <section class="balance"><h2>${me.net===0?'You’re settled':(me.net>0?'You get back ':'You owe ')+money(Math.abs(me.net))}</h2>
+        <small>Your share · ${money(me.share)}</small>
+        ${transfers.map(t=>`<div><span>${person(t.from)} ${t.from?'pays':'pay'} ${t.to?person(t.to):'you'}</span><b>${money(t.amount)}</b></div>`).join('')}
+        ${group.length===1?`<a href="${tripLink(trip)}/friends">Add friends to split expenses ${icon('next')}</a>`:''}
+      </section>
+      <section class="shares"><header><h2>Breakdown</h2><span>Paid</span><span>Share</span></header>
+        ${rows.map(r=>`<div><span>${person(r.name)}</span><b>${money(r.paid)}</b><b>${money(r.share)}</b></div>`).join('')}
+      </section>
+      <section class="receipts"><h2>Expenses</h2>
+        ${entries.map(p=>`<button data-edit="${esc(p.id)}" data-tone="${kindOf(p)}">${badge(kindOf(p))}
+        <span>${esc(p.name)}<small>${esc(dayName(trip,p.day))} · ${isPaid(p)?'Paid by '+person(p.payer):'Estimate'}</small></span><b>${fmt(p.amount)}</b>${icon('next')}</button>`).join('')||'<p>Paid plans and estimates will appear here.</p>'}
+      </section></div>`;
+  }
   function daily(day){
-    return `<button class="dr-write" data-post data-day="${day}">${icon('edit')}Write a memo</button>`+
-      memories(trip).filter(n=>n.day===day).map(n=>`<button class="dr-note" data-post="${esc(n.id)}">
+    return memories(trip).filter(n=>n.day===day).map(n=>`<button class="dr-note" data-post="${esc(n.id)}">
       ${n.photos.length?thumbnail(n.photos[0]):icon('edit')}<span>${esc(n.text||'Photo memory')}</span>${icon('next')}</button>`).join('');
   }
   function entry(p,event){
     const k=kindOf(p),end=event?.suffix;
-    const time=event?event.time:p.time;
     const title=event&&k==='ride'?event.place:p.name;
     const tag=p.tab&&!p.kind?({pack:'Packing',packing:'Packing',spend:'Cost',story:'Note'}[p.tab]||'Earlier plan'):'';
     const day=p.day?'Day '+p.day+(p.endDay>p.day?'–'+p.endDay:''):'Unscheduled';
-    const when=event?event.label:join([day,[time,p.endTime].filter(Boolean).join(' – ')]);
+    const when=event?event.label:join([day,[p.time,p.endTime].filter(Boolean).join(' – ')]);
     const route=k==='ride'&&!event?p.venue+' → '+p.to:'';
     const detail=join([when,tag,k==='ride'?(event?p.name:''):p.venue,p.seat,p.ref,p.address,p.notes]);
-    return `<div class="tr-row ${p.done?'tr-done':''}">
-      <button data-edit="${esc(p.id)}">${event?`<span class="tr-time-label">${time||'—'}</span>`:''}
+    return `<div class="tr-row ${p.done?'tr-done':''}" data-tone="${k}">
+      <button data-edit="${esc(p.id)}">${event?`<span class="tr-time-label">${esc(event.time)||'—'}</span>`:badge(k)}
       <span class="tr-info"><strong>${esc(title)}</strong><small>${esc(detail)}</small>${route?`<small>${esc(route)}</small>`:''}</span>
-      ${p.amount&&!end?`<span class="tr-price">${fmt(p.amount)}<small>${p.txId?'Paid':'Est.'}</small></span>`:''}${end?icon('next'):''}</button>
+      ${p.amount&&!end?`<span class="tr-price">${fmt(p.amount)}<small>${isPaid(p)?(p.payer?esc(p.payer):'Paid'):'Est.'}</small></span>`:''}${end?icon('next'):''}</button>
       ${end?'':`<button class="tr-check" data-done="${esc(p.id)}" aria-label="Mark ${esc(p.name)} ${p.done?'planned':'done'}" aria-pressed="${!!p.done}">${icon('check')}</button>`}
     </div>`;
   }
   function panel(kind,title,button){
-    const list=plans.filter(p=>kind==='place'?!['hotel','ride'].includes(p.kind):p.kind===kind)
+    const list=plans.filter(p=>kind==='place'?!['hotel','ride','expense'].includes(p.kind):p.kind===kind)
       .sort((a,b)=>(a.day||Infinity)-(b.day||Infinity)||(a.time||'24:00').localeCompare(b.time||'24:00'));
-    return `<section class="tr-section"><header><h2>${title}</h2>${add(kind,button)}</header>
-      ${list.length?list.map(p=>entry(p)).join(''):`<button class="tr-empty" data-add-stop="${kind}">${{
-        hotel:'Hotel, check-in and check-out',ride:'Flight, train, bus or ride',place:'Sight, meal, movie or activity'
-      }[kind]}</button>`}</section>`;
+    const hint={hotel:'Hotels and check-in times',ride:'Flights, trains and rides',place:'Sights, food and experiences'}[kind];
+    return `<section class="tr-section" data-tone="${kind}">
+      <header>${badge(kind)}<div><h2>${title}${list.length?` <span>${list.length}</span>`:''}</h2>${list.length?'':`<small>${hint}</small>`}</div>${add(kind,button)}</header>
+      ${list.map(p=>entry(p)).join('')}</section>`;
   }
-
   function jumpMenu(){
     const form=show('Jump to day',`<div class="tr-jump">${Array.from({length:daysOf(trip)},(_,i)=>{
       const stops=points.filter(pt=>pt.day===i+1).length;
@@ -292,35 +392,85 @@ window.mountTravel=function(ctx,id,tab){
     for(const [i,event] of points.entries()){
       const segment=previous&&leg(trip,previous,event);
       const connector=previous?`<button class="tr-leg" data-leg="${i}" aria-label="Distance from ${esc(previous.place)} to ${esc(event.place)}">
-        ${segment?distance(segment.km)+' · '+segment.source:'+ Distance'}</button>`:'';
-      byDay.set(event.day,(byDay.get(event.day)||'')+connector+`<div class="tr-marker">${entry(event.plan,event)}</div>`);
+        ${icon('route')}${segment?distance(segment.km)+' · '+segment.source:'+ Distance'}</button>`:'';
+      const kind=kindOf(event.plan);
+      byDay.set(event.day,(byDay.get(event.day)||'')+connector+`<div class="tr-marker" data-tone="${kind}">${badge(kind)}${entry(event.plan,event)}</div>`);
       previous=event;
     }
-    const later=plans.filter(p=>!p.day);
-    return `<div class="tr-road">${Array.from({length:daysOf(trip)},(_,i)=>`<section id="tr-day-${i+1}">
-      <header><h2>${daysOf(trip)>1?`<button data-day-menu aria-label="Day ${i+1}, jump to day">Day ${i+1}${icon('next')}</button>`:'Day 1'}</h2><small>${trip.due?pretty(dateAt(trip,i+1),false,true):''}</small>${add('place','Add stop',i+1)}</header>
-      ${byDay.get(i+1)||'<div class="tr-open">Open day</div>'}${daily(i+1)}</section>`).join('')}</div>
+    const later=plans.filter(p=>!p.day&&p.kind!=='expense');
+    return `<div class="tr-road">${Array.from({length:daysOf(trip)},(_,i)=>{
+      const day=i+1,iso=dateAt(trip,day);
+      return `<section id="tr-day-${day}" class="${iso===today()?'current-day':''}">
+      <header><h2><button data-day-menu aria-label="Day ${day}, jump to day"><b>${String(day).padStart(2,'0')}</b>Day ${day}${icon('next')}</button></h2>
+        <small>${iso===today()?'Today':iso?pretty(iso,false,true):''}</small>
+        <button class="dr-write" data-post data-day="${day}" aria-label="Add photos or note on day ${day}">${icon('camera')}</button>${add('place','Add stop',day)}</header>
+      ${byDay.get(day)||'<div class="tr-open">Open day</div>'}${daily(day)}</section>`;
+    }).join('')}</div>
       ${later.length?`<section class="tr-section"><header><h2>Unscheduled</h2></header>${later.map(p=>entry(p)).join('')}</section>`:''}`;
   }
   function detail(){
     const {paid,estimated}=totals(plans);
-    const meta=join([duration(trip),span(trip)]);
-    const heart=`<button data-favourite="${esc(trip.id)}" aria-pressed="${!!trip.favourite}" aria-label="Save to favourites">${icon('heart')}</button>`;
-    return `<div class="tr-top"><a href="#/travel/trips">${icon('back')} Trips</a>${heart}<button data-trip>Edit</button></div>
+    const active=timeline?'days':['friends','costs'].includes(tab)?tab:'plan';
+    const tabs={plan:'Plan',days:'Timeline',friends:'Friends',costs:'Trip costs'};
+    return `<div class="tr-top"><a href="#/travel/trips">${icon('back')} Trips</a>
+        <button data-favourite="${esc(trip.id)}" aria-pressed="${!!trip.favourite}" aria-label="Save to favourites">${icon('heart')}</button>
+        <button data-trip aria-label="Edit trip">${icon('edit')}</button></div>
       <section class="tr-banner spread">${print(trip)}
-        <p>${esc(trip.country||duration(trip))}<br>${esc(trip.country?meta:span(trip))}</p>
-        <h1>${esc(tripName(trip))}</h1>
+        <button data-photo-editor aria-label="Change trip cover">${icon('camera')}</button>
+        <div><h1>${esc(tripName(trip))}</h1>
+        <p>${esc(join([trip.country,duration(trip),span(trip)]))}</p></div>
       </section>
-      <nav class="tr-tabs" aria-label="Trip views">${['plan','days'].map(k=>`<a href="${tripLink(trip)}/${k}" ${
-        (k==='days')===timeline?'aria-current="page"':''}>${k==='days'?'Timeline':'Plan'}</a>`).join('')}</nav>
-      ${timeline?road():`<div class="tr-sections">${panel('hotel','Stays','Add stay')}${panel('ride','Transport','Add ride')}
+      <nav class="tr-tabs" aria-label="Trip views">${Object.entries(tabs).map(([key,label])=>`<a href="${tripLink(trip)}/${key}" ${key===active?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+      <div class="pane">${active==='friends'?tripFriends():active==='costs'?costs():timeline?road():`
+        <div class="tr-sections">${panel('hotel','Stays','Add stay')}${panel('ride','Transport','Add ride')}
         ${panel('place','Places to visit','Add place')}</div>
-        <div class="tr-shortcuts"><button data-add-stop="movie">${icon('movie')}Movie ticket</button>
-        <button data-add-stop="food">${icon('food')}Meal</button><button data-add-stop="activity">${icon('activity')}Activity</button></div>`}
-      <footer class="tr-summary"><span>Paid <b>${fmt(paid)}</b></span><span>Estimated <b>${fmt(estimated)}</b></span>
-        ${trip.budget?`<span>Budget <b>${fmt(trip.budget)}</b></span>`:''}</footer>`;
+        ${quickActions()}
+        <a class="tr-summary" href="${tripLink(trip)}/costs"><span>Paid <b>${fmt(paid)}</b></span><span>Estimated <b>${fmt(estimated)}</b></span>
+        ${trip.budget?`<span>Budget <b>${fmt(trip.budget)}</b></span>`:''}${icon('next')}</a>`}</div>`;
   }
 
+  // Preview the same crop and overlay that will be saved to the trip.
+  function coverEditor(){
+    const form=show('Trip cover',`<div class="cover-preview">${print(trip)}<strong>${esc(tripName(trip))}</strong></div>
+      <label class="dr-upload">${icon('camera')} Choose a photo<input type="file" accept="image/*"></label>
+      ${input('Overlay darkness','shade',String(trip.shade??0),'range','min="0" max="70"')}
+      ${input('Vertical position','position',String(trip.position??50),'range','min="0" max="100"')}
+      ${trip.upload?'<button type="button" data-reset-cover>Restore original cover</button>':''}`,'Save cover');
+    photos.display(form);
+    const f=form.elements,photo=$('.cover-preview img'),picker=$('input[type=file]'),saveButton=$('[type=submit]');
+    let pending,reset=false;
+    const preview=()=>{
+      photo.style.objectPosition='50% '+f.position.value+'%';
+      photo.style.filter='brightness('+(100-f.shade.value)+'%)';
+    };
+    f.shade.oninput=f.position.oninput=preview;
+    if(trip.upload)$('[data-reset-cover]').onclick=()=>{
+      reset=true;pending=null;photo.src='travel-'+coverOf(trip).toLowerCase()+'.webp';
+      f.shade.value=0;f.position.value=50;preview();
+    };
+    picker.onchange=async()=>{
+      const file=picker.files[0];if(!file)return;
+      picker.disabled=saveButton.disabled=true;
+      try{pending=await photos.resize(file);photo.src=pending;reset=false;preview()}
+      catch{if(form.isConnected)error('Choose a JPEG or PNG photo.')}
+      finally{picker.disabled=saveButton.disabled=false}
+    };
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(saveButton.disabled)return;
+      const upload=pending?uid():reset?undefined:trip.upload;
+      const update={...trip,upload,shade:+f.shade.value,position:+f.position.value,coverPhoto:pending||reset?undefined:trip.coverPhoto};
+      if(pending){
+        for(const el of form.elements)el.disabled=true;
+        try{await photos.save(new Map([[upload,pending]]))}
+        catch{if(form.isConnected)error('Unable to store this cover. Check storage.');return}
+        finally{for(const el of form.elements)el.disabled=false}
+      }
+      if(!form.isConnected||!sheet.open||!commit(()=>db.trips=db.trips.map(t=>t===trip?update:t))){
+        if(pending)photos.remove([upload]);
+      }else toast('Cover updated');
+    };
+  }
   main.innerHTML=`<div class="tr-page ${trip?'tr-detail':journal?'dr-journal':id==='all'?'tr-home':'tr-browse'}">${trip?detail():journal?diary():home()}<dialog class="tr-sheet" aria-labelledby="tr-title"></dialog></div>`;
   const root=main.querySelector('.tr-page'), sheet=root.querySelector('dialog');
   photos.display(root);
@@ -330,6 +480,7 @@ window.mountTravel=function(ctx,id,tab){
   function lightbox(n,i){
     const src=n.photos[i];
     const owner=db.trips.find(t=>memories(t).includes(n));
+    delete sheet.dataset.tone;
     sheet.innerHTML=`<header><h2 id="tr-title">${i+1} of ${n.photos.length}</h2><button aria-label="Close">${icon('close')}</button></header>
       <div class="dr-full">${thumbnail(src)}</div><footer>
       <button data-step="-1" ${n.photos.length<2?'hidden':''}>Previous</button>
@@ -337,10 +488,10 @@ window.mountTravel=function(ctx,id,tab){
       <button data-step="1" ${n.photos.length<2?'hidden':''}>Next</button>
       </footer><p role="alert" hidden></p>`;
     $('[data-cover]').onclick=()=>commit(()=>{
-      db.trips=db.trips.map(t=>t===owner?{...t,coverPhoto:t.coverPhoto===src?undefined:src}:t);
+      db.trips=db.trips.map(t=>t===owner?{...t,upload:undefined,coverPhoto:t.coverPhoto===src?undefined:src}:t);
     });
     photos.display(sheet);
-    $('header button').onclick=()=>sheet.close();
+    $('header button').onclick=()=>dismiss();
     sheet.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>lightbox(n,(i+Number(b.dataset.step)+n.photos.length)%n.photos.length));
     if(!sheet.open)sheet.showModal();
   }
@@ -355,13 +506,13 @@ window.mountTravel=function(ctx,id,tab){
           photos.remove(entry.photos);
       };
     };
-    const form=show(entry?'Edit memory':'New memory',`
+    const form=show(entry?'Edit memory':'Photos & notes',`
       ${parent?`<strong>${esc(tripName(parent))}</strong>`:select('Trip','destination',db.trips.map(t=>opt(t.id,join([tripName(t),span(t)]),'')).join(''))}
       ${select('Day','day','')}
       <label>Journal<textarea name="story" rows="4" maxlength="10000" placeholder="What happened today?">${esc(entry?.text||'')}</textarea></label>
       <div class="dr-previews"></div>
       <label class="dr-upload">${icon('plus')}Add photos<input type="file" accept="image/*" multiple></label>
-      <small>Photos are saved on this device. Export JSON in More to keep a backup.</small>`,'Save memory',entry?remove:null);
+      <small>Photos are saved on this device. Export JSON in Trip settings to keep a backup.</small>`,'Save memory',entry?remove:null);
     const f=form.elements,files=$('input[type=file]'),previews=$('.dr-previews');
     const current=()=>parent||db.trips.find(t=>t.id===f.destination.value);
     function days(){
@@ -400,7 +551,7 @@ window.mountTravel=function(ctx,id,tab){
     form.onsubmit=async e=>{
       e.preventDefault();
       const t=current(),story=f.story.value.trim();
-      if(!story&&!ids.length)return error('Write a memory or add a photo first.');
+      if(!story&&!ids.length)return error('Add photos or notery or add a photo first.');
       const next={id:entry?.id||uid(),created:entry?.created||Date.now(),day:+f.day.value,text:story,photos:ids};
       busy(true);
       try{await photos.save(fresh)}
@@ -414,12 +565,18 @@ window.mountTravel=function(ctx,id,tab){
     };
   }
   const $=sel=>sheet.querySelector(sel);
+  async function dismiss(){
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)
+      await sheet.animate([{opacity:1},{opacity:0,transform:'translateY(16px)'}],{duration:130}).finished;
+    sheet.close();
+  }
   function show(title,html,submit,remove){
+    delete sheet.dataset.tone;
     sheet.innerHTML=`<header><h2 id="tr-title">${title}</h2><button type="button" aria-label="Close">${icon('close')}</button></header>
       <form autocomplete="off">${html}<p role="alert" hidden></p><footer>
       ${remove?'<button class="tr-remove" type="button">Delete</button>':''}
       <button type="submit" class="tr-primary">${submit}</button></footer></form>`;
-    $('header button').onclick=()=>sheet.close();
+    $('header button').onclick=()=>dismiss();
     if(remove)$('.tr-remove').onclick=remove;
     if(!sheet.open)sheet.showModal();
     sheet.scrollTop=0;
@@ -445,6 +602,8 @@ window.mountTravel=function(ctx,id,tab){
       db.travelPortraits=db.travelPortraits.filter(p=>current.has(p.name));
       if(save()===false)throw Error();
       if(unused.length)photos.remove(unused.map(p=>p.id));
+      const oldCovers=before.trips.filter(t=>t.upload&&db.trips.some(x=>x.id===t.id&&x.upload!==t.upload));
+      if(oldCovers.length)photos.remove(oldCovers.map(t=>t.upload));
     }catch(err){
       Object.assign(db,before);
       error('Save failed. Check your storage and try again.');
@@ -493,7 +652,7 @@ window.mountTravel=function(ctx,id,tab){
   }
   function confirmDelete(p){
     const items=p?[p]:plans;
-    const paid=totals(items).paid;
+    const paid=totals(items.filter(p=>p.txId)).paid;
     const form=show(p?'Delete entry?':'Delete trip?',`<p>${esc(p?p.name:tripName(trip))}${p?'':' and all its plans, journal entries and photos'} will be removed.
       ${paid?'This reverses '+fmt(paid)+' in Money and the linked accounts.':''} Linked cinema bookings will also be removed.</p>
       <button class="tr-cancel" type="button">Cancel</button>`,'Confirm delete');
@@ -516,7 +675,7 @@ window.mountTravel=function(ctx,id,tab){
       ${input('Destination','name',tripName(t),'text','required maxlength="100" placeholder="City or place" autofocus')}
       <div class="tr-pair">${input('Start date · optional','due',t.due,'date','min="1000-01-01" max="9998-12-31"')}
       ${input('Days','days',daysOf(t),'number','min="1" max="366" required inputmode="numeric"')}</div>
-      <fieldset class="tr-covers"><legend>Cover photo</legend>${custom(t)?`<label><input type="radio" name="cover" value="journal" checked>${print(t)}<span>Journal</span></label>`:''}${covers.map(c=>`<label><input type="radio" name="cover" value="${c}" ${!custom(t)&&coverOf(t)===c?'checked':''}>${print({cover:c})}<span>${c}</span></label>`).join('')}</fieldset>
+      <fieldset class="tr-covers"><legend>Cover photo</legend>${custom(t)?`<label><input type="radio" name="cover" value="journal" checked>${print(t)}<span>My photo</span></label>`:''}${covers.map(c=>`<label><input type="radio" name="cover" value="${c}" ${!custom(t)&&coverOf(t)===c?'checked':''}>${print({cover:c})}<span>${c}</span></label>`).join('')}</fieldset>
       <div class="tr-pair">${input('Country · optional','country',t.country)}
       ${input('Budget '+currency+' · optional','budget',t.budget||'','number','min="0" step="0.01" inputmode="decimal"')}</div>
       <details><summary>Trip name & friends</summary>
@@ -530,11 +689,14 @@ window.mountTravel=function(ctx,id,tab){
     form.onsubmit=e=>{
       e.preventDefault();
       const d=Object.fromEntries(new FormData(form));
+      const issue=rosterError(t,people(d));
+      if(issue)return error(issue);
       if(!d.name.trim())return error('Enter a destination.');
       if(memories(t).some(n=>n.day>+d.days))return error('Move later memories inside the new dates first.');
       if(plans.some(p=>p.day>+d.days||p.endDay>+d.days))return error('Move later stops inside the new dates first.');
       if(!Number.isSafeInteger(cents(d.budget)))return error('Enter a valid budget.');
       const next={...t,...d,name:d.name.trim(),place:d.name.trim(),id:t.id||uid(),days:+d.days,
+        upload:d.cover==='journal'?t.upload:undefined,
         coverPhoto:d.cover==='journal'?t.coverPhoto:undefined,
         cover:d.cover==='journal'?coverOf(t):d.cover||coverOf(t),status:d.status||'Planned',budget:+d.budget};
       commit(()=>{
@@ -607,6 +769,12 @@ window.mountTravel=function(ctx,id,tab){
         ${input('Amount '+currency,'amount',p.amount||'','number','min="0" step="0.01" inputmode="decimal" placeholder="Optional"')}
         ${select('Payment','payment',opt('paid','Paid',payment)+opt('estimate','Estimate',payment))}
       </div>
+      <div class="split-fields">
+        <div class="tr-pair">${select('Paid by','payer',group.map(n=>opt(n,n||'You',p.payer||'')).join(''))}
+        ${select('Split between','sharing',opt('all','Everyone',p.split?'custom':'all')+opt('custom','Choose people',p.split?'custom':'all'))}</div>
+        <div class="chips">${group.map(n=>`<label><input type="checkbox" name="participant" value="${esc(n)}" ${(!p.split||p.split.includes(n))?'checked':''}><span>${person(n)}</span></label>`).join('')}</div>
+        <small class="split-hint" aria-live="polite"></small>
+      </div>
       <div class="tr-payment">
         <div class="tr-pair">
         ${select('Pay from','accountId',accOpts(prior?.accountId||'',a=>['bank','cash','savings','card'].includes(a.type)||a.id===prior?.accountId,'Select account')+
@@ -640,7 +808,7 @@ window.mountTravel=function(ctx,id,tab){
     function update(){
       const k=f.kind.value,ride=k==='ride',hotel=k==='hotel',ticket=k==='movie';
       $('.tr-fields').dataset.kind=k;
-      $('.tr-name').textContent={ride:'Service or route',hotel:'Hotel or stay',place:'Place',movie:'Movie title',food:'Restaurant',activity:'Activity'}[k];
+      $('.tr-name').textContent={ride:'Service or route',hotel:'Hotel or stay',place:'Place',movie:'Movie title',food:'Restaurant',activity:'Activity',expense:'Expense'}[k];
       $('.tr-pin').textContent=ride?'Departure pin':'Map pin';
       $('.tr-toPin').textContent='Arrival pin';
       $('.tr-venue').textContent=ride?'From':'Theatre';
@@ -654,15 +822,30 @@ window.mountTravel=function(ctx,id,tab){
       for(const el of sheet.querySelectorAll('[data-types]'))showGroup(el,el.dataset.types.split(' ').includes(k));
       f.time.disabled=!+f.day.value;
       const paid=+f.amount.value>0&&f.payment.value==='paid';
-      showGroup($('.tr-payment'),paid);
-      showGroup($('.tr-bank'),paid&&f.accountId.value==='new');
+      showGroup($('.split-fields'),paid);
+      showGroup($('.chips'),paid&&f.sharing.value==='custom');
+      const mine=paid&&!f.payer.value;
+      showGroup($('.tr-payment'),mine);
+      const count=f.sharing.value==='all'?group.length:sheet.querySelectorAll('[name=participant]:checked').length;
+      const perPerson=cents(f.amount.value)/count;
+      const hint=!count?'Select at least one person':Number.isInteger(perPerson)?cash(perPerson/100)+' per person':
+        cash(Math.floor(perPerson)/100)+' – '+cash(Math.ceil(perPerson)/100)+' per person';
+      $('.split-hint').textContent=hint+(f.payer.value?' · No account charge':'');
+      sheet.dataset.tone=k;
+      const name={hotel:'stay',ride:'transport',movie:'movie ticket',place:'place',expense:'expense',food:'meal',activity:'activity'}[k];
+      $('#tr-title').innerHTML=(sketches[k]?sketch(k):badge(k))+(old?'Edit ':'Add ')+name;
+      $('[type=submit]').textContent=old?'Save changes':'Save '+name;
+      f.amount.required=k==='expense';
+      f.amount.placeholder=f.amount.required?'0.00':'Optional';
+      f.amount.min=k==='expense'?'0.01':'0';
+      showGroup($('.tr-bank'),mine&&f.accountId.value==='new');
       f.paidOn.required=f.accountId.required=f.bank.required=f.opening.required=true;
       const a=accById(f.accountId.value);
       const before=(a?.balance||0)+(a?.id===prior?.accountId&&prior?(a.type==='card'?-1:1)*prior.amount:0);
       $('.tr-effect').textContent=a?(a.type==='card'?'Outstanding':'Balance')+' after payment · '+cash(cents(before+(a.type==='card'?1:-1)*+f.amount.value)/100):'Records one expense in Money when saved.';
       if(ticket&&!+f.day.value)f.time.disabled=false;
       const warning=$('.tr-reverse');
-      if(warning)warning.hidden=paid;
+      if(warning)warning.hidden=mine;
     }
     form.oninput=e=>{
       if([f.kind,f.venue,f.address,f.to,f.name].includes(e.target)){
@@ -670,7 +853,7 @@ window.mountTravel=function(ctx,id,tab){
         else if(e.target!==f.name||f.venue.disabled)f.pin.value='';
         for(const box of form.querySelectorAll('.tr-hits'))box.replaceChildren();
       }
-      if(![f.day,f.kind,f.amount,f.payment,f.accountId].includes(e.target))return;
+      if(![f.day,f.kind,f.amount,f.payment,f.accountId,f.payer,f.sharing].includes(e.target)&&e.target.name!=='participant')return;
       if(e.target===f.day||e.target===f.kind){
         if(!old||+f.day.value>+f.endDay.value||p.endDay===p.day)f.endDay.value=String(Math.min(daysOf(trip),Math.max(1,+f.day.value)+(f.kind.value==='hotel'?1:0)));
       }
@@ -688,21 +871,25 @@ window.mountTravel=function(ctx,id,tab){
       if(endDay&&(endDay<day||endDay===day&&time&&d.endTime&&d.endTime<time))return error('The end must follow the start.');
       if(+d.amount&&!positive(amount))return error('Enter a valid amount.');
       const paid=amount>0&&d.payment==='paid';
-      const bank=paid&&d.accountId==='new';
+      const payer=paid?d.payer||'':'';
+      const mine=paid&&!payer;
+      const split=paid&&d.sharing==='custom'?new FormData(form).getAll('participant'):undefined;
+      if(split&&!split.length)return error('Choose someone to share this expense.');
+      const bank=mine&&d.accountId==='new';
       if(bank&&!d.bank)return error('Give the account a name.');
       if(bank&&!Number.isSafeInteger(cents(d.opening)))return error('Enter a valid opening balance.');
-      if(paid&&!bank&&!accById(d.accountId))return error('Choose an account.');
+      if(mine&&!bank&&!accById(d.accountId))return error('Choose an account.');
       const next={...p,id:p.id||uid(),parent:trip.id,kind,name,day,time,endDay,endTime:d.endTime,
         venue,to,seat,ref,notes,address,amount,payment:d.payment,paidOn:paid?d.paidOn:undefined,
-        txId:paid?(p.txId||uid()):undefined,visitId:kind==='movie'&&d.payment==='paid'?(p.visitId||uid()):undefined};
+        payer,split,txId:mine?(p.txId||uid()):undefined,visitId:kind==='movie'&&d.payment==='paid'?(p.visitId||uid()):undefined};
       next.pin=readPin(d.pin);
       next.toPin=readPin(d.toPin);
       if((d.pin&&!next.pin)||(d.toPin&&!next.toPin))return error('Use latitude, longitude or clear the map pin.');
       if(!+d.day&&kind==='movie'&&next.visitId)return error('Choose a day for this ticket.');
-      commit(()=>{
+      const saved=commit(()=>{
         if(old){removePost(p);db.plans[db.plans.indexOf(p)]=next}
         else db.plans.push(next);
-        if(paid){
+        if(mine){
           const accountId=bank?uid():d.accountId;
           if(bank){
             const balance=+d.opening,created=Date.now();
@@ -715,6 +902,13 @@ window.mountTravel=function(ctx,id,tab){
         movie(next,trip);
         clearStaleLegs(trip);
       });
+      if(saved){
+        toast(kinds[kind]+(old?' updated':' added'));
+        const row=[...main.querySelectorAll('[data-edit]')].find(el=>el.dataset.edit===next.id);
+        if(row&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+          row.animate([{background:'#e8b48450',transform:'translateY(4px)'},{background:'transparent',transform:'none'}],{duration:600});
+        }
+      }
     };
   }
 
@@ -795,6 +989,9 @@ window.mountTravel=function(ctx,id,tab){
     const btn=e.target.closest('button');
     if(!btn||sheet.contains(btn))return;
     const d=btn.dataset;
+    if('addFriend' in d)return addFriend();
+    if('removeFriend' in d)return removeFriend(d.removeFriend);
+    if('photoEditor' in d)return coverEditor();
     if('portrait' in d)return portraitEditor(d.portrait);
     if('companions' in d)return friendEditor();
     if('post' in d)return writeMemory(d.post?findMemory(d.post):null,+d.day);

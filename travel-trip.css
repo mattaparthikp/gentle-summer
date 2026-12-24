@@ -1,62 +1,166 @@
-/* Itineraries use the same photographic header and reading rhythm as Memo. */
-.tr-detail{padding-top:max(12px,env(safe-area-inset-top));max-width:780px}
-.tr-top,.tr-tabs,.tr-section header,.tr-road header,.tr-row,.tr-shortcuts,.tr-summary,.dr-note{display:flex;align-items:center;gap:10px}
-.tr-top{margin-bottom:10px}
-.tr-top button,.tr-top a,.tr-add,.tr-empty,.tr-check,.tr-shortcuts button,.dr-write,[data-day-menu]{min-height:44px}
-.tr-top button{min-width:42px}
-.tr-top [data-favourite]{margin-left:auto}
-.tr-top [aria-pressed=true] svg{fill:currentColor}
-.tr-banner h1{font-size:clamp(29px,8.9vw,40px)}
-.tr-banner p{font-size:14px;line-height:1.4}
-.tr-banner{aspect-ratio:auto;min-height:clamp(150px,40vw,215px);gap:30px}
-.tr-banner:before{background:linear-gradient(120deg,#15151e8f,#19141a12),linear-gradient(transparent 35%,#16121460)}
-.tr-tabs{margin:12px 0 8px;gap:22px}
-.tr-tabs a{font-size:24px;min-height:44px;letter-spacing:-.04em;color:var(--pale)}
-.tr-tabs a[aria-current]{color:var(--dark)}
-.tr-section,.tr-road section{margin-bottom:9px}
-.tr-section h2,.tr-road h2{font-size:21px;font-weight:460}
-.tr-add{margin-left:auto;color:var(--ink);font-size:13px;gap:2px}
-.tr-add svg{width:16px}
-.tr-empty{color:var(--muted);font-size:14px;text-align:left;justify-content:flex-start;width:100%;min-height:32px}
-.tr-row button[data-edit]{display:flex;justify-content:space-between;min-height:45px;gap:10px;flex:1;min-width:0;text-align:left;padding:4px 0}
-.tr-row+.tr-row{border-top:1px solid var(--rule)}
+/* Trip shell */
+.tr-detail{max-width:820px;position:relative;padding-top:1px;font-size:13px;letter-spacing:normal;--elevation:0 1px 3px #52392009}
+.tr-top{position:absolute;top:-54px;right:var(--pad);display:flex;align-items:center}
+.tr-top button,.tr-top a,.tr-banner button{min-width:38px;height:44px}
+.tr-top a{padding-inline:7px}
+.tr-top [aria-pressed=true] svg{fill:var(--sun);color:var(--sun)}
+.tr-top svg,.tr-banner button svg{width:17px}
+.tr-banner.spread{min-height:110px;height:auto;aspect-ratio:auto;padding:15px 16px;border-radius:var(--card);justify-content:flex-end}
+.tr-banner.spread:before,.cover-preview:after{content:'';position:absolute;inset:0;background:linear-gradient(12deg,#201915b8,transparent 86%)}
+.tr-banner.spread h1{font-size:25px;line-height:1.18;letter-spacing:-.025em;font-weight:510}
+.tr-banner p{font-size:11px;margin-top:4px}
+.tr-banner button{position:absolute;right:10px;top:8px;color:white;background:#14131252;border:1px solid #fff5;border-radius:50%;height:34px;min-width:34px;backdrop-filter:blur(10px)}
+.tr-banner>div{padding-right:24px}
+.tr-tabs{display:flex;justify-content:space-between;align-items:center;margin:3px 0 13px;border-bottom:1px solid var(--rule);position:sticky;top:env(safe-area-inset-top);z-index:3;background:var(--paper);gap:4px}
+.tr-tabs:before{content:'';position:absolute;inset:calc(-1 * env(safe-area-inset-top)) 0 100%;background:var(--paper)}
+.tr-tabs a{min-height:44px;position:relative;font-size:13.5px;font-weight:530;color:var(--muted);padding-inline:5px}
+.tr-tabs a[aria-current]{font-weight:720;color:var(--sun)}
+.tr-tabs a[aria-current]:after{content:'';position:absolute;inset:auto 0 -1px;background:currentColor;height:2px}
+.tr-detail h2{font-size:15px;color:var(--dark);font-weight:670;letter-spacing:-.02em}
+.tr-detail h2 span{color:var(--muted);font-size:11px;margin-left:4px;font-weight:460}
+.tr-detail header,.tr-row,.tr-shortcuts,.tr-summary,.dr-note,.member,.member>span,.receipts button,.paid-legend,.balance>div{display:flex;align-items:center;gap:9px}
+.tr-detail small{font-size:11px;line-height:1.4}
+.tr-detail svg{width:16px;height:16px}
+.tr-detail button{font-weight:550}
+[data-tone=hotel]{--tone:#965227;--wash:#f9e7d5}
+[data-tone=ride]{--tone:#32668d;--wash:#deedf9}
+[data-tone=place]{--tone:#24725d;--wash:#dcefe6}
+[data-tone=food],[data-tone=movie],[data-tone=activity]{--tone:#97502c;--wash:#f7e8d9}
+[data-tone=expense]{--tone:#856522;--wash:#f9eccb}
+.badge,.member i{display:inline-grid;place-items:center;flex:none;border-radius:var(--control);width:32px;height:32px;background:var(--wash);color:var(--tone)}
+.badge svg{width:18px;height:18px;stroke-width:1.75}
+.tr-sections,.cost-layout{display:grid;gap:10px}
+.tr-section,.ledger,.crew,.receipts,.shares,.balance{background:var(--sheet);border-radius:var(--card);padding:6px 13px;box-shadow:var(--elevation);min-width:0}
+.tr-section header{min-height:48px}
+.tr-section header small{margin-top:3px}
+.tr-add{min-height:42px;font-size:12.5px;gap:2px;flex:none;margin-left:auto;color:var(--sun)}
+.tr-add svg{width:14px}
+.tr-section .tr-row{border-top:1px solid var(--rule)}
+.tr-row button[data-edit]{display:flex;justify-content:space-between;min-height:48px;gap:9px;flex:1;min-width:0;text-align:left;padding:6px 0}
 .tr-info{flex:1;min-width:0}
-.tr-info strong,.tr-info small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tr-info strong{font-size:15px;font-weight:520;color:var(--dark)}
-.tr-row small{font-size:12px;margin-top:1px;letter-spacing:0}
-.tr-price{font-size:14px;text-align:right;max-width:29%}
-.tr-check{width:34px;justify-content:flex-end}
-.tr-check svg{width:18px;height:18px;border-radius:50%;border:1px solid var(--pale);stroke:transparent}
-.tr-check[aria-pressed=true] svg{background:var(--ink);border-color:var(--ink);stroke:var(--paper)}
+.tr-info strong,.tr-info small,.tr-price small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tr-info strong{font-size:13.5px;font-weight:620;color:var(--dark)}
+.tr-detail .tr-row small{font-size:11.25px;margin-top:2px;font-weight:440}
+.tr-price{text-align:right;max-width:26%;font-variant-numeric:tabular-nums}
+.tr-check{min-width:30px;min-height:42px;justify-content:flex-end}
+.tr-detail .tr-check svg{width:17px;height:17px;border-radius:50%;border:1px solid var(--pale);stroke:transparent}
+.tr-detail .tr-check[aria-pressed=true] svg{background:var(--tone);border-color:transparent;stroke:white}
 .tr-done .tr-info strong{color:var(--muted)}
-.tr-shortcuts{justify-content:space-between;flex-wrap:wrap;gap:5px}
-.tr-shortcuts button,.dr-write{font-size:13px;color:var(--ink)}
-.tr-shortcuts svg,.dr-write svg,[data-day-menu] svg{width:16px;height:16px}
-.tr-summary{border-top:1px solid var(--rule);margin-top:17px;padding:20px 0;justify-content:space-between;font-size:12px;color:var(--muted);align-items:flex-start}
-.tr-summary b{display:block;color:var(--ink);font-size:18px;margin-top:3px}
-.tr-road{padding-left:22px;position:relative}
-.tr-road:before{content:'';position:absolute;left:4px;top:20px;bottom:26px;width:1px;background:var(--pale)}
-.tr-road header,.tr-marker{position:relative}
-.tr-road header:before,.tr-marker:before{content:'';position:absolute;top:50%;left:-18px;transform:translate(-50%,-50%);width:10px;height:10px;background:var(--dark);border:1px solid var(--ink);border-radius:50%;box-shadow:0 0 0 3px var(--paper)}
-.tr-marker:before{width:7px;height:7px;background:var(--paper)}
-.tr-marker:has(.tr-done):before{background:var(--ink)}
-.tr-road header{gap:6px}
-.tr-road header small{font-size:12px}
-[data-day-menu] svg{transform:rotate(90deg)}
-.tr-time-label{font-size:12px;width:34px}
-.tr-leg,.tr-open{color:var(--muted);font-size:12px;min-height:30px}
-.tr-open{min-height:0}
-.dr-note{font-size:14px;width:100%;text-align:left;justify-content:space-between}
+.tr-row .badge{border-radius:50%;background:transparent}
+.tr-row .badge svg{width:16px;opacity:.84}
+:root[data-theme=dark] .tr-row .badge{color:color-mix(in srgb,var(--tone),white 53%)}
+:root[data-theme=dark] .tr-check[aria-pressed=true] svg{stroke:white}
+@media(hover:hover){
+ .tr-section .tr-row:hover,.receipts button:hover,.member button:hover,.tr-marker .tr-row:hover{background:var(--paper)}
+
+}
+/* Small ink drawings on one shared strip of paper. */
+.tr-shortcuts{margin-top:10px;gap:0;background:var(--sheet);box-shadow:var(--elevation);border-radius:var(--card)}
+.tr-shortcuts button{flex:1;position:relative;flex-direction:column;min-width:0;gap:3px;min-height:70px;font-size:12px;color:var(--dark);border-radius:var(--control)}
+.tr-shortcuts button+button:before{content:'';position:absolute;left:0;inset-block:13px;width:1px;background:var(--rule)}
+.tr-shortcuts span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.tr-shortcuts span svg{width:13px;height:13px;stroke-width:2;color:var(--sun)}
+.tr-detail .miniature{width:49px;height:30px;stroke-width:1.65;color:var(--dark)}
+.miniature circle{fill:#e98751;stroke:none}
+.tr-sheet .miniature{width:42px;height:28px}
+@media(hover:hover){
+ .tr-shortcuts button:hover{background:color-mix(in srgb,var(--sun) 6%,var(--sheet))}
+}
+@media(prefers-reduced-motion:no-preference){
+ .miniature circle{transition:transform .22s ease-out}
+ .tr-shortcuts button:is(:hover,:focus-visible,:active) circle{transform:translateY(-2px)}
+}
+.tr-summary{justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding:17px 5px}
+.tr-summary b{display:block;color:var(--dark);font-size:15px;font-weight:570;margin-top:2px}
+
+/* The left rail is continuous across dates, even on an open day. */
+.tr-road{position:relative;padding-left:42px}
+.tr-road:before{content:'';position:absolute;width:1.5px;left:16px;top:21px;bottom:14px;background:var(--pale)}
+.tr-road section{scroll-margin-top:calc(52px + env(safe-area-inset-top));padding-bottom:13px}
+.tr-road header{min-height:47px;gap:5px}
+.tr-road h2{font-size:15px;flex:none}
+.tr-road header small{font-size:11.25px}
+.tr-road header .tr-add{margin-left:0}
+.tr-road [data-day-menu]{position:relative;gap:3px;min-height:42px;font-weight:720}
+[data-day-menu] b,.tr-marker>.badge{position:absolute;left:0;width:33px;height:33px;display:grid;place-items:center;box-shadow:0 0 0 4px var(--paper)}
+[data-day-menu] b{left:-42px;background:var(--dark);color:var(--paper);border-radius:var(--control);font-size:13px;font-weight:620}
+.current-day [data-day-menu] b{background:var(--sun);color:var(--paper)}
+.tr-road [data-day-menu] svg{width:12px;transform:rotate(90deg)}
+.tr-marker{position:relative;display:flex;align-items:center;margin-block:3px}
+.tr-marker>.badge{left:-38px;border-radius:50%;width:25px;height:25px}
+.tr-marker>.badge svg{width:14px;height:14px}
+.tr-marker .tr-row{width:100%;background:var(--sheet);min-width:0;gap:4px;padding:0 10px;border-radius:var(--card);box-shadow:var(--elevation)}
+.tr-time-label{font-size:11px;font-variant-numeric:tabular-nums;border-right:1px solid var(--rule);padding:5px 7px 5px 0;min-width:37px}
+.tr-leg,.tr-open{font-size:11.25px;min-height:28px;color:var(--muted);padding-left:9px}
+.tr-road .tr-leg svg{width:14px;transform:rotate(-16deg)}
+.tr-open{display:flex;align-items:center;border:1px dashed var(--pale);border-radius:var(--control);min-height:36px}
+.dr-write{margin-left:auto;min-width:32px;min-height:40px;color:var(--muted)}
+.dr-note{font-size:12px;width:100%;text-align:left;padding:7px;min-height:38px}
 .dr-note span{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.dr-note img{width:56px;height:60px;border:2px solid white;border-radius:6px;transform:rotate(-3deg)}
-@media(max-width:360px){
- .tr-road header small{font-size:11px}
+.dr-note img{width:43px;height:43px;border-radius:8px}
+
+/* People and expenses */
+.crew header,.ledger header,.balance>div,.member,.paid-legend{justify-content:space-between}
+.crew header button,.member button,.crew .action{min-height:42px;font-size:12px}
+.crew header button,.balance a{color:var(--sun)}
+.member{min-height:58px;border-top:1px solid var(--rule);text-align:left;font-size:13px}
+.member i{position:relative;overflow:hidden;font-style:normal;color:var(--ink);background:var(--paper);border-radius:50%}
+.member button{text-align:left;min-width:36px}
+.member>button:first-child{justify-content:start;gap:10px}
+.member>button:last-child{color:var(--muted)}
+.crew p,.receipts p{color:var(--muted);margin:12px 0}
+.crew .action{margin-bottom:8px}
+.cost-layout{font-variant-numeric:tabular-nums}
+.cost-layout section{padding:15px}
+.ledger strong{display:block;font-size:26px;letter-spacing:-.025em;font-weight:570;color:var(--dark)}
+.ledger .action{min-height:40px;padding:0 14px;font-size:13px}
+.paid-track{height:6px;margin:14px 0 8px;border-radius:2px;background:linear-gradient(90deg,#cc622f var(--part),#458579 var(--part))}
+.paid-legend span:before{content:'';display:inline-block;width:7px;height:7px;background:#cc622f;margin-right:5px;border-radius:50%}
+.paid-legend span+span:before{background:#458579}
+.paid-legend b,.shares b,.balance b,.receipts b{font-weight:670}
+.ledger>small{margin-top:9px}
+.cost-layout .balance{background:#204f48;color:#f0f8f2}
+.balance h2{color:inherit;font-size:18px;font-weight:530}
+.balance small,.balance a{color:#c0dfd5;margin-top:5px}
+.balance>div,.balance a{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff38}
+.shares>*,.tr-detail .shares header{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:7px;text-align:right}
+.shares header{font-size:11px;color:var(--muted)}
+.shares>div{padding-top:11px}
+.shares>* :first-child{text-align:left}
+.receipts button{width:100%;text-align:left;min-height:54px}
+.receipts h2{margin-bottom:6px}
+.receipts button+button{border-top:1px solid var(--rule)}
+.receipts button span:nth-child(2){flex:1}
+.receipts button b{max-width:26%}
+@media(max-width:365px){
+ .tr-top{gap:0;right:10px}
+ .tr-top button,.tr-top a{min-width:33px;padding:0;font-size:11px}
+ .tr-top a svg{display:none}
+ .tr-road header small{font-size:10px}
+ .tr-detail .tr-road header{gap:3px}
  .tr-marker button[data-edit]{gap:5px}
- .tr-shortcuts button{font-size:12px;gap:3px}
- .tr-row .tr-check{width:24px}
+ .tr-check{min-width:26px}
+ .tr-section header small{font-size:10px}
+
+ .tr-price{font-size:11px}
+ .tr-shortcuts button{font-size:11.5px}
+ .tr-tabs a{font-size:12px}
+ .tr-detail .tr-section{padding-inline:9px}
 }
 @media(min-width:700px){
- .tr-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 34px}
+ .tr-banner.spread{min-height:154px;padding:21px}
+ .tr-tabs a{font-size:15px;padding-inline:20px}
+ .tr-sections,.cost-layout{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
  .tr-section:last-child{grid-column:1/-1}
- .tr-shortcuts,.tr-summary{justify-content:flex-start;gap:40px}
+
+ .tr-shortcuts button{flex-direction:row;gap:10px}
+ .tr-summary{justify-content:start;gap:50px}
+ .cost-layout .balance{align-self:stretch}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pane{animation:slide-up .25s ease-out}
+ @keyframes slide-up{from{transform:translateY(5px);opacity:.5}to{transform:none;opacity:1}}
+ .tr-tabs a[aria-current]:after{animation:appear .2s ease-out}
+ .tr-check[aria-pressed=true] svg{animation:tick .32s ease-out}
+ @keyframes tick{50%{transform:scale(1.2)}}
 }

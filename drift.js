@@ -1,7 +1,7 @@
 // Only photo references live in the shared document. Wait for IDB commit before
 // saving references and release replaced photos only after the document saves.
 window.travelPhotos=(()=>{
-  const refs=(trips,portraits=[])=>trips.flatMap(t=>(t.journal||[]).flatMap(n=>n.photos)).concat(portraits.map(p=>p.id));
+  const refs=(trips,portraits=[])=>trips.flatMap(t=>(t.journal||[]).flatMap(n=>n.photos)).concat(portraits.map(p=>p.id),trips.map(t=>t.upload).filter(Boolean));
   const valid=value=>typeof value==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(value);
   function batch(ids,op,mode='readonly'){
     if(!ids.length)return Promise.resolve([]);
@@ -59,6 +59,12 @@ window.travelPhotos=(()=>{
   async function restore(data){
     const photos=new Map();
     for(const t of data.trips){
+      if(t.upload){
+        const value=data.travelMedia?.[t.upload];
+        if(!valid(value))throw Error('Invalid cover');
+        t.upload=crypto.randomUUID();
+        photos.set(t.upload,value);
+      }
       if(t.journal!=null&&!Array.isArray(t.journal))throw Error('Invalid journal');
       for(const entry of t.journal||[]){
         if(!Number.isInteger(entry.day)||entry.day<1||entry.day>366||!Array.isArray(entry.photos))throw Error('Invalid entry');

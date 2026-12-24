@@ -62,19 +62,25 @@ const tabs=[
   ['all','Home','M2 11 12 1.8 22 11M4.5 9v12h5v-7h5v7h5V9'],
   ['trips','Trip','M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M3 9l4 1 1 4 4 1v3l-2 3M14 2l-2 5 3 1 1 3 5-2m0 7-4-1-3 3 1 3'],
   ['friends','Friends','M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M1.5 20q0-6 7.5-6t7.5 6q-7.5 3-15 0ZM16 5a3 3 0 1 1 0 6m2 3q4.5 1 4.5 5l-3 .7'],
-  ['journal','Memo','M4.5 21V5Q4.5 2 8 2h8q3.5 0 3.5 3v16L12 17z']
 ];
 dock.innerHTML=tabs.map(([path,label,d])=>`<a href="#/travel/${path}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${label}</a>`).join('');
 function toast(message){
   if(settings.open)settings.querySelector('[role=status]').textContent=message;
-  else $('#notice').textContent=message;
+  else {
+    $('#notice').textContent=message;
+    clearTimeout(toast.timer);
+    toast.timer=setTimeout(()=>$('#notice').textContent='',2300);
+  }
 }
 function render(){
   const [,view='travel',id,tab]=location.hash.split('/');
+  const category=view==='travel'?'Travel':['money','accounts','subs','assets','coupons','vouchers','referrals','plate'].includes(view)?'Finance':'Life';
+  $('.mast small').textContent=category;
+  document.title='Gentle Summer · '+category;
   const landing=view==='travel'&&!id;
   document.body.classList.toggle('landing',landing);
   dock.hidden=landing;
-  const active=id==='journal'?3:id==='friends'?2:id==='all'?0:1;
+  const active=id==='friends'?2:id==='all'?0:1;
   [...dock.children].forEach((el,i)=>{
     if(view==='travel'&&i===active)el.setAttribute('aria-current','page');
     else el.removeAttribute('aria-current');
@@ -125,6 +131,7 @@ $('#importInput').onchange=async e=>{
     const data=JSON.parse(await file.text());
     if(!Array.isArray(data.notes)||!Array.isArray(data.tasks))throw Error();
     const next=notebook(data);
+    travelCosts.validate(next);
     await travelPhotos.restore(next);
     const prev=db;
     db=next;

@@ -1,6 +1,6 @@
 {
-  "name": "Drifted",
-  "short_name": "Drifted",
+  "name": "Gentle Summer",
+  "short_name": "Gentle Summer",
   "description": "Drifted · Plan trips and keep a travel journal.",
   "id": "./",
   "start_url": "./#/travel",
@@ -15,6 +15,6 @@
   ],
   "shortcuts": [
     {"name":"Trips","url":"./#/travel/all"},
-    {"name":"Journal","url":"./#/travel/journal"}
+    {"name":"Friends","url":"./#/travel/friends"}
   ]
 }

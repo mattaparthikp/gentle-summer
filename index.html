@@ -3,21 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Drifted</title>
+<title>Gentle Summer · Travel</title>
 <meta name="theme-color" content="#aaa8aa">
-<meta name="apple-mobile-web-app-title" content="Drifted">
+<meta name="apple-mobile-web-app-title" content="Gentle Summer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" as="font" type="font/woff2" href="travel-manrope.woff2" crossorigin>
-<link rel="stylesheet" href="drift.css?v=f7fcd7a405f9">
-<link rel="stylesheet" href="travel-home.css?v=fd639c49b577">
-<link rel="stylesheet" href="travel-trip.css?v=e8c61d690efd">
-<link rel="stylesheet" href="travel.css?v=ce61e43dc966">
-<meta name="app-version" content="v2.0.1">
+<link rel="preload" as="font" type="font/woff2" href="travel-source-sans-3.woff2" crossorigin>
+<link rel="stylesheet" href="drift.css?v=7fc029172d98">
+<link rel="stylesheet" href="travel-home.css?v=0d14a6dc175c">
+<link rel="stylesheet" href="travel-trip.css?v=9c336d2dbf4a">
+<link rel="stylesheet" href="travel.css?v=57b2f3e4e2de">
+<meta name="app-version" content="v2.0.2">
 </head>
 <body>
+<header class="mast">
+  <a href="#/travel/all" aria-label="Gentle Summer home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="15" r="10" fill="#d85a24" stroke="none"/><path d="M0 21Q8 14 18 20T32 19V32H0Z" fill="var(--paper)" stroke="none"/><path d="M2 22Q10 16 18 21T31 20M5 26Q11 22 18 26" stroke-width="1.6"/></svg>
+    <span>gentle summer.<small>Travel</small></span>
+  </a>
+</header>
 <main id="main" tabindex="-1"></main>
 <nav id="mobileDock" aria-label="Travel" hidden></nav>
 <dialog id="mobileMenu" aria-labelledby="settingsTitle">
@@ -29,14 +35,16 @@
   <p>Trips and photos stay on this device. A backup includes your entire Gentle Summer notebook.</p>
   <button id="exportBtn">Export JSON</button>
   <label>Import JSON<input type="file" id="importInput" accept="application/json,.json"></label>
+  <a href="#/travel/journal">Trip photo archive</a>
   <details><summary>Other sections</summary><div id="sections"></div></details>
-  <p>Drifted · gentle summer <small class="app-version">v2.0.1</small></p>
+  <p>Drifted · gentle summer <small class="app-version">v2.0.2</small></p>
   <p role="status"></p>
 </dialog>
 <div id="notice" role="status"></div>
 <script src="travel-art.js?v=69b54493f9fd"></script>
-<script src="drift.js?v=a1b820ed7a2a"></script>
-<script src="travel.js?v=94dc728d86e9"></script>
-<script src="journal.js?v=fe26b27b7d55"></script>
+<script src="drift.js?v=5b58d10e7720"></script>
+<script src="travel-costs.js?v=fed66621ad64"></script>
+<script src="travel.js?v=ac271fc65318"></script>
+<script src="journal.js?v=ca161505f757"></script>
 </body>
 </html>
