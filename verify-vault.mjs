@@ -95,6 +95,13 @@ try{
   assert.equal(await p.evaluate(()=>document.querySelector('iframe').contentDocument),null)
   for(const width of [320,360,390,768,1280]){
     await p.setViewportSize({width,height:844})
+    if(width===320)await snap('home-small')
+    assert.ok(await ui.locator('.vault-heading').evaluate(heading=>{
+      const scene=heading.querySelector('.garden').getBoundingClientRect()
+      const area=heading.getBoundingClientRect()
+      return scene.top>=area.top-1 && scene.right<=area.right+1 &&
+        heading.querySelector('.add').getBoundingClientRect().right<scene.left
+    }),'Vault artwork fits beside the action at '+width+'px')
     assert.ok(await ui.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }
   await p.setViewportSize({width:390,height:844})
