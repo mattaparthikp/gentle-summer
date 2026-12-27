@@ -34,7 +34,8 @@ function validate(t){
      !Number.isSafeInteger(cents(t.amount))||t.amount<0||saving(t)<0||!rank(m.rating)||
      ![t.note,m.area,m.review].every(s=>typeof s==='string')||!t.note.trim()||
      !Array.isArray(m.dishes)||m.dishes.some(d=>!d||typeof d.name!=='string'||!d.name.trim()||
-       !rank(d.rating)||!Number.isSafeInteger(d.price)||d.price<0))throw Error('Invalid dining entry');
+       !rank(d.rating)||!Number.isSafeInteger(d.price)||d.price<0||
+       (d.menuPrice!=null&&(!o||!Number.isSafeInteger(d.menuPrice)||d.menuPrice<0))))throw Error('Invalid dining entry');
 }
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const star=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.3 7L12 18l-6.3 3.5 1.3-7-5-5 7-1Z"/></svg>`;
@@ -175,17 +176,38 @@ function mount(ctx,action,token){
  const split=(coupon,skill)=>`<div class="dn-split">
    <div><span>App offers</span><b>${fmt(coupon)}</b></div><div><span>Your edge</span><b>${fmt(skill)}</b></div>
    <i aria-hidden="true" style="--offer:${100*coupon/(coupon+skill||1)}%"></i></div>`;
+ // Optional restaurant quotes are observational. Only the app price enters the bill.
+ const paired=d=>d.price>0&&d.menuPrice!=null;
+ const difference=n=>n===0?'Same price':fmt(Math.abs(n))+(n>0?' more':' less');
+ const menuDelta=n=>`<b class="${n>0?'dn-higher':n<0?'dn-lower':''}">${difference(n)}</b>`;
+ function menuComparison(orders){
+   const pairs=orders.flatMap(t=>t.meal.dishes.filter(paired));
+   if(!pairs.length)return '';
+   const menu=total(pairs,d=>d.menuPrice),app=total(pairs,d=>d.price);
+   const complete=orders.filter(t=>t.meal.dishes.length&&t.meal.dishes.every(paired));
+   const net=total(complete,t=>cents(t.amount)-total(t.meal.dishes,d=>d.menuPrice));
+   return `<section class="dn-paper dn-compare">
+     <div class="dn-line"><strong>App vs restaurant</strong>${menuDelta(app-menu)}</div>
+     <small>${pairs.length} ${pairs.length===1?'dish':'dishes'} compared · Before fees and discounts</small>
+     <div class="dn-menu-bars">${[['App',app],['Menu',menu]].map(([label,n])=>
+       `<span>${label}</span><i aria-hidden="true"><i style="width:${n/Math.max(app,menu)*100}%"></i></i><b>${fmt(n)}</b>`).join('')}</div>
+     ${complete.length?`<div class="dn-line dn-heading"><span>Paid vs menu</span>${menuDelta(net)}</div>
+       <small>After fees and discounts · ${count(complete.length,'order')} with all dishes priced</small>`:''}
+   </section>`;
+ }
  function savings(){
    const wins=filtered.filter(t=>saving(t)>0);
-   if(!wins.length)return '<p class="dn-center">No discounts on these meals yet.</p>';
+
    const sum=total(filtered,saving),orders=filtered.filter(t=>t.foodOrder);
+   const comparison=menuComparison(orders);
+   if(!wins.length)return comparison||'<p class="dn-center">No discounts on these meals yet.</p>';
    const groups=group(wins,t=>(t.foodOrder?'in:':'out:')+key(provider(t))).sort((a,b)=>total(b,saving)-total(a,saving));
-   return `<section class="dn-paper dn-breakdown"><div class="dn-line"><strong>Off the menu price</strong><strong>${fmt(sum)}</strong></div>
+   return `<section class="dn-paper dn-breakdown"><div class="dn-line"><strong>Bill discounts</strong><strong>${fmt(sum)}</strong></div>
     <p>${Math.round(sum/total(filtered,bill)*1000)/10}% off across ${count(filtered.length,'meal')}.</p>
     ${orders.length?`<div class="dn-line dn-heading"><b>Ordered in</b><small>${count(orders.length,'order')}</small></div>
       ${split(total(orders,offer),total(orders,edge))}
       <p>Only your edge goes toward wishes on orders.${orders.length===filtered.length?'':' Dine-out discounts count in full.'}</p>`:''}
-    <div class="dn-line"><strong>${fmt(total(wins,credit))} toward wishes</strong>${wishLink}</div></section>`+
+    <div class="dn-line"><strong>${fmt(total(wins,credit))} toward wishes</strong>${wishLink}</div></section>`+comparison+
    groups.map(items=>{
     const saved=total(items,saving),ordered=!!items[0].foodOrder;
     return `<details class="dn-group"><summary><span><strong>${esc(provider(items[0]))}</strong><small>${count(items.length,ordered?'order':'visit')} · ${Math.round(100*saved/total(items,bill))}% off on average</small>
@@ -255,13 +277,15 @@ function mount(ctx,action,token){
      ${stamp(name(t)+' '+(m.dishes[0]?.name||''))}<h3>${esc(name(t))} ${score(m.rating)}</h3>
      <small>${esc([t.foodOrder?.platform,m.area,pretty(day(t)),t.tripId?'Travel':''].filter(Boolean).join(' · '))}</small>
      ${m.review?`<p>${esc(m.review)}</p>`:''}
-     <div class="dn-lines">${m.dishes.map(d=>line(esc(d.name)+' '+score(d.rating),d.price?fmt(d.price):'')).join('')}
+     <div class="dn-lines">${m.dishes.map(d=>line(esc(d.name)+' '+score(d.rating),d.price?fmt(d.price):'')+
+       (d.menuPrice!=null?`<small class="dn-quote">Menu ${fmt(d.menuPrice)}${paired(d)?' · '+difference(d.price-d.menuPrice)+' in app':''}</small>`:'')).join('')}
      ${extra>0&&extra<bill(t)?line('Rest of bill',fmt(extra)):''}</div>
      ${line('Original bill',fmt(bill(t)))}${offer(t)?line(t.foodOrder?'App discount':esc(provider(t)),'−'+fmt(offer(t))):''}
      ${edge(t)?line('Your edge','−'+fmt(edge(t))):''}
      <div class="dn-total">${line('Paid',fmt(cents(t.amount)))}</div>
      <small>Food · ${esc(accById(t.accountId)?.name||'No linked account')}</small>
      ${t.foodOrder&&credit(t)?`<div class="dn-reward"><span>${fmt(credit(t))} toward wishes</span>${wishLink}</div>`:''}
+     ${t.foodOrder?menuComparison([t]):''}
      <div data-docs></div>
      <a href="${ledger(t)}" class="dn-text">${t.tripId?'Edit payment in Travel':'View month in Ledger'} →</a></article>
      <div role="alert"></div>
@@ -275,8 +299,10 @@ function mount(ctx,action,token){
    <small>${rating?rating+' / 5':'Rate'}</small></div>`;
  const dish=(d={})=>`<div class="dn-dish">
     <input aria-label="Dish" name="dish" placeholder="Dish name" maxlength="100" value="${esc(d.name)}">
-    ${number('price',d.price?d.price/100:'','₹ price','aria-label="Dish price"')}
+    <label class="dn-app-price"><span>App price (₹)</span>${number('price',d.price?d.price/100:'','₹ price','aria-label="Dish price"')}</label>
     <button type="button" data-drop aria-label="Remove dish">×</button>
+    <label class="dn-menu-price">Restaurant (₹)${number('menuPrice',d.menuPrice!=null?d.menuPrice/100:'','Optional','disabled')}</label>
+    <small class="dn-delta" aria-live="polite"></small>
     ${stars('Dish',d.rating)}</div>`;
  function editor(old,repeatVisit){
    const prev=old||repeatVisit,m=prev?.meal,travel=!!old?.tripId;
@@ -310,6 +336,7 @@ function mount(ctx,action,token){
        <label><span data-date>Visit date</span><input name="day" type="date" value="${old?day(old):today()}" max="${today()}" required ${travel?'disabled':''}></label></div>
      <div class="dn-line"><b>Rate the restaurant</b>${stars('Restaurant',old?.meal?.rating)}</div>
      <div class="dn-line dn-heading"><b data-items>On the table</b><button type="button" class="dn-text" data-more>＋ Dish</button></div>
+     <button type="button" data-compare aria-pressed="false">Compare restaurant prices</button>
      <div class="dn-favourites" hidden></div>
      <div class="dn-dishes">${dishes.map(dish).join('')}</div>
      <label>Notes<input name="review" maxlength="500" placeholder="What would you come back for?" value="${esc(old?.meal?.review)}"></label>
@@ -342,7 +369,21 @@ function mount(ctx,action,token){
    </form>`);
    const form=q('form'),f=form.elements;
    // Keep the app independent of coupons. A full-price order still has a platform.
-   let customApp=false;
+   let customApp=false,compare=dishes.some(d=>d.menuPrice!=null);
+   function menuUI(){
+     const active=order&&compare;
+     q('[data-compare]').hidden=!order;
+     q('[data-compare]').setAttribute('aria-pressed',active);
+     q('.dn-dishes').classList.toggle('dn-comparing',active);
+     for(const row of form.querySelectorAll('.dn-dish')){
+       const input=row.querySelector('[name=menuPrice]');
+       input.disabled=!active;
+       const app=cents(row.querySelector('[name=price]').value);
+       const text=active&&input.value&&app>0?difference(app-cents(input.value))+' in app':'';
+       const delta=row.querySelector('.dn-delta');
+       if(delta.textContent!==text)delta.textContent=text;
+     }
+   }
    function platformUI(){
      const selected=platforms.find(x=>key(x)===key(f.platform.value));
      f.platform.hidden=!customApp&&!!selected;
@@ -364,9 +405,12 @@ function mount(ctx,action,token){
    const saveDocs=travel?null:localDocs.bind(q('[data-docs]'),old);
    if(!travel)window.voucherWallet.assist(q('[data-wallet]'),ctx,'food');
    const rating=el=>Number(el.querySelector('[aria-pressed=true]')?.dataset.stars)||0;
-   const read=()=>[...form.querySelectorAll('.dn-dish')].map(el=>({
-     name:el.querySelector('[name=dish]').value.trim(),price:cents(el.querySelector('[name=price]').value),rating:rating(el)
-   })).filter(d=>d.name||d.price||d.rating);
+   const read=()=>[...form.querySelectorAll('.dn-dish')].map(el=>{
+     const menu=el.querySelector('[name=menuPrice]');
+     const d={name:el.querySelector('[name=dish]').value.trim(),price:cents(el.querySelector('[name=price]').value),rating:rating(el)};
+     if(!menu.disabled&&menu.value)d.menuPrice=cents(menu.value);
+     return d;
+   }).filter(d=>d.name||d.price||d.rating||d.menuPrice!=null);
    // Suggest only dishes from this branch, with the latest price as a hint.
    let suggestions=[],lastMatch,applied;
    function suggest(){
@@ -417,6 +461,7 @@ function mount(ctx,action,token){
      if(order&&target===f.platform){customApp=true;platformUI()}
      if(order&&target&&[f.paid,f.coupon].includes(target))fixed=target.name;
      if(applied&&target&&[f.off,f.mode,f.app,f.paid,f.coupon,f.platform].includes(target))applied=null;
+     menuUI();
      suggest();
      const {paid,off,skill}=calculate();
      const invalid=paid<0||off<skill;
@@ -430,7 +475,8 @@ function mount(ctx,action,token){
      const b=e.target.closest('button');
      if(!b||b.type!=='button')return;
      const data=b.dataset;
-     if(data.channel){
+     if('compare' in data)compare=!compare;
+     else if(data.channel){
        const nextOrder=data.channel==='in';
        if(nextOrder===order)return;
        const {off,paid}=calculate();
@@ -461,7 +507,7 @@ function mount(ctx,action,token){
      }else if(data.fav){
        const item=suggestions[data.fav];
        const empty=[...form.querySelectorAll('.dn-dish')].find(row=>
-         !row.querySelector('[name=dish]').value&&!row.querySelector('[name=price]').value&&!rating(row));
+         !row.querySelector('[name=dish]').value&&!row.querySelector('[name=price]').value&&!row.querySelector('[name=menuPrice]').value&&!rating(row));
        if(empty)empty.querySelector('[name=dish]').value=item.name;
        else q('.dn-dishes').insertAdjacentHTML('beforeend',dish({name:item.name}));
      }else if('more' in data){
