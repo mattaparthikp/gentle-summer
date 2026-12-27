@@ -97,10 +97,11 @@ try{
     await p.setViewportSize({width,height:844})
     if(width===320)await snap('home-small')
     assert.ok(await ui.locator('.vault-heading').evaluate(heading=>{
-      const scene=heading.querySelector('.letter').getBoundingClientRect()
+      const scene=heading.querySelector('.illustration').getBoundingClientRect()
       const area=heading.getBoundingClientRect()
-      return scene.top>=area.top-1 && scene.right<=area.right+1 &&
-        heading.querySelector('.add').getBoundingClientRect().right<scene.left
+      return scene.width>0 && scene.width<=area.width*.37 && scene.top>=area.top &&
+        scene.bottom<=area.bottom && scene.right<=area.right &&
+        heading.querySelector('div').getBoundingClientRect().right<scene.left
     }),'Vault artwork fits beside the action at '+width+'px')
     assert.ok(await ui.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }

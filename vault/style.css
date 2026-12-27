@@ -15,25 +15,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 main{padding:0 15px 18px}
 svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
 h1,h2{font-weight:610;letter-spacing:-.03em;line-height:1.12}
-h1{font-size:clamp(23px,6.8vw,29px);margin:0 0 3px}
+h1{font-size:clamp(22px,6vw,29px);margin:0 0 3px}
 h2{font-size:19px}
 p,small,output{color:var(--muted);font-size:12.5px}
 .vault-heading{
- --leaf:#777e52;--spark:#d16731;--orb:#f49558;--ridge:#e3b28e;
+ --spark:#cd662e;
  background:#f8ebdc;position:relative;isolation:isolate;overflow:hidden;border-radius:8px;
- display:flex;align-items:center;min-height:clamp(112px,34vw,140px);padding:14px 16px
+ display:flex;align-items:center;min-height:110px;padding:14px 16px
 }
 [data-theme=dark] .vault-heading{
- --leaf:#939465;--spark:#ffcb89;--orb:#ffbf66;--ridge:#ad7558;
+ --spark:#ffcb89;
  background:#352d32
 }
-.vault-heading .letter{position:absolute;z-index:-1;bottom:0;right:0;width:60%;height:auto;max-width:242px;stroke:none}
+.vault-heading .illustration{position:absolute;z-index:-1;top:50%;transform:translateY(-50%);right:5%;width:36%;height:auto;max-width:144px;stroke:none}
 .vault-heading div{max-width:55%}
 .vault-heading p{font-size:12px;color:var(--ink);opacity:.78}
 .add{margin-top:10px;background:var(--ink);color:var(--sheet);font-size:13px;min-height:40px;padding:0 14px;border-radius:5px;font-weight:630}
 @media(max-width:359px){
  .vault-heading{padding:12px}
- .vault-heading .letter{width:59%}
 }
 .add svg{width:15px;height:15px}
 .gate,dialog form{display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}

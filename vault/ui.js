@@ -144,36 +144,35 @@ window.addEventListener('message',function start(event){
     b.innerHTML=icon(hidden?'eye':'hide');
     b.ariaLabel=(hidden?'Show ':'Hide ')+b.closest('label').firstChild.textContent;
   });
-  // The sealed envelope opens to reveal a postcard after unlock.
-  function letter(open){
-    return `<svg class="letter" viewBox="0 0 228 132" aria-hidden="true">
-      <ellipse cx="143" cy="116" rx="75" ry="4" fill="#784128" opacity=".12"/>
-      <g transform="rotate(-9 137 75)" stroke="#50352b" stroke-width="1.35">
-       ${open?`<path fill="#ce7a42" d="M80 111V46l52-34q4-3 8 0l52 34v65Z"/>
-       <path fill="#fff8e7" d="M88 31h96v69H88Z"/>
-       <circle cx="142" cy="57" r="16" fill="var(--orb)" stroke="none"/>
-       <path stroke="none" fill="var(--ridge)" d="M90 74l22-22 26 15 28-21 16 14v38H90Z"/>
-       <path stroke="none" fill="var(--leaf)" d="M89 63q28-3 54 9 23-11 40-11v35H89Z"/>
-       <path d="M103 45q4 0 6 3 2-5 6-5m3-4 3 2 4-3"/>
-       <path fill="#ffe6be" d="M80 46l56 39 56-39v65H80Z"/>
-       <path fill="#fff2d9" d="M80 111l51-39q5-4 10 0l51 39Z"/>`:`<path fill="#ffe6be" d="M80 46h112v65H80Z"/>
-       <path fill="#ffefd4" d="M80 111l51-39q5-4 10 0l51 39Z"/>
-       <path fill="#fff7e6" d="M80 46l52 39q4 3 8 0l52-39Z"/>
-       <path d="M86 106l23-17m57 0 20 17" stroke="#d89f73" stroke-width="1"/>
-       <circle cx="136" cy="78" r="15" fill="#cc5124"/>
-       <circle cx="136" cy="78" r="11.7" fill="#dd5e2b" stroke="#963818"/>
-       <path d="M130 79a6 6 0 1 1 12 0q-6-3-12 0m-2 4q4-4 8-2t8-1" fill="#ffd297" stroke="#ffd297"/>`}
+  function illustration(open){
+    return `<svg class="illustration" viewBox="0 0 160 96" aria-hidden="true">
+      <ellipse cx="83" cy="90" rx="62" ry="3" fill="var(--ink)" opacity=".12"/>
+      <g transform="rotate(11 99 44)">
+       <rect x="52" y="10" width="84" height="55" rx="5" fill="#dc622f"/>
+       <path fill="#fcad6f" d="M52 20h84v10H52Z"/>
+       <path d="M113 38h15m-7 6h7" stroke="#ffecd4" stroke-width="2.4"/>
       </g>
-      <g stroke="var(--leaf)" fill="var(--leaf)" stroke-width="1.25">
-       <path fill="none" d="M52 119Q102 90 95 27M94 64q11-12 19-20M84 84 67 69"/>
-       <path d="M95 39q-12-12 3-26 4 16-3 26M92 63Q69 54 72 34q18 11 20 29M91 72q14-21 30-18-10 16-30 18M80 88Q60 83 55 61q18 7 25 27M71 102q16-15 33-11-13 14-33 11M65 109Q48 107 42 88q15 5 23 21M102 55q1-17 18-25-2 14-18 25"/>
+      <g transform="rotate(-8 68 55)">
+       <rect x="23" y="25" width="89" height="57" rx="5" fill="#174941"/>
+       <circle cx="86" cy="50" r="16" fill="#fbaa64"/>
+       <path d="M67 44h11m-6 4h11m10-9h14" stroke="#ffe1a7" stroke-width="1.1"/>
+       <path d="M39 68q25-19 47-13t26-3v25q0 5-5 5H34Z" fill="#397a68"/>
+       <path d="M23 55q24-3 44 9t45-1v14q0 5-5 5H28q-5 0-5-5Z" fill="#123633"/>
+       <path d="M23 58q29 0 47 12t42 2M35 80q30-24 77-21" stroke="#f9ce89" stroke-width="1.35"/>
+       <rect x="33" y="35" width="16" height="12" rx="2.5" fill="#ffdf9f"/>
+       <path d="M38 35v12m6-12v12m-11-6h5m6 0h5" stroke="#986344" stroke-width="1"/>
       </g>
-      <path fill="var(--spark)" d="M163 13q0 10 8 10-8 0-8 10 0-10-8-10 8 0 8-10M202 53q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6"/>
+      <rect x="67" y="63" width="74" height="24" rx="5" fill="#fffbeb" stroke="#383729" stroke-width="1.6"/>
+      <path d="M79 75h34" stroke="#333029" stroke-width="5.4" stroke-dasharray=".01 10"/>
+      ${open
+        ? '<path d="M124 75l3 3 6-7" stroke="#21715e" stroke-width="2.6"/>'
+        : '<path d="M125 75v-3a4 4 0 0 1 8 0v3" stroke="#ad411b" stroke-width="2.2"/><rect x="123" y="73" width="12" height="9" rx="1.5" fill="#ad411b"/>'}
+      <path fill="var(--spark)" d="M26 6q0 10 8 10-8 0-8 10 0-10-8-10 8 0 8-10m117 36q0 7 6 7-6 0-6 7 0-7-6-7 6 0 6-7"/>
     </svg>`;
   }
   function vaultHeading(status,button=''){
     return `<section class="vault-heading">
-      ${letter(!!items)}
+      ${illustration(!!items)}
       <div><h1>Private vault</h1><p>${guest?'Guest':'This browser'} · ${status}</p>${button}</div>
     </section>`;
   }
