@@ -1,8 +1,8 @@
 # Gentle Summer · continuation guide
 
-## Key-free maps · local changes after v2.0.17
+## Key-free maps · v2.0.18
 
-- The owner wants no billing or payment risk. Do not enable paid APIs or require a Maps key. The preview uses ordinary Google Maps links for external navigation and the existing static PWA for everything else. See [usage and service limits](README.md#maps-and-place-search--local-preview). No deployment or infrastructure change is included.
+- The owner wants no billing or payment risk. Do not enable paid APIs or require a Maps key. The app uses ordinary Google Maps links for external navigation and the existing static PWA for everything else. See [usage and service limits](README.md#maps-and-place-search). No infrastructure change was needed.
 - `places.js` and `places.css` provide shared place search, external links and a Leaflet view in Travel. `build-public.mjs` bundles Leaflet with its license after `npm ci`. Expect 63 preview assets or 64 with accounts. Recheck provider policies before any broad release.
 - `travel.js` reuses the existing plan pins and ordered events. `trip.legs` gains optional `seconds` alongside `km` for driving legs. Prior distances remain readable. Saving estimates goes through the existing rollback and stale-leg checks. No new SQL, itinerary reordering, or changes to expenses. The route line and map tiles stay out of notebook storage.
 - Run `node verify-maps.mjs` for simulated checks, then Travel, Dining, Experiences, Spare Seats and update checks. `MAP_LIVE=1` opts into a real Hyderabad map and routing request. Place results in the suite are fixtures. `MAP_SHOTS` selects an existing folder. The public guest listing detail is in `verify-seats.mjs`. The production checkpoint below remains the deployed version.
@@ -22,11 +22,11 @@
 - Unlinking a review preserves the order split. Editing the same payment updates its contribution. Deleting it reverses both. `travel.js` keeps the split on the personal Food transaction only and asks before reducing the edge to fit a smaller discount. Keep it out of shared plans.
 - Optional `txn.meal.dishes[].menuPrice` is an integer in paise for an ordered dish. A missing menu quote or unpriced app line does not participate in the comparison. `menuComparison` shows paired app prices minus menu prices. The separate Paid vs menu figure sums actual payments minus menu prices for orders with all recorded dishes paired. Enter all items to avoid overestimating this difference. Both totals respect the current meal filters. Keep these figures out of ledger and savings calculations. Repeats clear prices and unlinking a review drops the dish details.
 - After `npm ci` and `npx playwright install chromium`, build and run `node verify-dining.mjs`. Coverage includes delivery, repeat orders, payment changes, voucher caps, PIN and wishlist progress, Travel edits, review removal, offline persistence and storage failures. Nine views at seven widths in both themes give 126 layout checks. Set `DINING_SHOTS` to an existing empty folder to collect 33 examples.
-- The build contains 61 preview files or 62 with accounts. Publish only the account-enabled release build.
+- The build contains 63 preview files or 64 with accounts. Publish only the account-enabled release build.
 
-## Production checkpoint · v2.0.17
+## Production checkpoint · v2.0.18
 
-**[Live v2.0.17](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/15ff1cb) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/080205a)
+**[Live v2.0.18](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9e16581) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/ba8764d)
 
 **Start on `feature/dining-diary`** for changes and fixes. This is the combined source for the live Public and Personal welcome screen, Spare Seats, Earned back and Savour. `main` is older. `feature/spare-seats` is an ancestor and `release/v2.0.14` was the isolated Earned back release. `gh-pages` contains generated assets only. The earlier release notes and prompts below are historical. Follow the [current release procedure](README.md#public-deployment).
 
@@ -43,9 +43,11 @@ node verify-dining.mjs
 node verify-seats.mjs
 ```
 
-**Production checks.** All 62 deployed files matched the v2.0.17 build. Mobile Chromium opened Savour in both themes and checked seven widths. A fresh guest session saved a Swiggy order for an ₹80 dosa with ₹50 menu price, ₹60 paid and ₹5 toward wishes. The offline receipt retained both differences, ₹30 before discounts and ₹10 after. Installed users can save drafts and choose Profile → Settings → Update app.
+**Production checks.** All 64 files matched v2.0.18. Mobile Chromium in a fresh guest session displayed the Hyderabad map and calculated a three-stop drive. Saved estimates survived offline reload. The local upgrade suite passed from v2.0.17. Physical device installs and signed-in writes were not tested.
 
-**Test coverage.** All 12 local release suites passed, including an upgrade from v2.0.16 with ledger and receipt preservation. Physical installs, signed-in production writes and Reddit OAuth remain untested. Run `verify-cloud.mjs` and `verify-seats.mjs` sequentially. Both use `dist-cloud-test`, which must never ship.
+**Previous release checks.** All 62 deployed files matched the v2.0.17 build. Mobile Chromium opened Savour in both themes and checked seven widths. A fresh guest session saved a Swiggy order for an ₹80 dosa with ₹50 menu price, ₹60 paid and ₹5 toward wishes. The offline receipt retained both differences, ₹30 before discounts and ₹10 after. Installed users can save drafts and choose Profile → Settings → Update app.
+
+**Previous release test coverage.** All 12 local release suites passed, including an upgrade from v2.0.16 with ledger and receipt preservation. Physical installs, signed-in production writes and Reddit OAuth remain untested. Run `verify-cloud.mjs` and `verify-seats.mjs` sequentially. Both use `dist-cloud-test`, which must never ship.
 
 **Remaining operations.** The production Supabase project already has `cloud/seats.sql`. Do not rerun it. The board filters past shows on read. There is no scheduled deletion job. Get explicit owner approval for retention and cascading report deletion before scheduling one. Keep the Reddit importer off pending approval. Before inviting sellers, arrange moderation, support and privacy/removal guidance and test with two controlled accounts on staging. See [board operations](cloud/SEATS.md).
 

@@ -1,6 +1,6 @@
 # gentle summer
 
-**[Live v2.0.17](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/15ff1cb) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/080205a) · [Production handoff](HANDOFF.md)
+**[Live v2.0.18](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9e16581) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/ba8764d) · [Production handoff](HANDOFF.md)
 
 Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. Open [Savour](https://gentlesummer.com/#/restaurants) under Experiences → Dining. See the [meal and payment guide](#savour). The production source is on `feature/dining-diary`.
 
@@ -139,9 +139,9 @@ For an ₹800 order, enter ₹600 paid and ₹50 under **Your edge**. Savour cal
 
 Run `node build-public.mjs` and `node verify-dining.mjs` for a local test. Point `DINING_SHOTS` at an existing directory to capture fictional examples.
 
-### Maps and place search · local preview
+### Maps and place search
 
-The local preview uses no API key, billing account or Google SDK. Run `npm ci` and `node build-public.mjs` in a clean checkout, then serve `dist` on localhost. The build bundles Leaflet with its license. The raw .NET client can still use links and route estimates without the bundled map.
+The live maps feature uses no API key, billing account or Google SDK. Run `npm ci` and `node build-public.mjs` in a clean checkout, then serve `dist` on localhost. The build bundles Leaflet with its license. The raw .NET client can still use links and route estimates without the bundled map.
 
 1. In Travel, select **Find a place** on a stop, enter a name and city, then tap **Search**. Confirm a result before saving. For a ride, find the departure and arrival separately. Manual pins under **Location & notes** also work. Savour and the cinema diary support restaurant and theatre searches. Spare Seats has an external theatre link.
 2. In **Trips → Timeline → Map day**, numbered pins follow the day's schedule. Dashed lines show direct connections. Choose **Estimate drive** for the road route, time between each stop and the day total. **Save drive times** keeps those estimates available offline. Saving can replace manual distances, so close the sheet to keep them instead. A route calculation never changes Finance, scheduled times or order.
@@ -233,7 +233,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The v2.0.17 release was built from `15ff1cb` on `feature/dining-diary`. See the [board runbook](cloud/SEATS.md) before making any database changes. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The v2.0.18 release was built from `9e16581` on `feature/dining-diary`. See the [board runbook](cloud/SEATS.md) before making any database changes. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
