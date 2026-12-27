@@ -24,9 +24,13 @@ window.earnedBack=(()=>{
     const sources=new Set();
     let sum=0;
     for(const c of expenses){
-      if(!items.has(c.itemId)||!validDay(c.day)||!categories.includes(c.category)||typeof c.note!=='string'||
-         !positive(c.cents)||typeof c.txnId!=='string'||sources.has(c.txnId))invalid();
+      if(!items.has(c.itemId)||!categories.includes(c.category)||typeof c.txnId!=='string'||sources.has(c.txnId))invalid();
       if(c.txnId)sources.add(c.txnId);
+      if(c.linked===true){
+        if(!c.txnId)invalid();
+        continue;
+      }
+      if(c.linked!==undefined||!validDay(c.day)||typeof c.note!=='string'||!positive(c.cents))invalid();
       sum+=c.cents;
       if(!positive(sum))invalid();
     }
@@ -63,8 +67,21 @@ window.earnedBack=(()=>{
       confirmChange,draw,projection,receiptTotal}=ctx;
     const items=()=>db.earnedBack?.items||[];
     const uses=()=>db.earnedBack?.uses||[];
-    const costs=()=>db.earnedBack?.costs||[];
-    const patch=(nextItems,nextUses,nextCosts=costs())=>({earnedBack:{...db.earnedBack,items:nextItems,uses:nextUses,costs:nextCosts}});
+    const records=()=>db.earnedBack?.costs||[];
+    // A link holds no copy of money. Ledger edits, reversals and undo flow through
+    // immediately. Dormant links are ignored while their expense is absent.
+    // The older private records remain unposted until explicitly linked.
+    function costs(){
+      if(!records().some(c=>c.linked))return records();
+      const expenses=new Map(rows().map(t=>[t.id,t]));
+      return records().flatMap(c=>{
+        if(!c.linked)return [c];
+        const t=expenses.get(c.txnId);
+        if(!t||!validDay(t.due)||!ctx.positive(t.amount))return [];
+        return [{...c,cents:cents(t.amount),day:t.due,note:t.name||'',account:ctx.accName(t.accountId)}];
+      });
+    }
+    const patch=(nextItems,nextUses,nextCosts=records())=>({earnedBack:{...db.earnedBack,items:nextItems,uses:nextUses,costs:nextCosts}});
     // An operating deficit carries forward on this item alone. Other wishes keep
     // the value from unrelated purchases, one-off savings and other items.
     function total(log=uses(),expenses=costs()){
@@ -110,7 +127,7 @@ window.earnedBack=(()=>{
     function costRow(c,linked){
       const name=itemById(c.itemId)?.name;
       return `<li class="eb-row eb-expense"><div><b>${esc(c.category)}</b>${c.note?`<small>${esc(c.note)}</small>`:''}
-        <small>${esc([linked&&name,dateLabel(c.day),c.txnId&&'Ledger copy'].filter(Boolean).join(' · '))}</small></div>
+        <small>${esc([linked&&name,dateLabel(c.day),c.linked?'Ledger · '+c.account:'Unposted'].filter(Boolean).join(' · '))}</small></div>
         <div><b>−${fmt(c.cents)}</b>${button('editCost','Edit',c.id)}</div></li>`;
     }
     function history(entries,expenses,linked=false){
@@ -150,10 +167,10 @@ window.earnedBack=(()=>{
       </article>`;
     }
     function page(notice){
-      const log=uses();
+      const log=uses(),bills=costs();
       const grouped=new Map(items().map(i=>[i.id,{entries:[],expenses:[]}]));
       for(const u of log)grouped.get(u.itemId)?.entries.push(u);
-      for(const c of costs())grouped.get(c.itemId)?.expenses.push(c);
+      for(const c of bills)grouped.get(c.itemId)?.expenses.push(c);
       const single=items().length===1&&log.every(u=>u.itemId);
       let paid=0;
       const cards=items().map(i=>{
@@ -164,15 +181,15 @@ window.earnedBack=(()=>{
       }).join('');
       const month=today().slice(0,7);
       const monthly=log.reduce((n,u)=>u.day.startsWith(month)?n+value(u):n,0)-
-        costs().reduce((n,c)=>c.day.startsWith(month)?n+c.cents:n,0);
+        bills.reduce((n,c)=>c.day.startsWith(month)?n+c.cents:n,0);
       return `<section class="eb-hero"><div>${art}<h2>Worth its keep.</h2>
-        <p>${log.length||costs().length?`<b>${fmt(monthly)}</b> net this month<br>${times(log.reduce((n,u)=>n+u.count,0))} in all${paid?' · '+paid+(paid===1?' item':' items')+' paid back':''}`:
+        <p>${log.length||bills.length?`<b>${fmt(monthly)}</b> net this month<br>${times(log.reduce((n,u)=>n+u.count,0))} in all${paid?' · '+paid+(paid===1?' item':' items')+' paid back':''}`:
           'Drove instead of taking a cab? Log the fare you skipped. Track a purchase to see when it pays for itself.'}</p></div>
-        <small>Estimates count toward wishes only. Your cash stays the same.</small></section>
+        <small>Uses count toward wishes. Costs also appear in Ledger.</small></section>
         ${notice?`<div class="eb-note" role="status">${esc(notice)}</div>`:''}
         <div class="bk-line"><h2>Things I own</h2>${button('addItem','+ Add item','','btn outline')}</div>
         ${cards||`<p class="eb-tip">A ${fmt(400000)} mixer earns its keep in 100 uses worth ${fmt(4000)} each. Add yours to start counting.</p>`}
-        ${log.length||costs().length?`<section class="eb-log"><h2>${single?'History':costs().length?'All uses &amp; costs':'All uses'}</h2><ul>${history(log,costs(),!single)}</ul></section>`:''}`;
+        ${log.length||bills.length?`<section class="eb-log"><h2>${single?'History':bills.length?'All uses &amp; costs':'All uses'}</h2><ul>${history(log,bills,!single)}</ul></section>`:''}`;
     }
 
     function removeAction(form,label,title,detail,change){
@@ -233,58 +250,114 @@ window.earnedBack=(()=>{
         preview();
       };
       form.addEventListener('input',preview);preview();
-      if(item)removeAction(form,'Remove item','Remove this item?',item.name+' and all its uses and costs will be removed. Virtual progress will fall by '+fmt(Math.max(0,earned))+'.',
-        patch(items().filter(i=>i!==item),uses().filter(u=>u.itemId!==item.id),costs().filter(c=>c.itemId!==item.id)));
+      if(item)removeAction(form,'Remove item','Remove this item?',item.name+' and its history will be removed. Ledger expenses stay in place. Virtual progress will fall by '+fmt(Math.max(0,earned))+'.',
+        patch(items().filter(i=>i!==item),uses().filter(u=>u.itemId!==item.id),records().filter(c=>c.itemId!==item.id)));
     }
 
+    const categoryFor=k=>({Fuel:'Transport',Electricity:'Bills'})[k]||k;
     function costEditor(item,existing){
-      const copied=new Set(costs().map(c=>c.txnId));
-      const sources=existing?[]:rows().filter(t=>typeof t.id==='string'&&t.id&&!copied.has(t.id)&&
+      const {accOpts,accById,fromIso,addTxn,applyTxn,removeTxn}=ctx;
+      const linked=existing?.linked;
+      const legacy=existing&&!linked;
+      const txn=linked&&db.txns.find(t=>t.id===existing.txnId);
+      // Special transactions must retain their original editor (Travel, Dining,
+      // movie tickets and private comparisons).
+      const managed=txn&&(txn.tripId||txn.meal||txn.foodOrder||txn.visitId||txn.ticket||txn.deal);
+      const used=new Set(records().filter(c=>c.id!==existing?.id).map(c=>c.txnId));
+      const payments=linked?[]:rows().filter(t=>typeof t.id==='string'&&t.id&&
         validDay(t.due)&&t.due<=today()&&ctx.positive(t.amount));
-      const previous=costsFor(item.id).filter(c=>c!==existing);
+      const sources=payments.filter(t=>!used.has(t.id));
+      const previous=costsFor(item.id).filter(c=>c.id!==existing?.id);
       const entries=entriesFor(item.id);
       const inline=entries.reduce((n,u)=>n+u.cost*u.count,0);
-      const old=stats(item,entries);
+      const old=stats(item,entries,existing?[...previous,existing]:previous);
       const id=existing?.id||uid();
+      const preferred=db.settings.lastAcc;
+      const account=txn?txn.accountId:preferred===''||accById(preferred)?preferred:
+        db.accounts.find(a=>['bank','cash','savings'].includes(a.type))?.id;
+      const sourcePicker=!linked&&(sources.length||legacy)?select('source','Ledger',
+        (legacy?option('unposted','Keep unposted','unposted'):'')+option('','New expense')+
+        sources.map(t=>option(t.id,`Link · ${dateLabel(t.due)} · ${t.name||t.category||'Expense'} · ${fmt(cents(t.amount))}`)).join('')):'';
       const form=sheet(existing?'Edit cost':'Log a cost',
         `<div class="eb-caption">${esc(item.name)} · ${fmt(old.earned)} net</div>`+
-        (sources.length?select('source','Copy a Ledger expense · optional','<option value="">Enter manually</option>'+sources.map(t=>
-          option(t.id,`${dateLabel(t.due)} · ${t.name||t.category||'Expense'} · ${fmt(cents(t.amount))}`)).join('')):'')+
-        select('category','What was it for?',categories.map(k=>option(k,k,existing?.category||'Service')).join(''))+
+        sourcePicker+
+        fieldPair(select('category','Cost type',categories.map(k=>option(k,k,existing?.category||'Service')).join('')),
+          select('accountId','Pay from',accOpts(account,()=>true,'No account')))+
         fieldPair(amount('expense','Cost ('+cur()+')',existing?existing.cents/100:''),date(existing?.day))+
-        text('note','Note · optional',existing?.note)+
+        text('note','Ledger name · optional',existing?.note)+
+        '<details class="eb-more"><summary>Category &amp; receipt</summary>'+
+        text('ledgerCategory','Ledger category',txn?.cat??txn?.category??categoryFor(existing?.category||'Service'))+
+        '<div data-docs></div></details>'+
         '<output class="eb-preview eb-cost-preview" aria-live="polite"></output>'+
         '<div class="eb-check" hidden><label><input type="checkbox" name="distinct"><span></span></label></div>'+
-        '<p class="eb-hint"></p>',existing?'Save changes':'Save cost',data=>{
-          const c=record(data);
+        '<p class="eb-hint"></p>',existing?'Save changes':'Save expense',async data=>{
+          const c=record();
           if(!validDay(c.day)||c.day>today())return 'Choose today or an earlier date.';
           if(!positive(c.cents))return 'Enter a positive cost.';
           if(warning(c)&&!data.distinct)return 'Confirm this cost is separate before saving.';
-          const list=existing?costs().map(x=>x===existing?c:x):[...costs(),c];
+          const post=!unposted()&&!source()&&!managed;
+          const paymentId=txn?.id||source()?.id||(post?uid():'');
+          const cost=unposted()?{...c,txnId:existing.txnId}:{id,itemId:item.id,category:c.category,txnId:paymentId,linked:true};
+          const list=existing?records().map(x=>x.id===id?cost:x):[...records(),cost];
           const next=patch(items(),uses(),list);
           try{validate(next.earnedBack)}catch{return 'Check the amount or whether this expense was already used.'}
-          return commit(next,()=>reveal(item));
+          if(!post)return commit(next,()=>reveal(item));
+          if(data.accountId&&!accById(data.accountId))return 'Choose an available account.';
+          const charge={...txn,id:paymentId,type:'out',accountId:data.accountId,amount:c.cents/100,
+            at:txn&&existing.day===c.day?txn.at:fromIso(c.day),note:c.note||c.category,
+            cat:data.ledgerCategory.trim()||c.category};
+          let error='';
+          const saved=await saveDocs(charge,()=>{
+            error=commit(next,()=>reveal(item),()=>{
+              if(txn){
+                applyTxn(txn,-1);
+                db.txns[db.txns.indexOf(txn)]=charge;
+                applyTxn(charge);
+              }else{
+                addTxn(charge);
+                if(db.accounts.length)db.settings.lastAcc=charge.accountId;
+              }
+            });
+            return !error;
+          });
+          return saved?'':error||'Check your receipt and try again.';
         });
       const f=form.elements;
+      const docs=form.querySelector('[data-docs]');
+      const saveDocs=localDocs.bind(docs,txn||null);
       const check=form.querySelector('.eb-check');
-      function record(data){
-        return {id,itemId:item.id,category:data.category,note:data.note.trim(),day:data.day,
-          cents:cents(data.expense),txnId:existing?.txnId||data.source||''};
+      const source=()=>sources.find(t=>t.id===f.source?.value);
+      const unposted=()=>legacy&&f.source.value==='unposted';
+      function record(){
+        return {id,itemId:item.id,category:f.category.value,note:f.note.value.trim(),day:f.day.value,cents:cents(f.expense.value)};
       }
       function warning(c){
         if(existing&&existing.day===c.day&&existing.cents===c.cents&&existing.category===c.category)return '';
         if(previous.some(x=>x.day===c.day&&x.cents===c.cents))return 'Another cost has this date and amount. This is a separate bill.';
+        if(!txn&&!source()&&!unposted()&&payments.some(t=>t.due===c.day&&cents(t.amount)===c.cents))
+          return 'Ledger has an expense for this amount and date. This is a separate payment.';
         if(inline&&(c.category==='Fuel'||entries.some(u=>u.cost&&u.day===c.day)))return 'Uses already include '+fmt(inline)+' in costs. This bill is separate.';
         return '';
       }
       function preview(){
-        const c=record(Object.fromEntries(new FormData(form)));
+        const c=record();
         const next=stats(item,entries,[...previous,c]);
         const tip=warning(c);
         check.hidden=!tip;
         check.querySelector('span').textContent=tip;
-        form.querySelector('.eb-hint').textContent=c.txnId?'Copied once from Ledger. Changes here stay with this item.':
-          'Only include costs you haven’t counted per use. This changes payback and Quiet savings only. Record cash spending in Ledger.';
+        const locked=!!(source()||managed);
+        for(const input of [f.expense,f.day,f.note])input.readOnly=locked;
+        f.accountId.disabled=locked||!!unposted();
+        form.querySelector('.eb-more').hidden=locked||!!unposted();
+        f.note.parentNode.firstChild.textContent=unposted()?'Note · optional':'Ledger name · optional';
+        f.note.placeholder=c.category;
+        const submit=form.querySelector('[type=submit]');
+        submit.textContent=source()?'Link expense':linked||unposted()?'Save changes':'Save expense';
+        form.querySelector('.eb-hint').textContent=unposted()?'This older cost only affects payback. Choose a Ledger entry to link it.':
+          source()?'Uses this Ledger entry without charging the account again.':
+          managed?'This expense is managed in its original book. You can change the cost type here.':
+          linked?'Changes update the same Ledger expense and account balance.':
+          'Posts once to Ledger. Only the expense appears there. Your payback stays private.';
         const change=Math.max(0,next.earned)-Math.max(0,old.earned);
         form.querySelector('output').textContent=positive(c.cents)?[
           fmt(next.earned)+' net after costs',
@@ -293,20 +366,43 @@ window.earnedBack=(()=>{
         ].join('\n'):'';
       }
       if(f.source)f.source.onchange=()=>{
-        const t=sources.find(r=>r.id===f.source.value);
-        f.expense.value=t?.amount||'';
-        f.day.value=t?.due||today();
-        f.note.value=(t?.name||'').slice(0,100);
+        const t=source();
+        if(t&&categories.includes(t.category))f.category.value=t.category;
+        if(t&&/petrol|fuel|diesel/i.test(t.name||''))f.category.value='Fuel';
+        if(!manualCategory)f.ledgerCategory.value=categoryFor(f.category.value);
+        f.expense.value=t?.amount??(legacy?existing.cents/100:'');
+        f.day.value=t?.due||existing?.day||today();
+        f.note.value=t?.name||(!t&&existing?.note)||'';
+        f.accountId.value=(t?t.accountId:account)||'';
         f.distinct.checked=false;
         preview();
       };
+      let manualCategory=!!linked;
       form.addEventListener('input',e=>{
+        if(e.target===f.ledgerCategory)manualCategory=true;
+        if(e.target===f.category&&!manualCategory)f.ledgerCategory.value=categoryFor(f.category.value);
         if(e.target!==f.distinct)f.distinct.checked=false;
         preview();
       });
       preview();
-      if(existing)removeAction(form,'Remove cost','Remove this cost?',fmt(existing.cents)+' will be removed from '+item.name+'’s costs. Ledger stays unchanged.',
-        patch(items(),uses(),costs().filter(c=>c!==existing)));
+      if(existing){
+        const without=patch(items(),uses(),records().filter(c=>c.id!==id));
+        removeAction(form,linked?'Unlink from item':'Remove cost',linked?'Unlink this expense?':'Remove this cost?',
+          fmt(existing.cents)+' will be removed from '+item.name+'’s costs. Ledger stays unchanged.',without);
+        if(txn&&!managed){
+          const erase=document.createElement('button');
+          erase.className='bk-delete eb-erase';
+          erase.type='button';
+          erase.textContent='Delete expense from both';
+          erase.onclick=()=>confirmChange('Delete this expense?',
+            'Remove '+fmt(existing.cents)+' from Ledger and '+item.name+'’s costs, and reverse the account entry.',
+            'Delete expense',without,()=>{
+              localDocs.remove(localDocs.ids(txn)).catch(()=>{});
+              reveal(item);
+            },()=>removeTxn(txn));
+          form.append(erase);
+        }
+      }
     }
     function reveal(item){
       show();

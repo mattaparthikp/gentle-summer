@@ -2,11 +2,11 @@
 
 **[Live v2.0.18](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9e16581) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/ba8764d) · [Production handoff](HANDOFF.md)
 
-Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. Open [Savour](https://gentlesummer.com/#/restaurants) under Experiences → Dining. See the [meal and payment guide](#savour). The production source is on `feature/dining-diary`.
+In this branch, choose **The Town Square → Spare Seats** for the community ticket board or **My Notebook** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. Open [Savour](https://gentlesummer.com/#/restaurants) under Experiences → Dining. See the [meal and payment guide](#savour). The production source is on `feature/dining-diary`.
 
 ## Worth its keep · Earned back
 
-On `feature/dining-diary`, open **Personal → Finance → Savings → Earned back**. Unlock Quiet savings or set a six-digit PIN. Track the value you get from things you already own. Your estimates help fill the private wishlist while Real savings stays separate. See [Money and savings](#money-and-savings) for examples.
+On `feature/dining-diary`, open **My Notebook → Finance → Savings → Earned back**. Unlock Quiet savings or set a six-digit PIN. Track the value you get from things you already own. Your estimates help fill the private wishlist while Real savings stays separate. See [Money and savings](#money-and-savings) for examples.
 
 ## Spare Seats · community listings
 
@@ -14,7 +14,7 @@ On `feature/dining-diary`, open **Personal → Finance → Savings → Earned ba
 
 **Reddit imports remain off.** The access request was submitted. A seller linking to a Reddit profile is a community listing. An empty board is expected when nobody has listed tickets. See [board operations and approval status](cloud/SEATS.md).
 
-The Drifted welcome screen offers **Public** and **Personal**. Public opens `blog.html` with a Spare Seats tab for `seats.html`. Both pages run without the notebook or account bundle. The public board fetches offers anonymously. Posting and reporting move into the account-enabled app. Personal opens Travel Home with the full dock. The wordmark on Travel Home and on either public page returns to the welcome screen. These links provide navigation only. Anyone with access to the device can open Personal. The built PWA includes both public pages. A raw .NET preview lacks the generated pages.
+The Drifted welcome screen offers **The Town Square** and **My Notebook**. The Town Square opens `blog.html` with a Spare Seats tab for `seats.html`. Both pages run without the notebook or account bundle. The public board fetches offers anonymously. Posting and reporting move into the account-enabled app. My Notebook opens Travel Home with the full dock. The wordmark on Travel Home and on either public page returns to the welcome screen. These links provide navigation only. Anyone with access to the device can open My Notebook. The built PWA includes both public pages. A raw .NET preview lacks the generated pages.
 
 Open **Experiences → Spare Seats** or use `#/seats/hyderabad` and `#/seats/bengaluru`. The four dock destinations stay intact. Browse Movies, Theatres or Tonight and filter by date, price per seat, quantity, language, format, source or search. Last call means the next three hours. Times use India Standard Time. Listing details show an unverified seller contact or the original Reddit post. Public offers stay separate from personal records.
 
@@ -281,7 +281,7 @@ To roll back a release, restore the previous app changes on the source branch wh
 
 ### Money and savings
 
-Choose **Personal → Finance**. The top links switch between Ledger, Accounts and Savings. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
+Choose **My Notebook → Finance**. The top links switch between Ledger, Accounts and Savings. The same notebook and account balances appear across both sections. Select **Accounts → + Account** to record a starting balance. On opening Finance, existing loan and card schedules catch up on interest and any enabled automatic instalments in the local records.
 
 Add movie tickets in Travel only. Existing standalone movie purchases remain editable. Trip payments have a single editable source. Tap a linked row and use **Edit in Travel** to change its price, date, payer or split.
 
@@ -301,18 +301,22 @@ The private wishlist uses virtual progress. Discounts and value from use fill op
 
 **Earned back** is the third tab of Quiet savings. The shortcut in Savings reveals no totals. A one-off saving works even if you have no idea what your car cost.
 
-- Tap **Log use**, enter the avoided expense and its value, and optionally attach a trip. Skipping a ₹200 cab adds ₹200. Enter ₹50 for fuel and the value becomes ₹150. A trip link lets you reopen the itinerary. Record actual fuel expenses in Ledger or Travel separately.
+- Tap **Log use**, enter the avoided expense and its value, and optionally attach a trip. Skipping a ₹200 cab adds ₹200. Enter ₹50 for fuel and the value becomes ₹150. A trip link lets you reopen the itinerary. Running cost here is an estimate only. To record the actual petrol receipt, leave this field blank and use **Log cost** on the car.
 - Tap **Add item**, enter the price paid and choose **Fixed per use** or **Custom each time**. You can also start with a copy of an expense, a celebrated wish or an older Kept purchase. Check the prefilled price. A wish supplies its target, which may differ from your receipt.
 - For a ₹4,000 mixer, set **Fixed per use** to ₹40 and log one use to see ₹3,960 left and 99 more uses at that rate. Use the count field to log several uses on one date. Each use keeps its own value and running cost. Changing the default leaves your history intact.
 - For a car you already track, open **Edit item → Custom each time → Save changes**. Past drives keep their recorded values. Each new drive starts with a blank amount. Enter ₹850 for a cab you skipped and ₹250 in running costs to earn ₹600 toward the car and your wishlist. The card shows the amount left to recover and the average net value per use. You can switch back to a fixed value anytime.
 - **Repeat** prepares one new use for today. For custom items it copies the note and trip and leaves both amounts blank. For fixed items it copies the previous details. Review the trip and cost before saving. **Edit** can assign a one-off saving to an item later. The wishlist counts it once. Avoid entering the same benefit as both a purchase discount and a use.
-- When the net value reaches the purchase price, the card shows the date it paid for itself. Further uses count as extra value. Removing an item removes its uses and operating costs after confirmation. Edits and removals recalculate the date and wishlist, including any shortfall on wishes already celebrated.
+- When the net value reaches the purchase price, the card shows the date it paid for itself. Further uses count as extra value. Removing an item removes its use history and cost links after confirmation. Ledger expenses stay intact. Edits and removals recalculate the date and wishlist, including any shortfall on wishes already celebrated.
 
-**Operating costs**. Choose **+ Log cost** on a tracked item for petrol, a service visit, repairs, insurance, electricity, supplies or another bill. Enter the cost, date and optional note, or copy a Ledger expense once. Copies are independent of later Ledger edits. Log actual spending in Ledger separately if needed. Use **Edit** in the item history to change or remove a cost.
+**Operating costs**. In the branch build, choose **+ Log cost** on a tracked item to record a bill for petrol, service, repairs, insurance, electricity or supplies.
 
+- Choose **Pay from**, enter the amount, date and Ledger name, then tap **Save expense**. A ₹5,000 petrol bill records one ₹5,000 expense, reduces the selected bank balance or increases card debt, updates daily and monthly figures and counts against the budget. Fuel defaults to Transport. Open **Category & receipt** to change the category or attach a local receipt. Choosing **No account** still records spending. The app only updates your records.
+- If you already entered the bill, choose **Link** in the Ledger list. The amount and account come from the existing transaction. Older costs labelled **Unposted** remain estimates until you explicitly link or post them.
+- Edit an ordinary expense from either screen. The Ledger editor also handles price comparisons. Expenses managed by other sections keep their original editors. **Unlink from item** keeps the payment. **Delete expense from both** reverses the account entry. Ledger deletion and Undo are reflected in payback.
+- The name you enter is visible in Ledger. The item link, payback and wishlist remain inside the private book.
 - Count a cost once. If you log full petrol receipts, leave fuel out of the running cost on each drive. For old trips that already include fuel, edit the estimates first or log only the remaining expense. The app checks for likely duplicates but cannot match every manual entry.
 - With a ₹20,00,000 car, ₹30,000 of avoided fares less ₹25,000 of petrol leaves ₹5,000 recovered and ₹19,95,000 to go. A ₹3,500 service reduces the net to ₹1,500. Cost per use includes the price paid and all operating costs divided by total uses.
-- A later repair may reopen a paid-off target. If net value falls below zero, the shortfall stays with that item until future uses cover it. Only positive net value contributes to Quiet savings. There is no change to actual balances, real savings or other items.
+- A later repair may reopen a paid-off target. If net value falls below zero, the shortfall stays with that item until future uses cover it. Only positive net value contributes to Quiet savings. Virtual progress never creates a deposit. Only actual transactions affect account balances.
 
 Long-press **Ledger**, tap it three times or focus it and press Shift+Enter to open the private view. It uses a local PIN screen lock. Data in browser storage, exported JSON and the local development database remains readable. Protect your device and backups. There is no PIN recovery service.
 

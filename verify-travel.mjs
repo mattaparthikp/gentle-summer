@@ -60,6 +60,8 @@ try{
   await p.evaluate(()=>document.fonts.ready)
   assert.ok(await p.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Source Sans 3')&&f.status==='loaded')))
   await snap('welcome')
+  assert.match(await p.innerText('.welcome a[href="blog.html"]'),/The Town Square/)
+  assert.match(await p.innerText('.welcome a[href="#/travel/all"]'),/My Notebook/)
   await p.setViewportSize({width:1366,height:880})
   await snap('desktop')
   await p.setViewportSize({width:390,height:844})

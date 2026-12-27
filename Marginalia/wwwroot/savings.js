@@ -78,17 +78,23 @@ window.bindMoneyBooks = function(ctx,reserve){
    return form;
  }
  // Write through the existing store. A rejected write must not change balances or progress.
- function commit(patch,success){
+ function commit(patch,success,post){
+   // Stage the account effects and the private link together in one notebook write.
+   if(post)patch={...patch,accounts:db.accounts.map(a=>({...a})),txns:[...db.txns],settings:{...db.settings}};
    const previous={};
    for(const key of Object.keys(patch)){previous[key]=db[key];db[key]=patch[key]}
-   if(save()===false){
-     Object.assign(db,previous);
-     return 'Could not save. Check your device storage and try again.';
+   let saved=false;
+   try{
+     if(post)post();
+     saved=save()!==false;
+   }finally{
+     if(!saved)Object.assign(db,previous);
    }
+   if(!saved)return 'Could not save. Check your device storage and try again.';
    dismiss();success();return '';
  }
- function confirmChange(title,description,submit,patch,success){
-   sheet(title,`<p>${esc(description)}</p>`,submit,()=>commit(patch,success));
+ function confirmChange(title,description,submit,patch,success,post){
+   sheet(title,`<p>${esc(description)}</p>`,submit,()=>commit(patch,success,post));
  }
  // A screen lock only. The same local data and JSON backup remain readable.
  async function pinDigest(pin,salt){
@@ -299,7 +305,7 @@ window.bindMoneyBooks = function(ctx,reserve){
      <div class="bk-line">${inDining(t)?`<a href="${window.dining.href(t)}">Review in Dining →</a>`:button('unlink','Remove comparison',t.id)}${inDining(t)?'':t.tripId&&t.stopId?`<a href="#/travel/${encodeURIComponent(t.tripId)}/plan/${encodeURIComponent(t.stopId)}">Edit in Travel</a>`:button('editReceipt','Edit',t.id)}</div>
    </article>`;
    main.innerHTML=`<section class="bk private-book fade">
-     <div class="bk-line"><div class="eyebrow">Private · Virtual only</div>${button('lock','Lock','','btn outline')}</div>
+     <div class="bk-line"><div class="eyebrow">${tab==='earned'?'Private · Earned back':'Private · Virtual only'}</div>${button('lock','Lock','','btn outline')}</div>
      <h1>Quiet savings.</h1>
      <div class="bk-line bk-stat"><div><strong class="bk-num">${fmt(total)}</strong><small>${breakdown}</small></div>${tab==='earned'?button('logUse','+ Log use','','btn'):button('purchase','+ Purchase','','btn')}</div>
      <div class="bk-tabs">${[['wishes','Wishlist'],['receipts','Purchases'],['earned','Earned back']].map(([key,label])=>

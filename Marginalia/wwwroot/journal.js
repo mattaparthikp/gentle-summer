@@ -85,13 +85,13 @@ function welcome(){
     <div><h1>Drifted</h1><p>Every journey starts with a<br>plan and ends with a story.</p></div>
     <nav aria-label="Choose a space">
       <a href="blog.html">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18 8-9 0-18Z"/></svg>
-        <span>Public<small>Blog &amp; Spare Seats</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M4 21V10l5-4 5 4v11m0-9 4-3 3 3v9M7 21v-6h4v6m6-6h1M9 6V1.5l5 1.6-5 1.5"/></svg>
+        <span>The Town Square<small>Read the blog &amp; find spare seats</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
       </a>
       <a href="#/travel/all">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18M3 8h4M3 12h4M3 16h4m5-13v8l2.5-2 2.5 2V3"/></svg>
-        <span>Personal<small>Trips, finances, diary &amp; vouchers</small></span>
+        <span>My Notebook<small>Your trips, money, diary &amp; vouchers</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
       </a>
     </nav></section>`;

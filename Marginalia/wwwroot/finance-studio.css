@@ -209,3 +209,10 @@ body #mobileDock a{min-width:0;flex:1;max-width:140px;min-height:46px}
  .eb-math{grid-template-columns:1fr;gap:4px}
  .eb-math div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 }
+
+.book-modal .eb-more summary{font-size:13px;font-weight:600;color:var(--sun);padding:9px 0}
+.eb-more .local-docs{margin-top:10px}
+.book-modal .eb-more .doc-add{flex-direction:row}
+.book-modal .eb-more .doc-add input{min-height:0}
+.eb-more input[name=ledgerCategory]{margin-top:4px}
+.book-modal .bk-delete:has(+.eb-erase){color:var(--ink)}
