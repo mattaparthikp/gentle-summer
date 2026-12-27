@@ -139,6 +139,17 @@ For an ₹800 order, enter ₹600 paid and ₹50 under **Your edge**. Savour cal
 
 Run `node build-public.mjs` and `node verify-dining.mjs` for a local test. Point `DINING_SHOTS` at an existing directory to capture fictional examples.
 
+### Maps and place search · local preview
+
+The local preview uses no API key, billing account or Google SDK. Run `npm ci` and `node build-public.mjs` in a clean checkout, then serve `dist` on localhost. The build bundles Leaflet with its license. The raw .NET client can still use links and route estimates without the bundled map.
+
+1. In Travel, select **Find a place** on a stop, enter a name and city, then tap **Search**. Confirm a result before saving. For a ride, find the departure and arrival separately. Manual pins under **Location & notes** also work. Savour and the cinema diary support restaurant and theatre searches. Spare Seats has an external theatre link.
+2. In **Trips → Timeline → Map day**, numbered pins follow the day's schedule. Dashed lines show direct connections. Choose **Estimate drive** for the road route, time between each stop and the day total. **Save drive times** keeps those estimates available offline. Saving can replace manual distances, so close the sheet to keep them instead. A route calculation never changes Finance, scheduled times or order.
+3. Estimate a whole day with 2–25 pinned stops. For longer days, missing pins or days containing a scheduled flight, bus or train pair, use individual connectors. Times exclude live traffic, visits, breaks and parking. Only saved figures and pins are available offline. Recalculate online for the road shape.
+4. **Google Maps** opens externally with the chosen location or ordered route via [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started). Long routes split into overlapping sections with at most three intermediate stops per link. Support for waypoints depends on the receiving app. For a single leg use its connector.
+
+**Light personal use only.** The new search sends a submitted query to the [Photon demo](https://github.com/komoot/photon#demo-server), intended for occasional use. The older pin finder uses [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). No online autocomplete or batch lookups. Opening a map requests visible [OpenStreetMap tiles](https://operations.osmfoundation.org/policies/tiles/) for the area. Do not prefetch or package tiles. Estimates send coordinates to the [OSRM demo](https://github.com/Project-OSRM/osrm-backend/wiki/Demo-server) for noncommercial use. Keep attribution and request limits intact. Browser throttling does not enforce a global quota across devices. The demo services may be unavailable. Switch to approved infrastructure before wider distribution. Never submit private addresses to public search. Only following the external link sends a location to Google Maps.
+
 ### Travel
 
 Select **Personal** then **Trips → New trip**. Add a destination, choose one to 366 days and pick a cover photo. Dates and a budget are optional.
@@ -213,6 +224,7 @@ Run from the repository root with a modern Node.js installation, Python 3 and th
 ```sh
 node build-public.mjs
 node verify-travel.mjs
+node verify-maps.mjs
 node verify-experiences.mjs
 node verify-vouchers.mjs
 node verify-finance.mjs
@@ -244,6 +256,7 @@ node verify-documents.mjs
 GS_PREVIOUS=../gentle-summer-release node verify-update.mjs
 node verify-vault.mjs
 node verify-travel.mjs
+node verify-maps.mjs
 node verify-experiences.mjs
 node verify-vouchers.mjs
 node verify-finance.mjs

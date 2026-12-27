@@ -160,6 +160,7 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
       <form>
         ${linked?`<div class="xp-source">${poster(item.film)}<div><strong>${esc(item.film)}</strong><small>${esc(item.theatre)}${item.day?' · '+date(item.day):''}</small></div></div>`:
         field('film','Film','Movie title')+field('theatre','Theatre','Cinema and location')}
+        <div data-theatre-map></div>
         ${!linked||!item.day?`<label>Date watched<input name="day" type="date" required value="${esc(item.day||today())}" max="${today()}"></label>`:''}
         ${stars('filmRating','Film')}${stars('theatreRating','Theatre')}
         <label>Notes · optional<textarea name="note" rows="3" maxlength="1200" placeholder="A favourite scene, the sound, your seats…">${esc(item.note)}</textarea></label>
@@ -169,6 +170,12 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
       </form>`;
     root.append(dialog);
     const form=dialog.querySelector('form'),f=form.elements;
+    const locator=form.querySelector('[data-theatre-map]');
+    if(linked)locator.innerHTML=summerMaps.link(item.theatre,'Find on Google Maps');
+    else summerMaps.finder(locator,()=>f.theatre.value,hit=>{
+      f.theatre.value=[hit.name,hit.area].filter(Boolean).join(', ').slice(0,160);
+      f.theatre.dispatchEvent(new Event('input',{bubbles:true}));
+    },'Find theatre');
     dialog.onclose=()=>dialog.remove();
     dialog.querySelector('header button').onclick=()=>dialog.close();
     for(const box of form.querySelectorAll('[data-hints]')){

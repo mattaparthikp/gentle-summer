@@ -1,5 +1,12 @@
 # Gentle Summer · continuation guide
 
+## Key-free maps · local changes after v2.0.17
+
+- The owner wants no billing or payment risk. Do not enable paid APIs or require a Maps key. The preview uses ordinary Google Maps links for external navigation and the existing static PWA for everything else. See [usage and service limits](README.md#maps-and-place-search--local-preview). No deployment or infrastructure change is included.
+- `places.js` and `places.css` provide shared place search, external links and a Leaflet view in Travel. `build-public.mjs` bundles Leaflet with its license after `npm ci`. Expect 63 preview assets or 64 with accounts. Recheck provider policies before any broad release.
+- `travel.js` reuses the existing plan pins and ordered events. `trip.legs` gains optional `seconds` alongside `km` for driving legs. Prior distances remain readable. Saving estimates goes through the existing rollback and stale-leg checks. No new SQL, itinerary reordering, or changes to expenses. The route line and map tiles stay out of notebook storage.
+- Run `node verify-maps.mjs` for simulated checks, then Travel, Dining, Experiences, Spare Seats and update checks. `MAP_LIVE=1` opts into a real Hyderabad map and routing request. Place results in the suite are fixtures. `MAP_SHOTS` selects an existing folder. The public guest listing detail is in `verify-seats.mjs`. The production checkpoint below remains the deployed version.
+
 ## Savour · Experiences → Dining
 
 [Savour](https://gentlesummer.com/#/restaurants) shipped in v2.0.16 on `feature/dining-diary`. It uses the existing private notebook without a schema migration. Keep the Dining tab and existing links stable. The v2.0.17 header features a seaside table at sunset or under a crescent moon. The inline SVG lives in `dining.js` with responsive framing and both themes in `dining.css`. The Cinema diary keeps its original name.

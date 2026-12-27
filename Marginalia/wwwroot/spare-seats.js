@@ -211,6 +211,7 @@ window.mountSeats=({main,esc,toast,api,city,listing,openPersonal})=>{
     const channel=reddit?'r/'+r.path.split('/')[2]:'Community · unverified contact';
     const total=r.price==null?'Ask seller':price(r.price*r.qty);
     modal(r.movie,`<h3>${esc(r.theatre)}, ${cities[city]}</h3>
+      <a class="gs-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(r.theatre+', '+cities[city])}">Theatre on Google Maps ↗</a>
       <p>${esc([when(r.show),clock(r.show)+' IST',r.language,r.format].filter(Boolean).join(' · '))}</p>
       <dl><dt>Seats</dt><dd>${r.qty}</dd>${r.original!=null?`<dt>Face value each</dt><dd>${price(r.original)}</dd>`:''}
       <dt>Asking each</dt><dd>${price(r.price)}</dd><dt>Total</dt><dd>${total}</dd>${r.price!=null&&r.original>r.price?`<dt>Below face value</dt><dd>${rupees((r.original-r.price)*r.qty)}</dd>`:''}</dl>

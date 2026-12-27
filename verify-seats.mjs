@@ -213,7 +213,8 @@ try{
  await p.getByText('This offer is no longer listed.').waitFor()
  await p.goto(host+'#/seats/hyderabad/'+(await call(null)).find(x=>x.source==='Reddit').id)
  await p.waitForSelector('.ss-sheet a')
- assert.match(await p.getAttribute('.ss-sheet a','href'),/^https:\/\/www.reddit.com\/r\/Example/)
+ assert.match(await p.getAttribute(".ss-sheet a.gs-link","href"),/maps.*INOX.*Hyderabad/)
+ assert.match(await p.getAttribute('.ss-sheet a.tr-primary','href'),/^https:\/\/www.reddit.com\/r\/Example/)
  await tap('.ss-sheet header button')
  for(const width of [320,360,390,430,768,1024,1440]){
    await p.setViewportSize({width,height:844})

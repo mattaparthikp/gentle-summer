@@ -287,7 +287,8 @@ function mount(ctx,action,token){
      ${t.foodOrder&&credit(t)?`<div class="dn-reward"><span>${fmt(credit(t))} toward wishes</span>${wishLink}</div>`:''}
      ${t.foodOrder?menuComparison([t]):''}
      <div data-docs></div>
-     <a href="${ledger(t)}" class="dn-text">${t.tripId?'Edit payment in Travel':'View month in Ledger'} →</a></article>
+     <div class="gs-links">${summerMaps.link([name(t),m.area].filter(Boolean).join(', '))}
+     <a href="${ledger(t)}" class="dn-text">${t.tripId?'Edit payment in Travel':'View month in Ledger'} →</a></div></article>
      <div role="alert"></div>
      <footer><button class="dn-text" data-edit>Edit ${t.foodOrder?'order':'visit'}</button><button class="tr-primary" data-repeat="${id(t)}">${t.foodOrder?'＋ Order again':'＋ Eat here again'}</button></footer>`);
    if(localDocs.ids(t).length)localDocs.bind(q('[data-docs]'),t,{readOnly:true});
@@ -332,6 +333,7 @@ function mount(ctx,action,token){
      ${old&&!m?'<small>Already in Finance · This updates the original expense.</small>':''}
      <label>Restaurant<input name="restaurant" required maxlength="160" placeholder="Restaurant name" value="${prev?esc(name(prev)):''}" ${travel?'readonly':''}></label>
      ${!old&&places.length?`<div class="dn-chips">${places.map(t=>`<button type="button" data-place="${id(t)}">${esc([name(t),t.meal.area].filter(Boolean).join(' · '))}</button>`).join('')}</div>`:''}
+     <div data-restaurant-map></div>
      <div class="tr-pair"><label>Area or city<input name="area" maxlength="90" placeholder="Optional" value="${esc(m?.area)}"></label>
        <label><span data-date>Visit date</span><input name="day" type="date" value="${old?day(old):today()}" max="${today()}" required ${travel?'disabled':''}></label></div>
      <div class="dn-line"><b>Rate the restaurant</b>${stars('Restaurant',old?.meal?.rating)}</div>
@@ -368,6 +370,12 @@ function mount(ctx,action,token){
      ${old?.meal||old?.foodOrder?`<div class="dn-delete">${old.meal?'<button type="button" data-unlink>Remove review only</button>':''}${travel?'':'<button type="button" class="tr-remove" data-remove>Delete meal &amp; expense</button>'}</div>`:''}
    </form>`);
    const form=q('form'),f=form.elements;
+   const where=()=>[f.restaurant.value,f.area.value].filter(Boolean).join(', ');
+   if(travel)q('[data-restaurant-map]').innerHTML=summerMaps.link(where(),'Find on Google Maps');
+   else summerMaps.finder(q('[data-restaurant-map]'),where,hit=>{
+     f.restaurant.value=hit.name.slice(0,160);f.area.value=hit.area.slice(0,90);
+     f.restaurant.dispatchEvent(new Event('input',{bubbles:true}));
+   },'Find restaurant');
    // Keep the app independent of coupons. A full-price order still has a platform.
    let customApp=false,compare=dishes.some(d=>d.menuPrice!=null);
    function menuUI(){

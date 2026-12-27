@@ -164,7 +164,7 @@ try{
   await input('dish','Masala chai')
   await submit()
   await tap('.dn-visit:has-text("Spice Market")')
-  await tap('.dn-receipt a')
+  await tap('.dn-receipt a[href*="travel"]')
   await p.waitForSelector('dialog[open] .dn-fin')
   await snap('plan')
   await travelForm({amount:'350'})
@@ -176,7 +176,7 @@ try{
   // A paid trip order keeps its private allocation off the shared itinerary.
   await goto('restaurants')
   await tap('.dn-visit:has-text("Spice Market")')
-  await tap('.dn-receipt a')
+  await tap('.dn-receipt a[href*="travel"]')
   await tap('.tr-discount button')
   await travelForm({usual:'450'})
   await goto('restaurants')

@@ -37,7 +37,7 @@ if(project||key){
   html=html.replace('<script src="journal.js">','<script src="account.js"></script>\n<script src="journal.js">')
 }
 const files=[...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js))(\?[^"]*)?"/g)]
-assert.equal(files.length,project?28:27,'Review the web asset list before publishing')
+assert.equal(files.length,project?30:29,'Review the web asset list before publishing')
 // Ship the viewer and worker locally, including in the offline shell.
 const pdfRoot=join(root,'node_modules','pdfjs-dist')
 const pdfAssets={'pdf-reader.js':'legacy/build/pdf.min.mjs','pdf-worker.js':'legacy/build/pdf.worker.min.mjs','pdf-license.txt':'LICENSE'}
@@ -57,6 +57,15 @@ function vaultFrame(){
 }
 for(const [,name,suffix=''] of files){
   let data=name==='account.js'?accountBundle:readFileSync(join(src,name),'utf8')
+  if(name==='places.js'){
+    const license=readFileSync(join(root,'node_modules/leaflet/LICENSE'),'utf8')
+    const leaflet=readFileSync(join(root,'node_modules/leaflet/dist/leaflet.js'),'utf8').split('//# sourceMappingURL')[0]
+    data='/*! '+license+' */\n'+leaflet+'\n'+data
+  }
+  if(name==='places.css'){
+    // Only divIcon markers and zoom controls are used.
+    data=readFileSync(join(root,'node_modules/leaflet/dist/leaflet.css'),'utf8').replace(/url\(images\/[^)]+\)/g,'none')+'\n'+data
+  }
   if(name==='private-space.js')data=data.replace('/* vault-frame */ null',()=>JSON.stringify(vaultFrame()))
   if(name==='travel.js')data=data.replace('/* blog-link */ null',()=>JSON.stringify(travelTopics))
   assert(!data.includes('/api/state')&&!data.includes('Ticket Bureau'))

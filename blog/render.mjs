@@ -79,7 +79,7 @@ export function blogPages(shell,project,key){
 <title>Spare Seats · Gentle Summer</title>
 <link rel="icon" href="icon-192.png">
 ${project?`<meta name="seat-feed" content="${project}/rest/v1/rpc/gs_seats" data-key="${key}">`:''}
-${['drift.css','travel.css','summer-controls.css','spare-seats.css'].map(asset).join('\n')}
+${['drift.css','travel.css','summer-controls.css','spare-seats.css','places.css'].map(asset).join('\n')}
 <style>
 body:has(.ss) .mast,body:has(.ss) #sectionNav,.ss{max-width:620px}
 .mast>a:last-child{color:var(--sun);font-weight:600;min-height:44px;margin:0}
