@@ -51,9 +51,9 @@ node verify-seats.mjs
 
 **Remaining operations.** The production Supabase project already has `cloud/seats.sql`. Do not rerun it. The board filters past shows on read. There is no scheduled deletion job. Get explicit owner approval for retention and cascading report deletion before scheduling one. Keep the Reddit importer off pending approval. Before inviting sellers, arrange moderation, support and privacy/removal guidance and test with two controlled accounts on staging. See [board operations](cloud/SEATS.md).
 
-## Screenshot collections for every screen change
+## Screenshots for screen changes
 
-The user wants a screenshot collection whenever a screen is added or updated. Capture the actual build with fictional data. Include the mobile entry point, empty and populated views, key interactions, forms, confirmations, relevant errors, dark mode and desktop layouts. Check each capture for clipping or stale states. Provide an inline preview, a browsable collection and the original images together in a ZIP. Keep captures outside the repository and out of production. This applies to future features too.
+Show only the few screenshots that best explain the change. Include them directly in the reply, without a preview page, gallery or ZIP. Prefer phone screenshots from the actual build with fictional data. Check the other states, themes and widths during testing. Keep captures outside the repository and out of production.
 
 For Spare Seats, set `SEAT_SHOTS` to an existing scratch directory and run `node verify-seats.mjs`. Label local examples separately from live guest captures. For Earned back, build first, then set `TRAVEL_SHOTS` to a scratch directory when running `node verify-earned.mjs`. Use the corresponding screen suite for later features.
 
@@ -63,10 +63,10 @@ Earned back first shipped separately in v2.0.14 and remains in the combined v2.0
 
 Open Finance → Savings → Earned back. The shortcut reveals no amounts. The existing Ledger gesture opens the same private book on Wishlist. See [the examples](README.md#money-and-savings). The PIN hides the UI only. Notebook storage and JSON backups contain readable private figures. Keep data out of public pages, shared trip payloads and the ordinary dashboard.
 
-- `Marginalia/wwwroot/earned.js` owns the optional `db.earnedBack` object. Items have id, name, price and rate. Uses have id, itemId (empty for a one-off), tripId (optional empty string), day (local ISO), note, benefit, cost and count. Monetary fields are integer paise. `journal.js` validates incoming records. Existing notebooks need no migration.
+- `Marginalia/wwwroot/earned.js` owns the optional `db.earnedBack` object. Items have id, name, price and rate. A positive rate means Fixed per use. An explicit null means Custom each time. New and repeated custom uses start with empty value and cost fields. Switching modes preserves the entire use log. For custom items, the card shows the historical net average until break-even. Uses have id, itemId (empty for a one-off), tripId (optional empty string), day (local ISO), note, benefit, cost and count. Monetary fields are integer paise. `journal.js` validates incoming records. Existing notebooks need no migration.
 - Only the net use value, (benefit − running cost) × count, goes into Quiet savings. `savings.js` adds it to the existing comparison gaps before allocating progress. It never creates a transaction, deposit or change to net worth. No separate balance is written. The older `db.assets` payback display stays independent. Prefilling an item copies the price and name only. Trip links live on the private use record.
 - `finance-studio.css` reuses the book sheets, native enhanced pickers, paper, sun and dark theme. Keep controls compact. Avoid adding extra dock destinations. Active scripts come from `wwwroot/index.html`, independent of the old v1 client.
-- After `npm ci`, run `node build-public.mjs` then `node verify-earned.mjs` and `node verify-finance.mjs`. Preview builds have 59 files, or 60 with account support. The new suite covers both themes at seven widths, wrong PIN, actual price, trip links, repeats, edits, milestone, claims, shortfalls, backups, offline reload and failed writes. The other nine suites are in the README. Run cloud and seats sequentially since both build the same test directory.
+- After `npm ci`, run `node build-public.mjs` then `node verify-earned.mjs` and `node verify-finance.mjs`. The Earned back suite covers fixed and custom values, switching modes, both themes at seven widths, wrong PIN, actual price, trip links, repeats, edits, milestone, claims, shortfalls, backups, offline reload and failed writes. The other nine suites are in the README. Run cloud and seats sequentially since both build the same test directory.
 
 ## Spare Seats · community listings
 

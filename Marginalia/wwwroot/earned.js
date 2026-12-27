@@ -16,7 +16,7 @@ window.earnedBack=(()=>{
     }
     const items=new Set(book.items.map(i=>i.id));
     for(const i of book.items){
-      if(typeof i.name!=='string'||!i.name.trim()||!positive(i.price)||!positive(i.rate))invalid();
+      if(typeof i.name!=='string'||!i.name.trim()||!positive(i.price)||(i.rate!==null&&!positive(i.rate)))invalid();
     }
     let sum=0;
     for(const u of book.uses){
@@ -28,17 +28,22 @@ window.earnedBack=(()=>{
     }
   }
 
-  const art=`<svg class="eb-art" viewBox="0 0 160 92" aria-hidden="true" fill="none">
-    <circle fill="#ed8c51" cx="99" cy="37" r="28"/>
-    <path fill="var(--sheet)" d="M0 65Q39 47 72 55T160 43V92H0Z"/>
-    <g stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M4 65Q39 47 72 55T156 43M42 57q32-25 54-21t37 12M9 73h145M30 78h25m-5 5h34m19-5h30M18 81h4M32 24q5-1 9 5 4-7 10-7m4-8q4 0 7 4 3-5 7-5"/>
-      <path d="M23 60v-8q-9-1 0-19 9 18 0 19m10 7v-8q-6-2 0-14 7 12 0 14m106-4v-8q-8-2 0-18 9 16 0 18" fill="currentColor"/>
-      <path d="M46 66v-8q0-4 7-5l9-13q3-4 8-4h17q6 0 10 5l9 10 15 3q5 1 5 8v5H46Z" fill="#dc7747" stroke="#402f29"/>
-      <path d="M59 51l8-11h10v11Zm23 0V40h6q4 0 8 5l5 6Z" fill="#fff1d6" stroke="#402f29"/>
-      <path d="M82 55h5m32 3h5m-80 6h7m69 0h8" stroke="#fff1d6" stroke-width="2.4"/>
-      <g fill="#393632" stroke="#393632"><circle cx="63" cy="66" r="7"/><circle cx="108" cy="66" r="7"/></g>
-      <g fill="#fff1d6" stroke="none"><circle cx="63" cy="66" r="3"/><circle cx="108" cy="66" r="3"/></g>
+  const art=`<svg class="eb-art" viewBox="0 0 168 92" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="111" cy="32" r="23" fill="#f4b268"/>
+    <path d="M33 58Q66 27 102 41Q131 52 162 37V64H33Z" fill="var(--sheet)"/>
+    <path d="M33 58Q66 27 102 41Q131 52 162 37V64H33Z" fill="currentColor" opacity=".11"/>
+    <path d="M6 63Q45 43 90 56T162 51V72H6Z" fill="var(--sheet)"/>
+    <g stroke="currentColor" stroke-width="1.45">
+      <path d="M6 63Q45 43 90 56T162 51M11 73H157M42 22q5-1 9 4 4-7 11-7"/>
+      <path d="M24 57V44m0 7c-9 0-1-32 0-32s9 32 0 32Zm12 3V45m0 5c-6 0-1-20 0-20s6 20 0 20Z" fill="currentColor"/>
+    </g>
+    <g stroke="#253f39" stroke-width="1.7">
+      <path fill="#fff0d5" d="m55 53 9-13q3-4 10-4h14q8 0 14 6l11 12Z"/>
+      <path fill="#37584e" stroke="none" d="m62 51 6-9q2-2 6-2h6v11Zm22 0V40h5q5 0 10 5l7 6Z"/>
+      <path fill="#dd7143" d="M44 64v-8q0-3 5-3h61l17 3q6 1 6 7v4H45Z"/>
+      <path stroke="#ffedc8" stroke-width="2.8" d="M44 62h5m77-3h4m-44-2h4"/>
+      <g fill="#253f39"><circle cx="62" cy="66" r="7"/><circle cx="115" cy="66" r="7"/></g>
+      <g fill="#fff0d5" stroke="none"><circle cx="62" cy="66" r="3.5"/><circle cx="115" cy="66" r="3.5"/></g>
     </g>
   </svg>`;
 
@@ -77,11 +82,13 @@ window.earnedBack=(()=>{
       const {earned,count,paidOn,left}=stats(i,entries);
       const percent=left?Math.min(99,Math.floor(earned/i.price*100)):100;
       const beyond=earned-i.price;
+      const pace=i.rate===null?(count?fmt(Math.round(earned/count))+' average per use':'Custom each time'):
+        times(Math.ceil(left/i.rate))+' at '+fmt(i.rate)+' each';
       return `<article class="eb-card ${paidOn?'eb-paid':''}">
         <div class="bk-line"><h3>${esc(i.name)}</h3>${button('editItem','Edit item',i.id)}</div>
         <div class="bk-line"><span><b>${fmt(earned)}</b> of ${fmt(i.price)}</span><b>${percent}%</b></div>
         <div class="eb-track" role="progressbar" aria-label="${esc(i.name)} recovered" aria-valuenow="${percent}"><i style="width:${Math.min(100,100*earned/i.price)}%"></i></div>
-        ${left?`<p><b>${fmt(left)} to go</b> · ${times(Math.ceil(left/i.rate))} at ${fmt(i.rate)} each</p>`:
+        ${left?`<p><b>${fmt(left)} to go</b> · ${pace}</p>`:
         `<p><b>✓ Paid for itself</b> · ${dateLabel(paidOn)}${beyond?' · '+fmt(beyond)+' extra':''}</p>`}
         <div class="bk-line"><small>${times(count)}${count?' · '+fmt(Math.round(i.price/count))+' cost per use':' so far'}</small>
         ${button('logUse','+ Log use',i.id,'btn outline')}</div>
@@ -120,11 +127,16 @@ window.earnedBack=(()=>{
         (sources.length?select('source','Start from','<option value="">Enter manually</option>'+sources.map((s,k)=>
           option(k,`${s.name} · ${fmt(s.price)} · ${s.source}`)).join('')):'')+
         text('name','Item name',item?.name,true)+
-        fieldPair(amount('price','Price paid ('+cur()+')',item?item.price/100:''),amount('rate','Value per use ('+cur()+')',item?item.rate/100:''))+
-        '<output class="eb-preview" aria-live="polite"></output><p>Estimate what you’d pay for one use. You can adjust it each time. This sets a target without adding an expense.</p>',
+        `<div class="eb-mode" role="group" aria-label="Value per use">
+          <button type="button" data-rate="fixed">Fixed per use</button>
+          <button type="button" data-rate="custom">Custom each time</button>
+        </div>`+
+        fieldPair(amount('price','Price paid ('+cur()+')',item?item.price/100:''),amount('rate','Value per use ('+cur()+')',item?.rate?item.rate/100:''))+
+        '<output class="eb-preview" aria-live="polite"></output><p class="eb-hint"></p>',
         item?'Save changes':'Start tracking',data=>{
-          if(!data.name.trim()||!ctx.positive(data.price)||!ctx.positive(data.rate))return 'Enter an item, its price and a positive value per use.';
-          const next={...item,id:item?.id||uid(),name:data.name.trim(),price:cents(data.price),rate:cents(data.rate)};
+          if(!data.name.trim()||!ctx.positive(data.price))return 'Enter an item and a positive purchase price.';
+          if(!custom&&!ctx.positive(data.rate))return 'Enter a positive value per use.';
+          const next={...item,id:item?.id||uid(),name:data.name.trim(),price:cents(data.price),rate:custom?null:cents(data.rate)};
           const list=item?items().map(i=>i===item?next:i):[next,...items()];
           return commit(patch(list,uses()),()=>{
             show();
@@ -134,11 +146,24 @@ window.earnedBack=(()=>{
       const fields=form.elements;
       const entries=item?uses().filter(u=>u.itemId===item.id):[];
       const earned=entries.reduce((s,u)=>s+value(u),0);
+      let custom=item?.rate===null;
       function preview(){
         const left=cents(fields.price.value)-earned;
-        form.querySelector('output').textContent=ctx.positive(fields.price.value)&&ctx.positive(fields.rate.value)?
-          (left>0?times(Math.ceil(left/cents(fields.rate.value)))+' to break even at this rate.':'Already paid back at this price.'):'';
+        form.querySelector('output').textContent=ctx.positive(fields.price.value)&&(custom||ctx.positive(fields.rate.value))?
+          (left<=0?'Already paid back at this price.':custom?fmt(left)+' left to recover.':times(Math.ceil(left/cents(fields.rate.value)))+' to break even at this rate.'):'';
       }
+      function mode(variable){
+        custom=variable;
+        for(const b of form.querySelectorAll('[data-rate]'))b.setAttribute('aria-pressed',String((b.dataset.rate==='custom')===custom));
+        fields.rate.disabled=fields.rate.parentElement.hidden=custom;
+        fields.price.closest('.bk-pair').classList.toggle('eb-single',custom);
+        form.querySelector('.eb-hint').textContent=(custom?'Enter a fresh amount each time, like the cab fare you avoided on a drive.':
+          'Start each use with the same amount, like the value of one wash.')+(item?' Past uses stay unchanged.':' Tracking an item adds no expense.');
+        form.querySelector('[role=alert]').hidden=true;
+        preview();
+      }
+      for(const b of form.querySelectorAll('[data-rate]'))b.onclick=()=>mode(b.dataset.rate==='custom');
+      mode(custom);
       if(fields.source)fields.source.onchange=()=>{
         const s=fields.source.value===''?null:sources[fields.source.value];
         fields.namedItem('name').value=s?.name||'';
@@ -152,13 +177,14 @@ window.earnedBack=(()=>{
 
     function useEditor(item,existing,repeat){
       const preset=existing||repeat;
+      const amounts=existing||(item?.rate===null?null:repeat);
       const trips=db.trips.filter(t=>t.id);
       const form=sheet(existing?'Edit use':'Log a use',
         (items().length?select('itemId','What did you use?',option('','One-off saving',item?.id)+
           items().map(i=>option(i.id,i.name,item?.id)).join('')):'')+
         text('note','What did you skip?',preset?.note,!item)+
-        fieldPair(amount('benefit','Value per use ('+cur()+')',preset?preset.benefit/100:item?item.rate/100:''),
-          `<label>Running cost (${cur()})<input name="cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional" value="${preset?.cost?preset.cost/100:''}"></label>`)+
+        fieldPair(amount('benefit','Value per use ('+cur()+')',amounts?amounts.benefit/100:item?.rate?item.rate/100:''),
+          `<label>Running cost (${cur()})<input name="cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional" value="${amounts?.cost?amounts.cost/100:''}"></label>`)+
         fieldPair(date(existing?.day),`<label>Uses<input name="count" type="number" min="1" step="1" inputmode="numeric" required value="${existing?.count||1}"></label>`)+
         (trips.length?select('tripId','Trip · optional',option('','No trip')+trips.map(t=>option(t.id,tripName(t),preset?.tripId)).join('')):'')+
         '<output class="eb-preview" aria-live="polite"></output><p>Enter fuel or other costs per use. We’ll subtract them. Record actual spending separately in Ledger.</p>',
@@ -200,6 +226,9 @@ window.earnedBack=(()=>{
       }
       function syncLabel(){
         const linked=!!f.itemId?.value;
+        const variable=itemById(f.itemId?.value)?.rate===null;
+        f.benefit.parentNode.firstChild.textContent=(variable&&+f.count.value===1?'Value this time':'Value per use')+' ('+cur()+')';
+        f.benefit.placeholder=variable?'Enter amount':'';
         f.note.required=!linked;
         f.note.parentNode.firstChild.textContent=linked?'Note · optional':'What did you skip?';
         f.note.placeholder=linked?'What did you use it for?':'Cab fare to the station';
@@ -209,11 +238,12 @@ window.earnedBack=(()=>{
         form.querySelector('output').textContent=positive(u.count)&&positive(value(u))&&u.cost>=0?previewText(u):'';
       }
       // Preserve an existing valuation when attaching a one-off to a purchase.
-      let autoFill=!preset;
+      f.count.addEventListener('input',syncLabel);
+      let autoFill=!amounts;
       f.benefit.addEventListener('input',()=>{autoFill=!f.benefit.value});
       if(f.itemId)f.itemId.onchange=()=>{
         const chosen=itemById(f.itemId.value);
-        if(autoFill)f.benefit.value=chosen?chosen.rate/100:'';
+        if(autoFill)f.benefit.value=chosen?.rate?chosen.rate/100:'';
         syncLabel();preview();
       };
       syncLabel();form.addEventListener('input',preview);preview();

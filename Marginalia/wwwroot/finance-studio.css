@@ -184,3 +184,9 @@ body #mobileDock a{min-width:0;flex:1;max-width:140px;min-height:46px}
  .eb-note{animation:eb-arrive .32s ease-out}
  @keyframes eb-arrive{from{transform:translateY(4px);opacity:.3}}
 }
+
+.book-modal .eb-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;border-radius:var(--card);background:var(--paper);margin:4px 0}
+.eb-mode button{min-height:40px;color:var(--ink);font-size:13px;font-weight:590;border-radius:var(--control);padding:4px}
+.eb-mode button[aria-pressed=true]{background:var(--pine);color:var(--sheet)}
+.book-modal .eb-single{grid-template-columns:minmax(0,1fr)}
+.book-modal .eb-hint{margin:0 0 4px;line-height:1.4}
