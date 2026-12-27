@@ -1,6 +1,6 @@
 # gentle summer
 
-**[Live v2.0.16](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/d9a2ddc) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/65205ec) · [Production handoff](HANDOFF.md)
+**[Live v2.0.17](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/15ff1cb) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/080205a) · [Production handoff](HANDOFF.md)
 
 Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. Open [Savour](https://gentlesummer.com/#/restaurants) under Experiences → Dining. See the [meal and payment guide](#savour). The production source is on `feature/dining-diary`.
 
@@ -60,7 +60,7 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | [Watchlist](https://gentlesummer.com/#/watch/movie) | Five queues, catalogue lookup, posters, cinema bookings, priority, episode progress, ratings and Undo | `app.js` → `viewWatch`, `watch.css`, `watch-shelf.css`, `cin-book2.css` |
 | `#/vouchers` | Private wallet, app groups, category filters and expiry reminders | `voucher-wallet.js` and `voucher-wallet.css` |
 | `seats.html` and `#/seats/<city>` | Public and in-app community listings, filters and seller contact | `spare-seats.js`, `spare-seats.css`, `cloud/seats.sql` |
-| `#/restaurants` | Savour, branch and dish rankings, meal discounts | `dining.js`, `dining.css` and `journal.js` |
+| `#/restaurants` | Savour, dining out, orders, discounts and menu comparisons | `dining.js`, `dining.css` and `journal.js` |
 | `#/experiences` | Film and theatre ratings, ticket reviews and personal rankings | `experiences.js` and `experiences.css` |
 | `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `journal.js` and `travel-costs.js` |
 | Watched | Partial catalogue | `app.js` and related styles |
@@ -121,11 +121,14 @@ Reviews live in the private notebook and JSON exports. Signing in syncs them alo
 
 ### Savour
 
-Choose **Experiences → Dining → Log a meal** or open `#/restaurants`. The Plate shortcut opens the same view. **Ordering in** is in the local preview on `feature/dining-diary`. The published v2.0.16 supports dining out.
+Choose **Experiences → Dining → Log a meal** or open `#/restaurants`. The Plate shortcut opens the same view. Choose **Dining out** for visits or **Ordering in** for delivery.
 
 1. Pick **Dining out** or **Ordering in**. Enter the restaurant, area, date, dishes and ratings. Choose a payment account or leave the expense unlinked. A blank bill uses the dish total. For a single total, leave dish prices blank and enter the original bill including taxes and fees.
 2. **Dining out** accepts rupees off, a percentage or your payment. Choose District, Swiggy Dineout, EazyDiner, Zomato or enter a source. An ₹800 bill with 20% off records one ₹640 Food expense and ₹160 toward virtual wishes.
 3. **Ordering in** supports Swiggy, Zomato, Ownly and custom platforms. Enter **You paid** or **App discount**. Savour holds the last amount you entered and calculates the other. Use **Your edge** for any additional reduction you earned beyond coupons. Leave it blank for a regular offer.
+4. Under **In the bag**, turn on **Compare restaurant prices** for optional menu prices. Use the same portions and quantities in both columns. Leave an unknown price blank. You can fill it in later by editing the order.
+
+**What did ordering cost?** An ₹80 dosa on the app and ₹50 on the menu shows ₹30 more in the app. If your final payment is ₹60, you paid ₹10 above the menu price. Find both comparisons in the receipt and **Savings**. Filter by month or search for an app. App vs restaurant uses dishes with both prices, before fees and discounts. Paid vs menu includes only orders with both prices for every recorded dish. Enter all the dishes for this comparison to be meaningful. It includes any fees and discounts reflected in your payment. Restaurant prices never change the bill or create wishlist credit.
 
 For an ₹800 order, enter ₹600 paid and ₹50 under **Your edge**. Savour calculates ₹150 from the app. The receipt shows ₹200 off, Finance charges the account ₹600 once and only ₹50 advances your Quiet savings wishlist. **View wishlist** opens the PIN prompt. Wishes fill in priority order. No money moves to Real savings. The order breakdown is visible in your personal notebook, while wish names stay behind the PIN.
 
@@ -218,7 +221,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The v2.0.16 release was built from `d9a2ddc` on `feature/dining-diary`. See the [board runbook](cloud/SEATS.md) before making any database changes. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The v2.0.17 release was built from `15ff1cb` on `feature/dining-diary`. See the [board runbook](cloud/SEATS.md) before making any database changes. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 

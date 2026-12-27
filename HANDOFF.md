@@ -2,23 +2,24 @@
 
 ## Savour · Experiences → Dining
 
-[Savour](https://gentlesummer.com/#/restaurants) shipped in v2.0.16 on `feature/dining-diary`. It uses the existing private notebook without a schema migration. Keep the Dining tab and existing links stable. The published v2.0.16 header shows breakfast. The local revision replaces it with a seaside table at sunset or under a crescent moon. The inline SVG lives in `dining.js` with responsive framing and both themes in `dining.css`. The Cinema diary keeps its original name.
+[Savour](https://gentlesummer.com/#/restaurants) shipped in v2.0.16 on `feature/dining-diary`. It uses the existing private notebook without a schema migration. Keep the Dining tab and existing links stable. The v2.0.17 header features a seaside table at sunset or under a crescent moon. The inline SVG lives in `dining.js` with responsive framing and both themes in `dining.css`. The Cinema diary keeps its original name.
 
 - Read [Savour](README.md#savour). `journal.js` routes `#/restaurants`, `#/plate` and `#/dining` to `dining.js`. Both Ledger and Quiet savings link back to `#/restaurants/visit/<id>`. Keep comparisons with private scope hidden.
 - Each reviewed Food expense has optional `txn.meal` with `area`, `rating`, `review` and `dishes[]`. Dish prices are integer paise per line. Ratings are 0 for unrated or 1–5. The restaurant name, day, amount in rupees, payment account, comparison and any local receipt IDs use existing transaction fields. Derive totals from those fields. Never add a second discount or deposit. Travel retains review metadata on edits to personal paid meal plans. Shared itineraries should never include review metadata.
 
-### Ordering in · local preview pending release
+### Ordering in · v2.0.17
 
-- The ordering flow and seaside illustration are local changes after v2.0.16. No migration is needed. Existing meals without `txn.foodOrder` remain dine-out visits. Keep the existing full discount credit for those visits.
+- No migration is needed. Existing meals without `txn.foodOrder` remain dine-out visits. Keep the existing full discount credit for those visits.
 - `txn.foodOrder = {platform, edge}` belongs to the expense independently of the optional review. The edge is nonnegative integer **paise**. With a discount, `txn.deal.usual` holds the original bill in rupees and scope is `ledger`. The app discount is the difference between original and paid, less the explicit edge. Never infer the edge from a coupon. See `dining.validate` and the import checks in `journal.js`.
 - `money.js` shows the full discount and actual payment. `savings.js` uses only the edge for order contributions, including history and claims. `#/money/reserve/wishlist` opens the PIN gate. No separate deposit or new wishlist record is created. An ₹800 order paid at ₹600 with ₹50 edge should show ₹150 app discount and add 5000 paise to virtual progress.
 - Unlinking a review preserves the order split. Editing the same payment updates its contribution. Deleting it reverses both. `travel.js` keeps the split on the personal Food transaction only and asks before reducing the edge to fit a smaller discount. Keep it out of shared plans.
-- After `npm ci` and `npx playwright install chromium`, build and run `node verify-dining.mjs`. Coverage includes delivery, repeat orders, payment changes, voucher caps, PIN and wishlist progress, Travel edits, review removal, offline persistence and storage failures. Eight views at seven widths in both themes give 112 layout checks. Set `DINING_SHOTS` to an existing empty folder to collect 30 examples.
-- The local build passed Chromium checks for Dining, Finance, Earned back and the PWA upgrade from v2.0.16. Physical-device and live signed-in tests remain outstanding. The build contains 61 preview files or 62 with accounts. Publish only the account-enabled release build.
+- Optional `txn.meal.dishes[].menuPrice` is an integer in paise for an ordered dish. A missing menu quote or unpriced app line does not participate in the comparison. `menuComparison` shows paired app prices minus menu prices. The separate Paid vs menu figure sums actual payments minus menu prices for orders with all recorded dishes paired. Enter all items to avoid overestimating this difference. Both totals respect the current meal filters. Keep these figures out of ledger and savings calculations. Repeats clear prices and unlinking a review drops the dish details.
+- After `npm ci` and `npx playwright install chromium`, build and run `node verify-dining.mjs`. Coverage includes delivery, repeat orders, payment changes, voucher caps, PIN and wishlist progress, Travel edits, review removal, offline persistence and storage failures. Nine views at seven widths in both themes give 126 layout checks. Set `DINING_SHOTS` to an existing empty folder to collect 33 examples.
+- The build contains 61 preview files or 62 with accounts. Publish only the account-enabled release build.
 
-## Production checkpoint · v2.0.16
+## Production checkpoint · v2.0.17
 
-**[Live v2.0.16](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/d9a2ddc) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/65205ec)
+**[Live v2.0.17](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/15ff1cb) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/080205a)
 
 **Start on `feature/dining-diary`** for changes and fixes. This is the combined source for the live Public and Personal welcome screen, Spare Seats, Earned back and Savour. `main` is older. `feature/spare-seats` is an ancestor and `release/v2.0.14` was the isolated Earned back release. `gh-pages` contains generated assets only. The earlier release notes and prompts below are historical. Follow the [current release procedure](README.md#public-deployment).
 
@@ -35,9 +36,9 @@ node verify-dining.mjs
 node verify-seats.mjs
 ```
 
-**Production checks.** All 62 files on gentlesummer.com matched the v2.0.16 release build byte for byte. Mobile Chromium opened Savour in both themes and checked seven widths. In a disposable guest session, a ₹180 meal with ₹30 off posted ₹150 and survived an offline reload. Installed users can save drafts and choose Profile → Settings → Update app.
+**Production checks.** All 62 deployed files matched the v2.0.17 build. Mobile Chromium opened Savour in both themes and checked seven widths. A fresh guest session saved a Swiggy order for an ₹80 dosa with ₹50 menu price, ₹60 paid and ₹5 toward wishes. The offline receipt retained both differences, ₹30 before discounts and ₹10 after. Installed users can save drafts and choose Profile → Settings → Update app.
 
-**Test coverage.** All 12 local suites passed. Dining covers four views at seven widths in both themes, one payment per meal, edits, reversals, Travel, voucher caps, Quiet savings, failed storage writes and offline use. The upgrade test from v2.0.15 retained the guest ledger and receipts. The live test used a guest session. Signed-in production writes, physical installs and Reddit OAuth remain untested. Run `verify-cloud.mjs` and `verify-seats.mjs` sequentially. Both use `dist-cloud-test`, which must never ship.
+**Test coverage.** All 12 local release suites passed, including an upgrade from v2.0.16 with ledger and receipt preservation. Physical installs, signed-in production writes and Reddit OAuth remain untested. Run `verify-cloud.mjs` and `verify-seats.mjs` sequentially. Both use `dist-cloud-test`, which must never ship.
 
 **Remaining operations.** The production Supabase project already has `cloud/seats.sql`. Do not rerun it. The board filters past shows on read. There is no scheduled deletion job. Get explicit owner approval for retention and cascading report deletion before scheduling one. Keep the Reddit importer off pending approval. Before inviting sellers, arrange moderation, support and privacy/removal guidance and test with two controlled accounts on staging. See [board operations](cloud/SEATS.md).
 
