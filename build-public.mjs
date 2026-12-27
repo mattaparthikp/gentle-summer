@@ -64,7 +64,7 @@ for(const [,name,suffix=''] of files){
   html=html.replace('"'+name+suffix+'"','"'+name+'?v='+hash+'"')
   writeFileSync(join(out,name),data)
 }
-const pages=blogPages(html)
+const pages=blogPages(html,project,key)
 for(const [file,page] of Object.entries(pages))writeFileSync(join(out,file),page)
 const label=release || 'Preview '+createHash('sha256').update(html).update(JSON.stringify(pages)).digest('hex').slice(0,7)
 const slot='<small class="app-version">Dev</small>'

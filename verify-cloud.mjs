@@ -270,6 +270,8 @@ try{
   await a.click('.gs-panel header button')
   await a.click('#gs-account')
   await a.click('#gs-out')
+  await a.waitForSelector('.welcome')
+  await a.click('.welcome a[href="#/travel/all"]')
   await a.waitForSelector('#gs-account:text("Profile")')
   assert.equal(await a.locator('.row').count(),0)
   assert.deepEqual(errors,[])

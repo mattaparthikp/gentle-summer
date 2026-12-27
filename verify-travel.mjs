@@ -64,7 +64,7 @@ try{
   await snap('desktop')
   await p.setViewportSize({width:390,height:844})
   assert.equal(await p.locator('#mobileDock').isVisible(),false)
-  await tap('.welcome a')
+  await tap('.welcome a[href="#/travel/all"]')
   await p.waitForSelector('.postcards')
   await snap('empty')
   if(process.env.TRAVEL_SHOTS){
@@ -101,7 +101,7 @@ try{
   await snap('home')
   await goto('travel')
   await p.waitForSelector('.welcome')
-  await tap('.welcome a')
+  await tap('.welcome a[href="#/travel/all"]')
   await p.waitForSelector('.tr-ticket')
   await tap('#sectionNav a[href="#/travel/friends"]')
   await p.waitForSelector('[data-companions]')
@@ -477,7 +477,7 @@ try{
     for(const route of ['travel','travel/all','travel/journal','travel/friends','travel/trips']){
       await goto(route)
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route+' overflow '+width)
-      if(route==='travel')assert.ok(await p.evaluate(()=>!document.querySelector('#mobileDock').offsetHeight && document.querySelector('.welcome a').getBoundingClientRect().bottom<=innerHeight))
+      if(route==='travel')assert.ok(await p.evaluate(()=>!document.querySelector('#mobileDock').offsetHeight && document.querySelector('.welcome nav').getBoundingClientRect().bottom<=innerHeight))
     }
   }
   await p.setViewportSize({width:390,height:844})

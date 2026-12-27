@@ -1,5 +1,7 @@
 body{font-size:14px;line-height:1.45}
-.mast,main{max-width:620px;margin:auto}
+.mast,main,#sectionNav{max-width:620px;margin:auto}
+#sectionNav{gap:0;font-size:13px}
+#sectionNav a{color:var(--muted)}
 main{padding:0 var(--pad) max(env(safe-area-inset-bottom),24px)}
 .mast>a:last-child,nav a,footer a{font-size:13px;color:var(--sun);min-height:44px;font-weight:600}
 .mast>a:last-child{margin-left:auto}

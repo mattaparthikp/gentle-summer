@@ -4,11 +4,13 @@
 
 **`feature/spare-seats`** starts from v2.0.13 at `972a48c`. Production is unchanged. The release history below describes the previous app. Read [the pilot setup and Reddit request](cloud/SEATS.md) before connecting the public board.
 
+The Drifted welcome screen offers **Public** and **Personal**. Public opens `blog.html` with a Spare Seats tab for `seats.html`. Both pages run without the notebook or account bundle. The public board fetches offers anonymously. Posting and reporting move into the account-enabled app. Personal opens Travel Home with the full dock. The wordmark on Travel Home and on either public page returns to the welcome screen. This is a navigation choice, not a device lock. The built PWA includes both public pages. A raw .NET preview lacks the generated pages.
+
 Open **Experiences → Spare Seats** or use `#/seats/hyderabad` and `#/seats/bengaluru`. The four dock destinations stay intact. Browse Movies, Theatres or Tonight and filter by date, price per seat, quantity, language, format, source or search. Last call means the next three hours. Times use India Standard Time. Listing details show an unverified seller contact or the original Reddit post. Public offers stay separate from personal records.
 
 Run `node verify-seats.mjs --demo` after `npm ci` for a disposable local demo. The signed-in community path requires the new database migration. The server-side Reddit adapter is disabled pending permission. There are no live Reddit or production account tests for this branch. Alerts, payment handling, purchase imports and a moderation dashboard are outside this pilot.
 
-The active board lives in `Marginalia/wwwroot/spare-seats.js` and `spare-seats.css`. The router in `journal.js` mounts it with a narrowly scoped client from `cloud/account.js`. The server migration and importer are in `cloud/`. Keep the same masthead, typography, themed controls, dialogs and bottom navigation. Public builds with account support add two files to the previous 56. Run `node verify-seats.mjs` in addition to the nine v2.0.13 suites. The cloud test now waits for the receipt editor to close before reading sync state.
+The active board lives in `Marginalia/wwwroot/spare-seats.js` and `spare-seats.css`. The router in `journal.js` mounts it with a narrowly scoped client from `cloud/account.js`. The server migration and importer are in `cloud/`. Keep the same masthead, typography, themed controls, dialogs and bottom navigation. Public builds with account support include 59 files. Run `node verify-seats.mjs` in addition to the nine v2.0.13 suites. The cloud test now waits for the receipt editor to close before reading sync state.
 
 ## v2.0.13 · Private vault preview
 

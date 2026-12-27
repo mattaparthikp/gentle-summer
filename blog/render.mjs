@@ -29,7 +29,7 @@ export const travelTopics=[
   ['activities','Planning an activity?','activity','Activities','Activity offers',['activities','activity','experiences']]
 ].map(([slug,question,icon,label,link,tags])=>({href:'offers-'+slug+'.html',question,icon,label,link,tags}))
 const topicTitle=t=>'Offers for '+t.label.toLowerCase()
-export const pageNames=['blog.html',...posts.map(path),...travelTopics.map(t=>t.href)]
+export const pageNames=['seats.html','blog.html',...posts.map(path),...travelTopics.map(t=>t.href)]
 assert.equal(new Set(pageNames).size,pageNames.length)
 
 function listing(topic){
@@ -61,12 +61,37 @@ function article(p){
 }
 
 // Render pages independently of the private notebook, sign-in and client-side routing.
-export function blogPages(shell){
+export function blogPages(shell,project,key){
   const brand=shell.match(/<header class="mast">[\s\S]*?<\/header>/)[0]
-    .replace('#/travel/all','blog.html').replace('Gentle Summer home','Blog home')
-    .replace('<small>Travel</small>','<small>Blog</small>').replace('</header>','<a href="./#/travel/all">Travel →</a></header>')
+    .replace('#/travel/all','./#/travel')
+    .replace('<small>Travel</small>','<small>Public</small>').replace('</header>','<a href="./#/travel/all">Personal →</a></header>')
+  const tabs=seats=>`<nav id="sectionNav" aria-label="Public">
+    <a href="blog.html" ${seats?'':'aria-current="page"'}>Blog</a>
+    <a href="seats.html" ${seats?'aria-current="page"':''}>Spare Seats</a></nav>`
+  const theme=`<script>try{if(localStorage.getItem('marginalia.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>`
   const pages={}
   for(const filename of pageNames){
+    if(filename==='seats.html'){
+      const asset=name=>shell.split('\n').find(line=>line.includes('"'+name+'?v='))
+      pages[filename]=`<!doctype html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Spare Seats · Gentle Summer</title>
+<link rel="icon" href="icon-192.png">
+${project?`<meta name="seat-feed" content="${project}/rest/v1/rpc/gs_seats" data-key="${key}">`:''}
+${['drift.css','travel.css','summer-controls.css','spare-seats.css'].map(asset).join('\n')}
+<style>
+body:has(.ss) .mast,body:has(.ss) #sectionNav,.ss{max-width:620px}
+.mast>a:last-child{color:var(--sun);font-weight:600;min-height:44px;margin:0}
+.ss{padding-bottom:max(env(safe-area-inset-bottom),24px)}
+</style>
+${theme}</head><body>${brand}${tabs(true)}
+<main></main><div id="notice" role="status"></div>
+${asset('summer-controls.js')}
+${asset('spare-seats.js')}
+<script>${read('board.js')}</script></body></html>`
+      continue
+    }
     const p=posts.find(post=>path(post)===filename)
     const topic=travelTopics.find(t=>t.href===filename)
     const title=escape(p?.title||(topic?topicTitle(topic):'Blog'))+' · Gentle Summer'
@@ -83,11 +108,10 @@ ${p?[p.type,...p.topics].map(tag=>`<meta property="article:tag" content="${escap
 <link rel="icon" href="icon-192.png">
 ${shell.match(/<link rel="stylesheet" href="drift.css[^"]*">/)[0]}
 <style>${read('style.css')}</style>
-</head><body>${brand}<main>
+${theme}</head><body>${brand}${tabs(false)}<main>
 ${p?article(p):listing(topic)}
 </main>
 <script>
-try{if(localStorage.getItem('marginalia.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}
 const button=document.querySelector('.ticket button')
 if(button){
   button.hidden=false

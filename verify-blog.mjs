@@ -31,7 +31,7 @@ try{
   const code='Yd4DpDsSsUPBRph'
   for(const name of ['blog.html','blog-zingbus.html']){
     await p.goto(host+name)
-    assert.equal(await p.innerText('.mast small').then(v=>v.toLowerCase()),'blog')
+    assert.equal(await p.innerText('.mast small').then(v=>v.toLowerCase()),'public')
     assert.equal(await p.evaluate(()=>window.startAccount===undefined&&localStorage.length===0),true)
     assert.match(await p.innerText('main'),/Travelling by bus\? Get a 30% coupon on sign-up/)
     assert.match(await p.innerText('main'),/zingbus/)
@@ -84,6 +84,11 @@ try{
   await close('dialog[open] [aria-label=Close]')
   await p.goto(host+'#/travel/all')
   await context.setOffline(true)
+  await p.goto(host+'blog.html')
+  await p.tap('#sectionNav [href="seats.html"]')
+  await p.getByText('Go online to see live offers').waitFor()
+  await p.tap('.mast a:last-child')
+  await p.waitForSelector('.travel-tip')
   assert.doesNotMatch(await p.innerText('.travel-tip'),/%/)
   for(const [index,slug] of ['bus','hotels','movies','dining','activities'].entries()){
     await p.tap('.travel-tip .pick-trigger')
@@ -109,7 +114,7 @@ try{
   await p.tap('.story')
   await p.waitForSelector('code')
   assert.equal(await p.innerText('code'),code)
-  await p.tap('nav a')
+  await p.tap('main nav a')
   await p.waitForSelector('.story')
   assert.deepEqual(errors,[])
   console.log('Public reading, travel links, referral disclosure, code copying, responsive layouts, close buttons and offline reading passed.')

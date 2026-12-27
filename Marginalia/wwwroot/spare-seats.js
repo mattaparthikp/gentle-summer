@@ -37,7 +37,7 @@ ${repeat(3,row=>`<g transform="translate(${row===1?-4:14} ${90+row*25}) scale(${
 <path fill="url(#ss-shade)" d="M0 0h125v170H0z"/>
 <path stroke="#ffdfa0" stroke-width="2" d="M193 106l-3-5m14 3v-7m11 9 3-6"/>
 </svg>`;
-window.mountSeats=({main,esc,toast,api,city,listing})=>{
+window.mountSeats=({main,esc,toast,api,city,listing,openPersonal})=>{
   try{if(!Object.hasOwn(cities,city))city=localStorage.getItem('gs.seatCity')}catch{}
   if(!Object.hasOwn(cities,city))city='hyderabad';
   const root=document.createElement('section');
@@ -126,7 +126,10 @@ window.mountSeats=({main,esc,toast,api,city,listing})=>{
     if(!active)return;
     q('[data-reload]').disabled=false;
     paint();
-    if(listing&&!failure){
+    if(listing==='new'&&!openPersonal){
+      listing=null;
+      publish();
+    }else if(listing&&!failure){
       const item=rows.find(r=>r.id===listing);
       listing=null;
       if(item)detail(item);
@@ -156,7 +159,8 @@ window.mountSeats=({main,esc,toast,api,city,listing})=>{
   function signIn(){
     if(api?.signedIn)return true;
     sheet.close();
-    if(api)document.querySelector('#gs-account').click();
+    if(openPersonal)openPersonal(city,opened?.id);
+    else if(api)document.querySelector('#gs-account').click();
     else toast('Publishing needs a connected account.');
     return false;
   }
@@ -216,7 +220,7 @@ window.mountSeats=({main,esc,toast,api,city,listing})=>{
          `<a class="tr-primary" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${reddit?'Open post':'View seller'} on Reddit ↗</a>`}
       <footer><button data-share>Share offer</button>${r.mine?'':'<button data-report>Report listing</button>'}</footer>`);
     sheet.querySelector('[data-share]').onclick=async()=>{
-      const url=new URL('#/seats/'+city+'/'+r.id,location.href).href;
+      const url=new URL('seats.html#/seats/'+city+'/'+r.id,location.href).href;
       try{
         if(navigator.share)await navigator.share({title:r.movie,url});
         else{await navigator.clipboard.writeText(url);sheet.querySelector('[data-share]').textContent='Link copied'}

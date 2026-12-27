@@ -73,14 +73,21 @@ const demo=process.argv.includes('--demo')
 const server=createServer(async(req,res)=>{
   if(demo){
     res.setHeader('Cache-Control','no-store')
-    if(req.url==='/sw.js')return res.writeHead(404).end()
+    if(req.url.startsWith('/journal.js'))return res.writeHead(200,{'Content-Type':'text/javascript'}).end(
+      readFileSync('dist-cloud-test/journal.js','utf8').replace('setupUpdates();',''))
+    if(req.url==='/seats.html')return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(
+      readFileSync('dist-cloud-test/seats.html','utf8').replace(url+'/rest/v1/rpc/gs_seats','/demo')
+        .replace('</body>',`<script>document.querySelector('.mast small').textContent='Public demo'
+          document.addEventListener('click',e=>{
+            if(e.target.closest('.ss-sheet a')){e.preventDefault();alert('Fictional listing. External links are disabled.')}
+          })</script></body>`))
     if(req.url==='/demo'&&req.method==='POST'){
       if(req.headers.origin!=='http://'+req.headers.host)return res.writeHead(403).end()
       try{
         let raw=''
         for await(const chunk of req){raw+=chunk;if(raw.length>3000)throw Error()}
-        const {action,city,payload}=JSON.parse(raw)
-        const result=await call(0,action,payload,city)
+        const {action,city,city_key,payload}=JSON.parse(raw)
+        const result=await call(city_key?null:0,action,payload,city_key||city)
         return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result))
       }catch{return res.writeHead(400).end()}
     }
@@ -109,7 +116,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r))
 const host='http://127.0.0.1:'+server.address().port+'/'
 if(demo){
- console.log('Synthetic Spare Seats demo only. Stop with Ctrl+C. '+host+'#/seats/hyderabad')
+ console.log('Synthetic Spare Seats demo only. Stop with Ctrl+C. '+host)
  await new Promise(resolve=>server.on('close',resolve))
  process.exit(0)
 }
@@ -119,8 +126,10 @@ try{
  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'})
  p.setDefaultTimeout(4500)
  p.on('pageerror',e=>{errors.push(e);console.log(e.message)})
+ const requests=[]
  await p.route(url+'/**',async route=>{
    const req=route.request()
+   requests.push({url:req.url(),authorization:req.headers().authorization})
    if(req.url().endsWith('/gs_notebook'))return route.fulfill({json:{revision:0}})
    const {city_key,action,payload}=req.postDataJSON()
    const who=req.headers().authorization==='Bearer test-token'?0:null
@@ -129,6 +138,51 @@ try{
  })
  const shot=async name=>{if(process.env.SEAT_SHOTS)await p.screenshot({path:process.env.SEAT_SHOTS+'/'+name+'.png'})}
  const tap=s=>p.locator(s).first().tap()
+ // A first-time launch must work even if this device has unreadable private data.
+ await p.goto(host)
+ await p.evaluate(()=>localStorage.setItem('marginalia.v1','invalid'))
+ await p.reload()
+ await p.waitForSelector('.welcome')
+ await p.waitForFunction(()=>!document.querySelector('#notice').textContent)
+ await p.evaluate(()=>document.fonts.ready)
+ for(const [width,height] of [[320,568],[360,740],[390,844],[430,932],[568,320],[768,1024],[1024,768],[1440,900]]){
+   await p.setViewportSize({width,height})
+   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+     document.querySelector('.welcome nav').getBoundingClientRect().bottom<=innerHeight+1&&
+     [...document.querySelectorAll('.welcome a')].every(a=>a.offsetHeight>=44&&a.scrollWidth<=a.clientWidth+1)),width+'px')
+   if([320,390,568,1440].includes(width))await shot('welcome-'+width)
+ }
+ await p.setViewportSize({width:390,height:844})
+ assert.equal(requests.length,0)
+ await p.evaluate(()=>localStorage.setItem('marginalia.theme','dark'))
+ await tap('.welcome a[href="blog.html"]')
+ await p.waitForSelector('.story')
+ await p.evaluate(()=>document.fonts.ready)
+ await shot('public-blog')
+ await tap('#sectionNav [href="seats.html"]')
+ await p.waitForSelector('.ss-ticket')
+ await p.evaluate(()=>document.fonts.ready)
+ await shot('public-seats')
+ assert.equal(await p.getAttribute('html','data-theme'),'dark')
+ await p.evaluate(()=>localStorage.removeItem('marginalia.theme'))
+ assert.equal(await p.locator('#gs-account,#mobileDock').count(),0)
+ assert.equal(requests.length,1)
+ assert.equal(requests[0].url,url+'/rest/v1/rpc/gs_seats')
+ assert.equal(requests[0].authorization,undefined)
+ assert(await p.evaluate(()=>!window.startAccount&&localStorage.getItem('marginalia.v1')==='invalid'))
+ await p.evaluate(()=>localStorage.removeItem('marginalia.v1'))
+ await tap('.mast a')
+ await p.waitForSelector('.welcome')
+ await tap('.welcome a[href="#/travel/all"]')
+ await p.waitForSelector('.postcards')
+ await tap('.mast a')
+ await p.waitForSelector('.welcome')
+ await p.goto(host+'seats.html')
+ await p.waitForSelector('.ss-ticket')
+ await tap('[data-add]')
+ await p.waitForSelector('#gs-google')
+ await tap('.gs-panel header button')
  await p.goto(host+'#/experiences')
  await tap('#sectionNav [href="#/seats"]')
  await p.waitForSelector('.ss-ticket')
