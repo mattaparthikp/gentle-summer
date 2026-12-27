@@ -16,115 +16,72 @@ const day=t=>{
 const name=t=>t.note||t.name||'Meal';
 const bill=t=>cents(t.deal?.usual??t.amount);
 const saving=t=>bill(t)-cents(t.amount);
+// The order split belongs to the expense, so removing a review never changes wishlist progress.
+const edge=t=>t.foodOrder?.edge||0;
+const offer=t=>saving(t)-edge(t);
+const provider=t=>t.foodOrder?.platform||t.deal?.method||'Restaurant';
+const credit=t=>t.foodOrder?edge(t):saving(t);
 const rank=n=>Number.isInteger(n)&&n>=0&&n<=5;
 function validate(t){
-  const m=t.meal;
+  const m=t.meal,o=t.foodOrder;
+  if(o!=null){
+    if(!eligible(t)||typeof o.platform!=='string'||!o.platform.trim()||o.platform.length>100||
+       !Number.isSafeInteger(o.edge)||o.edge<0||!Number.isSafeInteger(saving(t))||o.edge>saving(t)||
+       !(bill(t)>0)||t.amount<0)throw Error('Invalid food order');
+    if(m==null)return;
+  }
   if(!eligible(t)||typeof t.id!=='string'||!day(t)||!Number.isSafeInteger(bill(t))||bill(t)<=0||
      !Number.isSafeInteger(cents(t.amount))||t.amount<0||saving(t)<0||!rank(m.rating)||
      ![t.note,m.area,m.review].every(s=>typeof s==='string')||!t.note.trim()||
      !Array.isArray(m.dishes)||m.dishes.some(d=>!d||typeof d.name!=='string'||!d.name.trim()||
-       !rank(d.rating)||!Number.isSafeInteger(d.price)||d.price<0))throw Error('Invalid dining entry');
+       !rank(d.rating)||!Number.isSafeInteger(d.price)||d.price<0||
+       (d.menuPrice!=null&&(!o||!Number.isSafeInteger(d.menuPrice)||d.menuPrice<0))))throw Error('Invalid dining entry');
 }
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const star=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.3 7L12 18l-6.3 3.5 1.3-7-5-5 7-1Z"/></svg>`;
 const score=n=>n?`<b class="dn-star">${star}${+n.toFixed(1)}</b>`:'';
-// Breakfast from above. All artwork stays in the offline shell.
-const scene=`<svg class="dn-scene" aria-hidden="true" viewBox="0 0 240 200">
+// A table for two on the terrace. The page palette supplies the paper and ink.
+const scene=`<svg class="dn-scene" aria-hidden="true" viewBox="0 0 240 194">
  <defs>
-  <linearGradient id="dn-steel" x2=".76" y2=".64">
-   <stop stop-color="#696963"/><stop offset=".16" stop-color="#fffce7"/><stop offset=".34" stop-color="#a0b4a8"/>
-   <stop offset=".51" stop-color="#516561"/><stop offset=".69" stop-color="#ebdfbd"/><stop offset=".84" stop-color="#fffce7"/><stop offset="1" stop-color="#878781"/>
-  </linearGradient>
-  <linearGradient id="dn-crisp" x2="0" y2="1">
-   <stop stop-color="#f3a03c"/><stop offset=".14" stop-color="#ffe39b"/><stop offset=".32" stop-color="#ffc14b"/>
-   <stop offset=".58" stop-color="#ea8425"/><stop offset=".83" stop-color="#b84b19"/><stop offset="1" stop-color="#853618"/>
-  </linearGradient>
-  <pattern id="dn-toast" width="45" height="23" patternUnits="userSpaceOnUse">
-   <path fill="#a23b12" opacity=".27" d="m4 5 4-3 14 1-4 3-8-1-1 2Zm19 8 11-2 8 3-2 2-12-2-5 2ZM0 18l7-4 7 2-6 2Z"/>
-   ${repeat(34,i=>`<ellipse cx="${(i*23+i*i*3)%45}" cy="${(i*11+i*i)%23}" rx="${.45+i%5*.28}" ry=".65" fill="${i%3?'#903416':'#ffe9a5'}" opacity=".52"/>`)}
-  </pattern>
-  <pattern id="dn-weave" width="16" height="16" patternUnits="userSpaceOnUse">
-   <rect width="16" height="16" fill="#bc4730"/>
-   <path d="M4 0v16M0 4h16" stroke="#ff9a65" opacity=".6" stroke-width="7"/>
-   <path d="M10 0v16M0 10h16" stroke="#ffe2b2" opacity=".62" stroke-width=".8"/>
-  </pattern>
-  <g id="dn-leaf">
-   <path fill="#205739" d="M0 0Q2-8 16-5 12 5 0 0"/>
-   <path fill="#689339" d="M0 0Q2-8 16-5Z"/>
+  <g id="dn-chair" stroke-width="2.4">
+   <path d="M14 71C18 54 16 35 9 16 5 5 10 0 18 1c11 1 19 14 19 33l1 8M3 74c5-15 7-29 4-42L2 12Q0 2 11 1"/>
+   <path stroke-width="1.65" d="M18 38c-1-10-5-24-1-27 6-6 15 15 14 26M14 28c5 4 12 3 17 1M15 32c7 3 11 3 16 1"/>
+   <path d="m56 71-5-28m-1 35c1-12-3-26-6-31M12 57q13 9 32 3M8 54l8-2m31 3 4-3"/>
+   <path fill="var(--linen)" d="M9 40c11-4 29-6 41-2 8 3 5 7-4 9-15 3-34 2-37-3Z"/>
+   <path stroke-width="1" d="M10 42q20 6 42-1M19 39l-2 3m7-4-2 5m6-5-2 5m6-5-2 5m7-5-2 4"/>
   </g>
-  <g id="dn-sprig">
-   <path d="M0 0q28-15 65-4" stroke="#5e7437" stroke-width="1.6" fill="none"/>
-   ${repeat(4,i=>`<g transform="translate(${i*12+12} ${[-5,-7,-9,-8][i]}) rotate(${i*10-10})"><use href="#dn-leaf" transform="rotate(-42) scale(1.5)"/><use href="#dn-leaf" transform="rotate(62) scale(1.35)"/></g>`)}
-   <use href="#dn-leaf" transform="translate(59 -6) rotate(26) scale(1.4)"/>
+  <g id="dn-glass">
+   <path stroke-width="1.6" fill="var(--linen)" d="M-5-16Q0-18 5-16C7-2-6-4-5-16Z"/>
+   <path stroke-width="1.4" d="M0-7v7m-4 0 8-.4"/>
+   <path stroke="none" fill="var(--clay)" d="M-4-13q4 1 8 0-3 9-8 0"/>
   </g>
-  <clipPath id="dn-thali"><circle r="78"/></clipPath>
-  <path id="dn-roll" d="M-96-16Q-59-17-28-14L23-15 57-13 95-15Q105-8 102 14L98 26 91 30 72 29 57 31 31 29-11 31-96 31Z"/>
  </defs>
- <g transform="rotate(19 175 90)">
-  <path fill="url(#dn-weave)" d="M115-80h106v360H115z"/>
-  <path fill="none" stroke="#ffdea4" stroke-width="3" d="M122-80v360M212-80v360"/>
-  <path stroke="#ffe7c4" d="M127-80v360M207-80v360"/>
+ <!-- The last light on the water -->
+ <path class="dn-day" stroke="none" fill="var(--clay)" d="M54 79C47 66 56 49 72 49c17 0 24 16 18 30Z"/>
+ <g class="dn-night" stroke="none" fill="#ffdda0">
+  <path d="M76 36c-9 15 3 27 15 24-7 11-26 8-28-6-1-8 4-16 13-18"/>
+  <path d="m44 52 1-5 1 5 4 1-4 1-1 5-1-5-4-1Zm60 6 1-3 1 3 3 1-3 1-1 3-1-3-3-1Z"/>
+  <circle cx="90" cy="29" r="1.5"/><circle cx="54" cy="32" r="1.2"/><circle cx="124" cy="63" r="1.1"/>
  </g>
- <use href="#dn-sprig" transform="translate(91 -6) rotate(146) scale(.85)"/>
- <use href="#dn-sprig" transform="translate(88 183) rotate(157) scale(.79)"/>
- <circle cx="130" cy="112" r="89" fill="#63190b" opacity=".22"/>
- <circle cx="124" cy="104" r="88" fill="#52311f" opacity=".46"/>
- <g transform="translate(121 99) rotate(-32)">
-  <circle r="88" fill="url(#dn-steel)" stroke="#fffce6" stroke-width="1.4"/>
-  <circle r="83" stroke="#535b49" fill="none" stroke-width="1.1"/>
-  <circle r="81" fill="url(#dn-steel)" transform="rotate(180)"/>
-  <g clip-path="url(#dn-thali)" transform="rotate(47)">
-   <path d="M-78-78H78V78H-78Z" fill="#407940"/>
-   <path fill="#2d6136" d="M-78 0H78V78H-78Z"/>
-   ${repeat(19,i=>`<path transform="translate(${i*12-119} 0)" fill="${i%2?'#bed450':'#122d22'}" opacity=".21" d="M0 0q39-45 49-88L7-2Q30 18 60 83Q38 24 0 0"/>`)}
-   <path fill="#b1c95d" d="M-78-3Q-29 0 78 2Q-44 1-78 3Z"/>
-  </g>
-  <!-- The three chutney bowls -->
-  ${['#efead0','#d54422','#ec8a22'].map((colour,i)=>`<g transform="translate(${[-47,-6,38][i]} ${[-34,-53,-43][i]})">
-   <circle cx="-2" cy="6" r="22" fill="#07261d" opacity=".5"/>
-   <circle r="21" fill="url(#dn-steel)" stroke="#fffbe1"/>
-   <circle r="17.8" fill="${colour}" stroke="#68432c"/>
-   <path fill="#78341c" opacity=".28" d="M-17 3a17.4 17.4 0 0 1 34-7Q6-20-10-9Z"/>
-   <path d="M-13 9q11 12 24 2" stroke="#fff5bc" stroke-width="2" opacity=".57" fill="none"/>
-   <g transform="rotate(${i*55})">
-    <path fill="#812813" d="M-9-7Q-8 6 10 5Q-14 9-9-7"/>
-    <use href="#dn-leaf" transform="translate(-4 -2) rotate(9) scale(.82)"/>
-    <use href="#dn-leaf" transform="translate(-4 -2) rotate(-44) scale(.59)"/>
-    ${repeat(13,j=>`<circle r="${j%3?.9:1.25}" cx="${(j*13)%20-10}" cy="${(j*j*7)%21-8}" fill="${j%4?'#4c2719':'#ffbe54'}"/>`)}
-   </g>
-  </g>`).join('')}
-  <!-- Rolled dosa with a crisp, uneven hem and a little potato filling -->
-  <use href="#dn-roll" fill="#311816" transform="translate(-2 7)" opacity=".5"/>
-  <use href="#dn-roll" fill="url(#dn-crisp)"/>
-  <use href="#dn-roll" fill="url(#dn-toast)"/>
-  <path d="M-95-13Q-63-16-27-12L41-13 94-13M-87-9q46 3 78 1" stroke="#ffedba" stroke-width="2.5" fill="none"/>
-  <path d="m-92 24 10-1 6 2 46-1 3 1 69-2 6 1 43-4 5-2" stroke="#ffbd45" stroke-width="2" fill="none"/>
-  <path d="M80-14q14 12 2 39M-68-13q10 7 4 32" stroke="#ffe29c" opacity=".42" stroke-width="2" fill="none"/>
-  <ellipse cx="-95" cy="8" rx="12" ry="23" fill="#702c15" stroke="#ffd275" stroke-width="3"/>
-  <path fill="#e67b1e" d="M-104 8q6-10 17-11l2 15-4 13-7 4-5-4z"/>
-  <path fill="#ffcd48" d="m-105 6 8-5 7 6-4 6 7 4-3 7-9-1-7-8z"/>
-  <use href="#dn-leaf" transform="translate(-103 12) rotate(44) scale(.75)"/>
-  <path d="M-101 6h.5m8 14h.5m-6-12h.5" stroke="#6c4317" stroke-width="2.6" stroke-linecap="round"/>
-  <g transform="translate(0 53)">
-   <path d="M-29 2Q-3-22 29-3Q17 16-13 11Z" fill="#2f3c1a" opacity=".6"/>
-   <path fill="#f2a544" d="m-30-3 10-6 17-5 12 3 7-1 11 6-6 7-19 6-12-3-9 3Z"/>
-   <ellipse rx="22" ry="8" cy="-3" fill="#bf4516"/><ellipse rx="16" ry="5" cy="-3" fill="#f18c19"/>
-   <ellipse rx="24" ry="9" cy="-3" fill="url(#dn-toast)"/>
-   <use href="#dn-leaf" transform="translate(-2 -3) rotate(32)"/><use href="#dn-leaf" transform="translate(-2 -3) rotate(-18)"/>
-  </g>
- </g>
- <!-- Filter coffee in a brass dabara -->
- <g transform="translate(207 163) scale(.94)">
-  <circle cx="5" cy="7" r="32" fill="#481b12" opacity=".36"/>
-  <circle r="32" fill="#bd6b28" stroke="#ffedb2" stroke-width="2"/>
-  <circle r="29" fill="#ffd988"/><circle r="26" fill="#bd7137"/>
-  <circle cx="2" cy="3" r="23" fill="#783c18"/>
-  <circle r="22" fill="url(#dn-steel)"/>
-  <circle r="19" fill="#7c351b" stroke="#fff3c9"/>
-  <path fill="#d88947" d="M-18-1a18 18 0 1 1 35 6Q7 21-6 12C12 13 12-12-4-4Q-14 2-18-1"/>
-  <path fill="#ffce85" d="M-16-2q6-22 26-12 6 4 6 13-6-12-17-7Z"/>
-  ${repeat(23,i=>`<circle cx="${Math.round(13*Math.cos(i*.29))}" cy="${Math.round(13*Math.sin(i*.29))}" r="${.55+i%4*.45}" fill="${i%3?'#ffda92':'#813617'}"/>`)}
- </g>
+ <path stroke="none" fill="currentColor" opacity=".105" d="M119 79c25-2 33-15 50-14 19 1 36-23 73-23Q298 42 346 24v55Z"/>
+ <path opacity=".63" stroke-width="1.15" d="M27 80q61-2 117 0m7 0 196-1M128 78c24-3 25-11 42-10s30-13 48-13q16 0 26-7t49-7 55-9M61 84l22-.3m-33 4 19-1m5 0h17m-27 4 15 .2m-10 4h6M189 85l30-1m4 0h9m-33 6 20-.3M16 92l25-1m-11 5h8"/>
+ <path class="dn-day" stroke-width="1.65" d="M82 30q4-2 8 3 1-6 7-7m5 15q3-2 6 1 1-3 5-4"/>
+ <!-- Olive bough -->
+ <path stroke-width="2" d="M304-46Q268-8 243 4c-16 8-29 9-43 9-30 0-52 8-69 20m86-21c-13 5-16 18-36 27m-15-22-17-6"/>
+ <path fill="currentColor" stroke="none" d="M224 11q-19-3-24-15 18 0 24 15M213 13c4 11 13 14 24 13-6-9-14-13-24-13m-13 1q-22-1-26-15 17 3 26 15m-15 0q-11 15-27 16 10-13 27-16m-36-3q-12-11-27-5 6 6 27 5m7 10q-15-10-29-3 9 6 29 3m-19 9q-14-5-22 5 11 3 22-5m7-3q-2 15-19 22 4-15 19-22m63-8q1 12 19 21-3-16-19-21m-9 10q-12 0-23 5 7-11 23-5m-4 3q2 11-6 22-3-12 6-22m-10 6c-13 1-16 5-21 12 9 0 15-4 21-12"/>
+ <path stroke-width="5.2" d="m167 19-2 2m38 12 2 4m-51-9-2 3"/>
+ <!-- Bentwood chairs and linen -->
+ <path opacity=".46" stroke-width="1.2" d="M20 164l46-2m-31 6 64-3m-37 5 34-1m-1-8 49-1m-36 5 27-1m9 2 52-3m-21 5 46-2m-33 6 15-1m-162 4 13-1"/>
+ <use href="#dn-chair" transform="translate(28 93) rotate(-5 26 40)"/>
+ <use href="#dn-chair" transform="translate(222 96) scale(-1 1) rotate(-3 26 40)"/>
+ <path stroke-width="3" d="m120 132-1 21q-1 9-18 11m25-32q-3 29 18 32m-23-10-3 15"/>
+ <path fill="var(--linen)" stroke-width="2.05" d="M82 114c4-9 72-9 83-2 4 3 5 18 13 28l-9 1-3 7-10-2-6 3-9-4c-12-2-27 4-39 1l-5 5-10-5-6 1-2-6-8-2q9-10 11-25Z"/>
+ <path stroke-width="1.45" d="M83 114c11 7 55 7 77 2m-68 3-5 26m10 4 1-13m59-17 4 20m2-22 6 21m-57-16-1 8m29-10 2 24m-64-7 5-9m65 16 4 1"/>
+ <path stroke-width="1.7" d="M124 106c1-12-2-20-5-26m5 18c0-6 5-11 10-13"/>
+ <path fill="currentColor" d="M124 96q-10 0-12-9 9 3 12 9m1 3q3-8 12-7-2 5-12 7m-6 2 9-1c-4 6 5 12-4 13-10 0-1-8-5-12"/>
+ <path stroke="none" fill="var(--clay)" d="M119 84c-8-1-10-9-4-8 1-6 6-4 6-1 6-3 7 5-2 9m13 4c-3-7 1-9 3-6 5-4 7 4-3 6"/>
+ <use href="#dn-glass" transform="translate(103 114) rotate(-4)"/>
+ <use href="#dn-glass" transform="translate(146 113) rotate(3)"/>
 </svg>`;
 function stamp(seed){
  const mug=/coffee|tea\b|latte|chai|café|cafe/i.test(seed);
@@ -143,6 +100,8 @@ function stamp(seed){
  `<circle cx="27" cy="26" r="20" fill="#fff9df"/><circle cx="27" cy="26" r="15.5" stroke="${ink}"/><circle cx="27" cy="26" r="13" fill="#ef9b3d"/>
  ${repeat(13,i=>`<ellipse fill="${[ink,'#54874a','#ffecae'][i%3]}" cx="${27+Math.sin(i*2.4)*Math.sqrt(i)*3}" cy="${26+Math.cos(i*2.4)*Math.sqrt(i)*3}" rx="2.6" ry="1.9"/>`)}`}</svg>`;
 }
+const bag=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l2 13H3L5 8Zm3 2V6a4 4 0 0 1 8 0v4M9 14q3 5 6 0"/></svg>`;
+const tray=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M4 17a8 8 0 0 1 16 0M12 9V6m-2 0h4M5 20h14"/></svg>`;
 function mount(ctx,action,token){
  const {db,esc,cash,main,today,accOpts,accById,uid,applyTxn,addTxn,removeTxn,toast,save}=ctx;
  const fmt=n=>esc(cash(n/100));
@@ -154,16 +113,21 @@ function mount(ctx,action,token){
  main.replaceChildren(root);
  root.innerHTML=`<header class="xp-hero dn-hero">${scene}<div><h1>Savour</h1><p>Plates worth repeating.</p><button data-log>＋ Log a meal</button></div></header>
   <div class="dn-stats"></div>
-  <nav aria-label="Dining views">${['Visits','Places','Dishes','Savings'].map(v=>`<button data-tab="${v}">${v}</button>`).join('')}</nav>
+  <nav aria-label="Dining views">${['Visits','Places','Dishes','Savings'].map(v=>`<button data-tab="${v}">${v==='Visits'?'Meals':v}</button>`).join('')}</nav>
   <div class="dn-tools"><input type="search" placeholder="Restaurant, dish or app" aria-label="Search meals"><select aria-label="Period"><option value="">All time</option></select></div>
+  <div class="dn-filter" role="group" aria-label="Meal type" hidden>
+    <button data-kind="all">All meals</button><button data-kind="out">${tray} Dining out</button><button data-kind="in">${bag} Orders</button>
+  </div>
   <div class="dn-body"></div>
   <dialog class="tr-sheet dn-sheet" aria-labelledby="dn-title"></dialog>`;
  const $=s=>root.querySelector(s), sheet=$('dialog'), q=s=>sheet.querySelector(s);
  const period=$('.dn-tools select'),search=$('[type=search]');
- let view='Visits',all,pending,filtered;
+ let view='Visits',kind='all',all,pending,filtered;
  function reload(){
    const list=db.txns.filter(eligible).sort((a,b)=>day(b).localeCompare(day(a))||b.created-a.created);
    all=list.filter(t=>t.meal);
+   if(!all.some(t=>t.foodOrder))kind='all';
+   $('.dn-filter').hidden=!all.some(t=>t.foodOrder);
    pending=list.filter(t=>!t.meal&&bill(t)>0&&day(t)&&day(t)<=today());
    const months=[...new Set(all.map(t=>day(t).slice(0,7)))],current=period.value;
    period.options.length=1;
@@ -186,10 +150,10 @@ function mount(ctx,action,token){
  function ticket(t){
    const m=t.meal;
    return `<button class="dn-visit" data-open="${id(t)}">${stamp(name(t)+' '+(m.dishes[0]?.name||''))}
-    <span><small>${pretty(day(t))}${t.tripId?' · Travel':''}${m.area?' · '+esc(m.area):''}</small>
+    <span><small>${t.foodOrder?`<span class="dn-delivery">${bag} ${esc(provider(t))}</span> · `:''}${pretty(day(t))}${t.tripId?' · Travel':''}${m.area?' · '+esc(m.area):''}</small>
     <strong>${esc(name(t))} ${score(m.rating)}</strong>
     <span class="dn-items">${m.dishes.map(d=>esc(d.name)).join(' · ')||esc(m.review)||'View receipt'}</span></span>
-    <span class="dn-cost">${fmt(cents(t.amount))}${saving(t)?`<small>${fmt(saving(t))} off</small><small>${esc(t.deal.method)}</small>`:''}</span></button>`;
+    <span class="dn-cost">${fmt(cents(t.amount))}${saving(t)?`<small>${fmt(saving(t))} off</small>${t.foodOrder?'':`<small>${esc(provider(t))}</small>`}`:''}</span></button>`;
  }
  function ranks(){
    const dishes=view==='Dishes';
@@ -202,38 +166,70 @@ function mount(ctx,action,token){
      const visits=[...new Set(items.map(i=>i.t))];
      const fav=visits.flatMap(x=>x.meal.dishes).filter(x=>x.rating>=4).sort((a,b)=>b.rating-a.rating)[0];
      const meta=dishes?[name(t),t.meal.area,count(items.length,'order'),d.price?'Last '+cash(d.price/100):'']:
-       [t.meal.area,count(visits.length,'visit'),cash(total(visits,x=>cents(x.amount))/100)+' paid'];
+       [t.meal.area,count(visits.length,'meal'),cash(total(visits,x=>cents(x.amount))/100)+' paid'];
      return `<details class="dn-group"><summary>${stamp(dishes?d.name:name(t))}<span><strong>${esc(dishes?d.name:name(t))}</strong><small>${esc(meta.filter(Boolean).join(' · '))}</small>
        ${!dishes&&fav?`<span class="dn-again">Order again · ${esc(fav.name)}</span>`:''}</span>${score(mean)||'<small>Unrated</small>'}</summary>
-       <button class="dn-text" data-repeat="${id(t)}">＋ Another visit to ${esc(name(t))}</button>${visits.map(ticket).join('')}</details>`;
+       <button class="dn-text" data-repeat="${id(t)}">＋ ${t.foodOrder?'Order again from':'Another visit to'} ${esc(name(t))}</button>${visits.map(ticket).join('')}</details>`;
    }).join('')||'<p class="dn-center">No dishes recorded for these meals yet.</p>';
  }
+ const wishLink='<a class="dn-text" href="#/money/reserve/wishlist">View wishlist →</a>';
+ const split=(coupon,skill)=>`<div class="dn-split">
+   <div><span>App offers</span><b>${fmt(coupon)}</b></div><div><span>Your edge</span><b>${fmt(skill)}</b></div>
+   <i aria-hidden="true" style="--offer:${100*coupon/(coupon+skill||1)}%"></i></div>`;
+ // Optional restaurant quotes are observational. Only the app price enters the bill.
+ const paired=d=>d.price>0&&d.menuPrice!=null;
+ const difference=n=>n===0?'Same price':fmt(Math.abs(n))+(n>0?' more':' less');
+ const menuDelta=n=>`<b class="${n>0?'dn-higher':n<0?'dn-lower':''}">${difference(n)}</b>`;
+ function menuComparison(orders){
+   const pairs=orders.flatMap(t=>t.meal.dishes.filter(paired));
+   if(!pairs.length)return '';
+   const menu=total(pairs,d=>d.menuPrice),app=total(pairs,d=>d.price);
+   const complete=orders.filter(t=>t.meal.dishes.length&&t.meal.dishes.every(paired));
+   const net=total(complete,t=>cents(t.amount)-total(t.meal.dishes,d=>d.menuPrice));
+   return `<section class="dn-paper dn-compare">
+     <div class="dn-line"><strong>App vs restaurant</strong>${menuDelta(app-menu)}</div>
+     <small>${pairs.length} ${pairs.length===1?'dish':'dishes'} compared · Before fees and discounts</small>
+     <div class="dn-menu-bars">${[['App',app],['Menu',menu]].map(([label,n])=>
+       `<span>${label}</span><i aria-hidden="true"><i style="width:${n/Math.max(app,menu)*100}%"></i></i><b>${fmt(n)}</b>`).join('')}</div>
+     ${complete.length?`<div class="dn-line dn-heading"><span>Paid vs menu</span>${menuDelta(net)}</div>
+       <small>After fees and discounts · ${count(complete.length,'order')} with all dishes priced</small>`:''}
+   </section>`;
+ }
  function savings(){
-   const wins=filtered.filter(saving);
-   if(!wins.length)return '<p class="dn-center">No discounts on these meals yet.</p>';
-   const groups=group(wins,t=>key(t.deal.method||'Other')).sort((a,b)=>total(b,saving)-total(a,saving));
-   const sum=total(filtered,saving);
-   return `<section class="dn-paper"><div class="dn-line"><strong>Off the menu price</strong><strong>${fmt(sum)}</strong></div>
-    <p>${Math.round(sum/total(filtered,bill)*1000)/10}% off across ${count(filtered.length,'meal')}. Discounts count toward your wishlist, never as cash deposits.</p></section>`+
+   const wins=filtered.filter(t=>saving(t)>0);
+
+   const sum=total(filtered,saving),orders=filtered.filter(t=>t.foodOrder);
+   const comparison=menuComparison(orders);
+   if(!wins.length)return comparison||'<p class="dn-center">No discounts on these meals yet.</p>';
+   const groups=group(wins,t=>(t.foodOrder?'in:':'out:')+key(provider(t))).sort((a,b)=>total(b,saving)-total(a,saving));
+   return `<section class="dn-paper dn-breakdown"><div class="dn-line"><strong>Bill discounts</strong><strong>${fmt(sum)}</strong></div>
+    <p>${Math.round(sum/total(filtered,bill)*1000)/10}% off across ${count(filtered.length,'meal')}.</p>
+    ${orders.length?`<div class="dn-line dn-heading"><b>Ordered in</b><small>${count(orders.length,'order')}</small></div>
+      ${split(total(orders,offer),total(orders,edge))}
+      <p>Only your edge goes toward wishes on orders.${orders.length===filtered.length?'':' Dine-out discounts count in full.'}</p>`:''}
+    <div class="dn-line"><strong>${fmt(total(wins,credit))} toward wishes</strong>${wishLink}</div></section>`+comparison+
    groups.map(items=>{
-    const saved=total(items,saving);
-    return `<details class="dn-group"><summary><span><strong>${esc(items[0].deal.method||'Other')}</strong><small>${count(items.length,'meal')} · ${Math.round(100*saved/total(items,bill))}% off on average</small>
+    const saved=total(items,saving),ordered=!!items[0].foodOrder;
+    return `<details class="dn-group"><summary><span><strong>${esc(provider(items[0]))}</strong><small>${count(items.length,ordered?'order':'visit')} · ${Math.round(100*saved/total(items,bill))}% off on average</small>
+     ${ordered?`<span class="dn-again">${fmt(total(items,edge))} from your edge</span>`:''}
      <i><i style="width:${100*saved/sum}%"></i></i></span><strong>${fmt(saved)}</strong></summary>${items.map(ticket).join('')}</details>`;
-   }).join('')+'<a class="dn-text" href="#/money/reserve">Go to Savings →</a>';
+   }).join('');
  }
  function draw(){
    const term=key(search.value);
-   filtered=all.filter(t=>day(t).startsWith(period.value)&&key([name(t),t.meal.area,t.deal?.method,t.meal.review,...t.meal.dishes.map(d=>d.name)].join(' ')).includes(term));
+   const matches=t=>kind==='all'||(kind==='in')===!!t.foodOrder;
+   root.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+   filtered=all.filter(t=>matches(t)&&day(t).startsWith(period.value)&&key([name(t),t.meal.area,t.foodOrder?.platform,t.deal?.method,t.meal.review,...t.meal.dishes.map(d=>d.name)].join(' ')).includes(term));
    $('.dn-tools').hidden=!all.length;
    $('.dn-stats').hidden=!all.length;
-   $('.dn-stats').innerHTML=`<div>Visits<b>${filtered.length}</b></div><div>Paid<b>${fmt(total(filtered,t=>cents(t.amount)))}</b></div><div>Saved<b>${fmt(total(filtered,saving))}</b></div>`;
+   $('.dn-stats').innerHTML=`<div>${kind==='in'?'Orders':kind==='out'?'Visits':'Meals'}<b>${filtered.length}</b></div><div>Paid<b>${fmt(total(filtered,t=>cents(t.amount)))}</b></div><div>Saved<b>${fmt(total(filtered,saving))}</b></div>`;
    root.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===view));
-   const imports=pending.filter(t=>day(t).startsWith(period.value)&&key(name(t)).includes(term));
+   const imports=pending.filter(t=>matches(t)&&day(t).startsWith(period.value)&&key(name(t)).includes(term));
    $('.dn-body').innerHTML=`${view==='Visits'&&imports.length?`<details class="dn-import"><summary>Already in Finance · ${imports.length} <b>Add reviews</b></summary>
       <small>These expenses are already paid. Reviewing one won’t create a second charge.</small>
       ${imports.map(t=>`<button data-open="${id(t)}"><span>${esc(name(t))}<small>${pretty(day(t))} · ${t.tripId?'Travel':'Food'}</small></span>${fmt(cents(t.amount))}</button>`).join('')}</details>`:''}
     <div class="dn-list">${!filtered.length?all.length?'<button class="dn-text" data-clear>No meals found · Clear filters</button>':
-     `<button class="dn-empty" data-log>${stamp('cafe')}<strong>Where did you eat?</strong><span>Keep the dish you loved, the bill and the deal together.</span><b>Log your first meal →</b></button>`:
+     `<button class="dn-empty" data-log>${stamp('cafe')}<strong>What did you have?</strong><span>Rate a night out or a favourite takeaway.</span><b>Log your first meal →</b></button>`:
      view==='Visits'?filtered.map(ticket).join(''):view==='Savings'?savings():ranks()}</div>
     ${window.voucherWallet.link(ctx,'food')||'<a class="dn-text" href="#/vouchers/food">Food vouchers →</a>'}`;
  }
@@ -257,7 +253,7 @@ function mount(ctx,action,token){
    db.txns=[...db.txns];
    db.accounts=db.accounts.map(a=>({...a}));
    try{
-     if(next?.meal)validate(next);
+     if(next?.meal||next?.foodOrder)validate(next);
      if(!old)addTxn(next);
      else if(!next)removeTxn(old);
      else{
@@ -269,7 +265,7 @@ function mount(ctx,action,token){
      if(save()!==false)return true;
    }catch{}
    Object.assign(db,previous);
-   return error('Couldn’t save this visit. Check storage and try again.');
+   return error('Couldn’t save this meal. Check storage and try again.');
  }
  const line=(a,b)=>`<div class="dn-line"><span>${a}</span><b>${b}</b></div>`;
  const ledger=t=>t.tripId?'#/travel/'+encodeURIComponent(t.tripId)+'/plan/'+encodeURIComponent(t.stopId):'#/money/'+day(t).slice(0,7);
@@ -277,19 +273,23 @@ function mount(ctx,action,token){
    const m=t.meal;
    if(!m)return editor(t);
    const extra=bill(t)-total(m.dishes,d=>d.price);
-   pop('Meal receipt',`<article class="dn-receipt">
+   pop(t.foodOrder?'Order receipt':'Meal receipt',`<article class="dn-receipt">
      ${stamp(name(t)+' '+(m.dishes[0]?.name||''))}<h3>${esc(name(t))} ${score(m.rating)}</h3>
-     <small>${esc([m.area,pretty(day(t)),t.tripId?'Travel':''].filter(Boolean).join(' · '))}</small>
+     <small>${esc([t.foodOrder?.platform,m.area,pretty(day(t)),t.tripId?'Travel':''].filter(Boolean).join(' · '))}</small>
      ${m.review?`<p>${esc(m.review)}</p>`:''}
-     <div class="dn-lines">${m.dishes.map(d=>line(esc(d.name)+' '+score(d.rating),d.price?fmt(d.price):'')).join('')}
+     <div class="dn-lines">${m.dishes.map(d=>line(esc(d.name)+' '+score(d.rating),d.price?fmt(d.price):'')+
+       (d.menuPrice!=null?`<small class="dn-quote">Menu ${fmt(d.menuPrice)}${paired(d)?' · '+difference(d.price-d.menuPrice)+' in app':''}</small>`:'')).join('')}
      ${extra>0&&extra<bill(t)?line('Rest of bill',fmt(extra)):''}</div>
-     ${line('Original bill',fmt(bill(t)))}${saving(t)?line(esc(t.deal.method||'Discount'),'−'+fmt(saving(t))):''}
+     ${line('Original bill',fmt(bill(t)))}${offer(t)?line(t.foodOrder?'App discount':esc(provider(t)),'−'+fmt(offer(t))):''}
+     ${edge(t)?line('Your edge','−'+fmt(edge(t))):''}
      <div class="dn-total">${line('Paid',fmt(cents(t.amount)))}</div>
      <small>Food · ${esc(accById(t.accountId)?.name||'No linked account')}</small>
+     ${t.foodOrder&&credit(t)?`<div class="dn-reward"><span>${fmt(credit(t))} toward wishes</span>${wishLink}</div>`:''}
+     ${t.foodOrder?menuComparison([t]):''}
      <div data-docs></div>
      <a href="${ledger(t)}" class="dn-text">${t.tripId?'Edit payment in Travel':'View month in Ledger'} →</a></article>
      <div role="alert"></div>
-     <footer><button class="dn-text" data-edit>Edit visit</button><button class="tr-primary" data-repeat="${id(t)}">＋ Eat here again</button></footer>`);
+     <footer><button class="dn-text" data-edit>Edit ${t.foodOrder?'order':'visit'}</button><button class="tr-primary" data-repeat="${id(t)}">${t.foodOrder?'＋ Order again':'＋ Eat here again'}</button></footer>`);
    if(localDocs.ids(t).length)localDocs.bind(q('[data-docs]'),t,{readOnly:true});
    q('[data-edit]').onclick=()=>editor(t);
  }
@@ -299,49 +299,118 @@ function mount(ctx,action,token){
    <small>${rating?rating+' / 5':'Rate'}</small></div>`;
  const dish=(d={})=>`<div class="dn-dish">
     <input aria-label="Dish" name="dish" placeholder="Dish name" maxlength="100" value="${esc(d.name)}">
-    ${number('price',d.price?d.price/100:'','₹ price','aria-label="Dish price"')}
+    <label class="dn-app-price"><span>App price (₹)</span>${number('price',d.price?d.price/100:'','₹ price','aria-label="Dish price"')}</label>
     <button type="button" data-drop aria-label="Remove dish">×</button>
+    <label class="dn-menu-price">Restaurant (₹)${number('menuPrice',d.menuPrice!=null?d.menuPrice/100:'','Optional','disabled')}</label>
+    <small class="dn-delta" aria-live="polite"></small>
     ${stars('Dish',d.rating)}</div>`;
  function editor(old,repeatVisit){
    const prev=old||repeatVisit,m=prev?.meal,travel=!!old?.tripId;
    const places=group(all,place).slice(0,6).map(g=>g[0]);
    const source=old?old.accountId:repeatVisit?.accountId??db.settings.lastAcc;
    const value=old?bill(old):0;
-   const dishes=old&&m?.dishes.length?m.dishes:[{}];
+   // Reorder the dishes, never the previous prices, ratings or discounts.
+   const dishes=old&&m?.dishes.length?m.dishes:
+     repeatVisit?.foodOrder&&m.dishes.length?m.dishes.map(({name})=>({name})):[{}];
    const offers=db.offerWallet.filter(v=>v.tags.includes('food')&&!v.used&&(!v.expiry||v.expiry>=today())&&['flat','percent'].includes(v.type));
    const methods=['District','Swiggy Dineout','EazyDiner','Zomato'];
+   let order=prev?!!prev.foodOrder:kind==='in';
+   const platforms=['Swiggy','Zomato','Ownly'];
+   const custom=prev?.foodOrder?.platform;
+   if(custom&&!platforms.includes(custom))platforms.push(custom);
    pop(old?.meal?'Edit visit':old?'Review a meal':'Log a meal',`<form autocomplete="off">
+     <div class="dn-switch" role="group" aria-label="Meal type">
+       <button type="button" data-channel="out">${tray} Dining out</button>
+       <button type="button" data-channel="in">${bag} Ordering in</button>
+     </div>
+     <fieldset data-order>
+       <legend>Ordered through</legend>
+       <div class="dn-chips">${platforms.map(x=>`<button type="button" data-platform="${esc(x)}">${esc(x)}</button>`).join('')}
+        <button type="button" data-custom>Other</button></div>
+       <input name="platform" aria-label="Ordering app" maxlength="100" placeholder="App or restaurant website" value="${esc(custom)}" required>
+     </fieldset>
      ${old&&!m?'<small>Already in Finance · This updates the original expense.</small>':''}
-     <label>Restaurant<input name="restaurant" required maxlength="160" placeholder="Where did you eat?" value="${prev?esc(name(prev)):''}" ${travel?'readonly':''}></label>
+     <label>Restaurant<input name="restaurant" required maxlength="160" placeholder="Restaurant name" value="${prev?esc(name(prev)):''}" ${travel?'readonly':''}></label>
      ${!old&&places.length?`<div class="dn-chips">${places.map(t=>`<button type="button" data-place="${id(t)}">${esc([name(t),t.meal.area].filter(Boolean).join(' · '))}</button>`).join('')}</div>`:''}
      <div class="tr-pair"><label>Area or city<input name="area" maxlength="90" placeholder="Optional" value="${esc(m?.area)}"></label>
-       <label>Visit date<input name="day" type="date" value="${old?day(old):today()}" max="${today()}" required ${travel?'disabled':''}></label></div>
-     <div class="dn-line"><b>Restaurant</b>${stars('Restaurant',old?.meal?.rating)}</div>
-     <div class="dn-line dn-heading"><b>On the table</b><button type="button" class="dn-text" data-more>＋ Dish</button></div>
+       <label><span data-date>Visit date</span><input name="day" type="date" value="${old?day(old):today()}" max="${today()}" required ${travel?'disabled':''}></label></div>
+     <div class="dn-line"><b>Rate the restaurant</b>${stars('Restaurant',old?.meal?.rating)}</div>
+     <div class="dn-line dn-heading"><b data-items>On the table</b><button type="button" class="dn-text" data-more>＋ Dish</button></div>
+     <button type="button" data-compare aria-pressed="false">Compare restaurant prices</button>
      <div class="dn-favourites" hidden></div>
      <div class="dn-dishes">${dishes.map(dish).join('')}</div>
      <label>Notes<input name="review" maxlength="500" placeholder="What would you come back for?" value="${esc(old?.meal?.review)}"></label>
-     ${travel?`<div class="dn-paper">${line('Trip payment',fmt(cents(old.amount)))}<a href="${ledger(old)}" class="dn-text">Edit payment in Travel →</a></div>`:`
-     <div class="dn-line dn-heading"><b>The bill</b><small>Includes tax &amp; tip</small></div>
+     ${travel?`<div class="dn-paper">${line('Original bill',fmt(value))}${line('Trip payment',fmt(cents(old.amount)))}<a href="${ledger(old)}" class="dn-text">Edit payment in Travel →</a></div>`:`
+     <div class="dn-line dn-heading"><b>The bill</b><small>Include fees &amp; taxes</small></div>
      <div class="tr-pair"><label>Before discount (₹)${number('bill',value?value/100:'','Dish total')}</label>
        <label>Pay from<select name="account">${accOpts(source,()=>true,'No account')}</select></label></div>
+     <fieldset data-out>
      <div class="tr-pair"><label>Discount type<select name="mode"><option value="off">₹ off</option><option value="percent">% off</option><option value="paid">Amount paid</option></select></label>
        <label><span data-amount>Saved (₹)</span>${number('off',old&&saving(old)?saving(old)/100:'')}</label></div>
      <div class="dn-chips">${methods.map(x=>`<button type="button" data-app="${x}">${x}</button>`).join('')}</div>
      <label>Offer from<input name="app" maxlength="100" value="${esc(old?.deal?.method)}" placeholder="App, restaurant or other offer"></label>
-     ${offers.length?`<div class="dn-chips">${offers.map((v,i)=>`<button type="button" data-offer="${i}">${esc(v.app)} · ${v.type==='flat'?esc(cash(v.value)):v.value+'%'} off${v.limit?' up to '+esc(cash(v.limit)):''}</button>`).join('')}</div>`:''}
+     </fieldset>`}
+     <fieldset data-order class="dn-prices">
+      ${travel?'':`<div class="tr-pair">
+        <label>You paid (₹)<span data-auto-paid>Auto</span>${number('paid',old?old.amount:'')}</label>
+        <label>App discount (₹)<span data-auto-offer>Auto</span>${number('coupon',old?offer(old)/100:'')}</label>
+      </div><small class="dn-hint">Enter either amount. Savour calculates the other.</small>`}
+      <div class="dn-edge">
+       <label>Your edge (₹)${number('edge',old&&edge(old)?edge(old)/100:'')}</label>
+       <small>Extra you saved beyond the app discount. Only this part goes toward your wishlist.</small>
+       <div data-progress></div>
+      </div>
+     </fieldset>
+     ${travel?'':`${offers.length?`<div class="dn-chips">${offers.map((v,i)=>`<button type="button" data-offer="${i}">${esc(v.app)} · ${v.type==='flat'?esc(cash(v.value)):v.value+'%'} off${v.limit?' up to '+esc(cash(v.limit)):''}</button>`).join('')}</div>`:''}
      <div data-wallet class="vw-assist"></div><div data-docs></div>`}
      <div role="alert"></div>
      <footer><div aria-live="polite" class="dn-due"></div><button class="tr-primary" type="submit">${old?'Save changes':'Save meal'}</button></footer>
-     ${old?.meal?`<div class="dn-delete"><button type="button" data-unlink>Remove review only</button>${travel?'':'<button type="button" class="tr-remove" data-remove>Delete meal &amp; expense</button>'}</div>`:''}
+     ${old?.meal||old?.foodOrder?`<div class="dn-delete">${old.meal?'<button type="button" data-unlink>Remove review only</button>':''}${travel?'':'<button type="button" class="tr-remove" data-remove>Delete meal &amp; expense</button>'}</div>`:''}
    </form>`);
    const form=q('form'),f=form.elements;
+   // Keep the app independent of coupons. A full-price order still has a platform.
+   let customApp=false,compare=dishes.some(d=>d.menuPrice!=null);
+   function menuUI(){
+     const active=order&&compare;
+     q('[data-compare]').hidden=!order;
+     q('[data-compare]').setAttribute('aria-pressed',active);
+     q('.dn-dishes').classList.toggle('dn-comparing',active);
+     for(const row of form.querySelectorAll('.dn-dish')){
+       const input=row.querySelector('[name=menuPrice]');
+       input.disabled=!active;
+       const app=cents(row.querySelector('[name=price]').value);
+       const text=active&&input.value&&app>0?difference(app-cents(input.value))+' in app':'';
+       const delta=row.querySelector('.dn-delta');
+       if(delta.textContent!==text)delta.textContent=text;
+     }
+   }
+   function platformUI(){
+     const selected=platforms.find(x=>key(x)===key(f.platform.value));
+     f.platform.hidden=!customApp&&!!selected;
+     for(const b of form.querySelectorAll('[data-platform]'))b.setAttribute('aria-pressed',!customApp&&b.dataset.platform===selected);
+     q('[data-custom]').setAttribute('aria-pressed',customApp);
+   }
+   function channelUI(){
+     for(const el of form.querySelectorAll('fieldset[data-order],fieldset[data-out]')){
+       el.disabled=el.hidden=el.hasAttribute('data-order')!==order;
+     }
+     for(const b of form.querySelectorAll('[data-channel]'))b.setAttribute('aria-pressed',(b.dataset.channel==='in')===order);
+     q('#dn-title').textContent=old?.meal?(order?'Edit order':'Edit visit'):old?'Review a meal':order?'Log an order':'Log a meal';
+     q('[data-date]').textContent=order?'Order date':'Visit date';
+     q('[data-items]').textContent=order?'In the bag':'On the table';
+     q('footer [type=submit]').textContent=old?'Save changes':order?'Save order':'Save meal';
+     platformUI();
+   }
+   channelUI();
    const saveDocs=travel?null:localDocs.bind(q('[data-docs]'),old);
    if(!travel)window.voucherWallet.assist(q('[data-wallet]'),ctx,'food');
    const rating=el=>Number(el.querySelector('[aria-pressed=true]')?.dataset.stars)||0;
-   const read=()=>[...form.querySelectorAll('.dn-dish')].map(el=>({
-     name:el.querySelector('[name=dish]').value.trim(),price:cents(el.querySelector('[name=price]').value),rating:rating(el)
-   })).filter(d=>d.name||d.price||d.rating);
+   const read=()=>[...form.querySelectorAll('.dn-dish')].map(el=>{
+     const menu=el.querySelector('[name=menuPrice]');
+     const d={name:el.querySelector('[name=dish]').value.trim(),price:cents(el.querySelector('[name=price]').value),rating:rating(el)};
+     if(!menu.disabled&&menu.value)d.menuPrice=cents(menu.value);
+     return d;
+   }).filter(d=>d.name||d.price||d.rating||d.menuPrice!=null);
    // Suggest only dishes from this branch, with the latest price as a hint.
    let suggestions=[],lastMatch,applied;
    function suggest(){
@@ -359,35 +428,76 @@ function mount(ctx,action,token){
      box.innerHTML=`<small>You liked these here</small><div class="dn-chips">${suggestions.map((d,i)=>
        `<button type="button" data-fav="${i}">＋ ${esc(d.name)} ${score(d.mean)} ${d.price?' · Last '+fmt(d.price):''}</button>`).join('')}</div>`;
    }
+   // Last edited amount wins. Never turn a coupon or rounding difference into personal credit.
+   let fixed=old?'paid':'coupon';
    const calculate=()=>{
      const sum=total(read(),d=>d.price);
-     if(travel)return {full:value,paid:cents(old.amount),off:saving(old),sum};
+     const skill=order?cents(f.edge.value):0;
+     if(travel)return {full:value,paid:cents(old.amount),off:saving(old),sum,skill};
      f.bill.placeholder=sum?(sum/100).toString():'Dish total';
-     q('[data-amount]').textContent={percent:'Saved (%)',off:'Saved (₹)',paid:'Paid (₹)'}[f.mode.value];
      const full=f.bill.value?cents(f.bill.value):sum;
      if(applied){
        const v=applied;
        const amount=v.type==='flat'?cents(v.value):Math.min(Math.round(full*v.value/100),v.limit?cents(v.limit):full);
-       f.off.value=full<cents(v.minimum)?'':Math.min(amount,full)/100;
+       (order?f.coupon:f.off).value=full<cents(v.minimum)?'':Math.min(amount,full)/100;
      }
+     if(order){
+       const autoPaid=fixed==='coupon';
+       const paid=autoPaid?full-cents(f.coupon.value)-skill:cents(f.paid.value);
+       const auto=autoPaid?paid:full-paid-skill;
+       const input=autoPaid?f.paid:f.coupon;
+       input.value=full&&auto>=0?String(auto/100):'';
+       q('[data-auto-paid]').hidden=!autoPaid;
+       q('[data-auto-offer]').hidden=autoPaid;
+       return {full,paid,off:full-paid,sum,skill};
+     }
+     q('[data-amount]').textContent={percent:'Saved (%)',off:'Saved (₹)',paid:'Paid (₹)'}[f.mode.value];
      const off=f.mode.value==='percent'?Math.round(full*cents(f.off.value)/10000):
        f.mode.value==='paid'?full-cents(f.off.value):cents(f.off.value);
-     return {full,paid:full-off,off,sum};
+     return {full,paid:full-off,off,sum,skill};
    };
    function update(e){
-     if(applied&&[f.off,f.mode,f.app].includes(e?.target))applied=null;
+     const target=e?.target;
+     if(order&&target===f.platform){customApp=true;platformUI()}
+     if(order&&target&&[f.paid,f.coupon].includes(target))fixed=target.name;
+     if(applied&&target&&[f.off,f.mode,f.app,f.paid,f.coupon,f.platform].includes(target))applied=null;
+     menuUI();
      suggest();
-     const {paid,off}=calculate();
-     q('.dn-due').innerHTML=paid<0||off<0?'Check amounts':`<strong>${fmt(paid)} paid</strong><small>${off?fmt(off)+' saved':'Food · Ledger'}</small>`;
+     const {paid,off,skill}=calculate();
+     const invalid=paid<0||off<skill;
+     q('.dn-due').innerHTML=invalid?'Check amounts':`<strong>${fmt(paid)} paid</strong><small>${off?fmt(off)+' saved':'Food · Ledger'}</small>`;
+     q('[data-progress]').innerHTML=order&&!invalid&&off?split(off-skill,skill):'';
      for(const b of form.querySelectorAll('[data-app]'))b.setAttribute('aria-pressed',key(b.dataset.app)===key(f.app.value));
-     q('[role=alert]').textContent=applied&&!f.off.value?'Minimum bill '+cash(applied.minimum):'';
+     q('[role=alert]').textContent=applied&&!(order?f.coupon:f.off).value?'Minimum bill '+cash(applied.minimum):'';
    }
    form.oninput=form.onchange=update;
    form.onclick=async e=>{
      const b=e.target.closest('button');
      if(!b||b.type!=='button')return;
      const data=b.dataset;
-     if(data.stars){
+     if('compare' in data)compare=!compare;
+     else if(data.channel){
+       const nextOrder=data.channel==='in';
+       if(nextOrder===order)return;
+       const {off,paid}=calculate();
+       applied=null;
+       if(!travel&&paid>=0&&off>=0){
+         if(nextOrder){
+           fixed=old||off?'paid':'coupon';
+           f.paid.value=fixed==='paid'?paid/100:'';
+           f.coupon.value='';
+         }
+         else{f.mode.value='off';f.off.value=off?off/100:''}
+       }
+       order=nextOrder;
+       channelUI();
+     }else if(data.platform){
+       customApp=false;
+       f.platform.value=data.platform;
+       platformUI();
+     }else if('custom' in data){
+       customApp=true;f.platform.value='';platformUI();f.platform.focus();
+     }else if(data.stars){
        const group=b.parentNode,val=rating(group)===+data.stars?0:+data.stars;
        for(const child of group.querySelectorAll('button')){
          child.classList.toggle('lit',+child.dataset.stars<=val);
@@ -397,7 +507,7 @@ function mount(ctx,action,token){
      }else if(data.fav){
        const item=suggestions[data.fav];
        const empty=[...form.querySelectorAll('.dn-dish')].find(row=>
-         !row.querySelector('[name=dish]').value&&!row.querySelector('[name=price]').value&&!rating(row));
+         !row.querySelector('[name=dish]').value&&!row.querySelector('[name=price]').value&&!row.querySelector('[name=menuPrice]').value&&!rating(row));
        if(empty)empty.querySelector('[name=dish]').value=item.name;
        else q('.dn-dishes').insertAdjacentHTML('beforeend',dish({name:item.name}));
      }else if('more' in data){
@@ -411,7 +521,12 @@ function mount(ctx,action,token){
      else if(data.offer){
        const v=offers[data.offer],{full}=calculate();
        if(!full||full<cents(v.minimum))return error(v.minimum?'Minimum bill '+cash(v.minimum):'Enter the bill first.');
-       applied=v;f.mode.value='off';f.app.value=v.app;
+       applied=v;
+       if(order){
+         fixed='coupon';
+         if(!f.platform.value&&platforms.includes(v.app)){f.platform.value=v.app;platformUI()}
+       }
+       else{f.mode.value='off';f.app.value=v.app}
      }else if('remove' in data||'unlink' in data){
        const del='remove' in data;
        if(!await window.summerConfirm(del?'Delete meal and expense?':'Remove review?',
@@ -429,29 +544,41 @@ function mount(ctx,action,token){
    form.onsubmit=async e=>{
      e.preventDefault();
      if(posting)return;
-     const {sum,full,paid,off}=calculate(),dishes=read();
+     const {sum,full,paid,off,skill}=calculate(),dishes=read();
+     if(order&&!f.platform.value.trim())return error('Choose an app or enter where you ordered.');
+     if(order&&!travel&&fixed==='paid'&&!f.paid.value)return error('Enter how much you paid.');
+     if(order&&(!Number.isSafeInteger(skill)||skill<0))return error('Enter zero or more for your edge.');
+     if(order&&off<0)return error('The payment exceeds the original bill.');
+     if(order&&skill>off)return error('Your edge cannot exceed the discount of '+cash(off/100)+'.');
+     if(order&&paid<0)return error('The app discount and your edge together exceed the bill.');
      if(!f.restaurant.value.trim())return error('Enter a restaurant.');
      if(dishes.some(d=>!d.name))return error('Name each dish with a price or rating.');
      if(!travel){
        if(applied&&full<cents(applied.minimum))return error('Minimum bill '+cash(applied.minimum));
        if(!full||sum>full)return error('Enter a bill at least as large as the dish total.');
-       if(f.mode.value==='paid'&&!f.off.value)return error('Enter how much you paid.');
-       if(off<0||paid<0||f.mode.value==='percent'&&+f.off.value>100)return error('The discount or payment cannot exceed the bill.');
-       if(!off&&f.app.value.trim())return error('Add the discount or clear the offer name.');
+       if(!order&&f.mode.value==='paid'&&!f.off.value)return error('Enter how much you paid.');
+       if(off<0||paid<0||!order&&f.mode.value==='percent'&&+f.off.value>100)return error('The discount or payment cannot exceed the bill.');
+       if(!order&&!off&&f.app.value.trim())return error('Add the discount or clear the offer name.');
      }
      const meal={area:f.area.value.trim(),rating:rating(q('.dn-stars')),dishes,review:f.review.value.trim()};
      const next=travel?{...old,meal,note:name(old)}:{...old,id:old?.id||uid(),type:'out',cat:'Food',meal,
        note:f.restaurant.value.trim(),amount:paid/100,accountId:f.account.value,
        at:old&&day(old)===f.day.value&&old.at!=null?old.at:new Date(f.day.value+'T00:00').getTime()};
+     if(order)next.foodOrder={platform:f.platform.value.trim(),edge:skill};
+     else delete next.foodOrder;
      if(!travel){
        delete next.deal;
-       if(off)next.deal={usual:full/100,scope:'ledger',method:f.app.value.trim()||'Restaurant'};
+       if(off)next.deal={usual:full/100,scope:'ledger',method:order?next.foodOrder.platform:f.app.value.trim()||'Restaurant'};
      }
      posting=true;
      try{
        if(!(travel?commit(old,next):await saveDocs(next,()=>commit(old,next))))return;
-       sheet.close();view='Visits';search.value='';period.value='';reload();
-       toast(old?'Visit updated':off?'Meal logged · '+cash(off/100)+' saved':'Meal logged');
+       sheet.close();
+       view='Visits';
+       if(kind!=='all')kind=order?'in':'out';
+       search.value=period.value='';
+       reload();
+       toast(order?(old?'Order updated':'Order logged')+(skill?' · '+cash(skill/100)+' toward wishes':''):old?'Visit updated':off?'Meal logged · '+cash(off/100)+' saved':'Meal logged');
      }finally{posting=false}
    };
    update();
@@ -460,9 +587,10 @@ function mount(ctx,action,token){
    const b=e.target.closest('button');
    if(!b)return;
    const d=b.dataset;
+   if(d.kind){kind=d.kind;draw()}
    if(d.tab){view=d.tab;draw()}
    if('log' in d)editor();
-   if('clear' in d){search.value=period.value='';draw()}
+   if('clear' in d){kind='all';search.value=period.value='';draw()}
    if(d.open)receipt(db.txns[d.open]);
    if(d.repeat)editor(null,db.txns[d.repeat]);
  });

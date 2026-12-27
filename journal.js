@@ -36,7 +36,7 @@ function notebook(data){
   for(const t of data.txns){
     t.type??=({Expense:'out',Income:'in',Transfer:'xfer'})[t.kind];
     t.amount=Number(t.amount)||0;
-    if(t.meal!=null)window.dining.validate(t);
+    if(t.meal!=null||t.foodOrder!=null)window.dining.validate(t);
   }
   for(const a of data.accounts){
     if(typeof a.due==='string')a.due=/^\d{4}-\d{2}-\d{2}$/.test(a.due)?new Date(a.due+'T00:00').getTime():Number(a.due)||null;
@@ -254,7 +254,7 @@ function render(){
     window.mountExperiences({main,db,uid,esc,today,save,render,toast},id);
   }else if(finance){
     const snapshot=db;
-    window.mountFinance({main,db,uid,esc,cash,today,addTxn,applyTxn,removeTxn,save,render,accOpts,accById,toast,isCurrent:()=>snapshot===db},view,id);
+    window.mountFinance({main,db,uid,esc,cash,today,addTxn,applyTxn,removeTxn,save,render,accOpts,accById,toast,openWishlist:tab==='wishlist',isCurrent:()=>snapshot===db},view,id);
   }else if(landing){
     welcome();
   }else if(view==='travel'){

@@ -9,7 +9,8 @@ window.bindMoneyBooks = function(ctx,reserve){
  const funds=()=>db.realSavings||[];
  const balance=()=>funds().reduce((n,r)=>n+r.cents,0);
  const rows=()=>ledgerRows().filter(x=>x.kind==='Expense'&&(x.amount>0||x.deal?.scope==='ledger'&&x.amount===0)).reverse().sort((a,b)=>b.due.localeCompare(a.due));
- const gap=t=>cents(t.deal?.usual)-cents(t.amount);
+ // The full discount stays in Ledger. Only the explicit extra on an order funds wishes.
+ const gap=t=>t.foodOrder?t.foodOrder.edge:cents(t.deal?.usual)-cents(t.amount);
  const receiptTotal=()=>rows().reduce((n,t)=>gap(t)>0?n+gap(t):n,0);
  const dateLabel=day=>new Date(fromIso(day)).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
  const button=(op,label,id='',style='')=>`<button type="button" data-book="${op}" data-id="${esc(id)}" class="${style}">${label}</button>`;
@@ -187,7 +188,7 @@ window.bindMoneyBooks = function(ctx,reserve){
    if(!w&&available)form.querySelector('output').textContent=fmt(available)+' already available for this wish.';
  }
  function purchaseEditor(existing){
-   const available=rows().filter(r=>!r.deal&&r.id&&!r.tripId&&!r.meal);
+   const available=rows().filter(r=>!r.deal&&r.id&&!r.tripId&&!r.meal&&!r.foodOrder);
    const form=sheet(existing?'Edit comparison':'Add purchase',
      (existing?`<p>${esc(existing.name)} · ${dateLabel(existing.due)}</p>`:
      (available.length?select('source','Purchase','<option value="">New expense</option>'+available.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${fmt(cents(x.amount))} · ${dateLabel(x.due)}</option>`).join('')):'')+
@@ -248,11 +249,13 @@ window.bindMoneyBooks = function(ctx,reserve){
    </g>
  </svg>`;
  function wishCard(w,i){
-   const percent=Math.round(w.got/w.target*1000)/10;
+   const progress=w.got/w.target*100;
+   const percent=progress>0&&progress<.1?Math.max(.01,Math.round(progress*100)/100):
+     w.left?Math.min(99.9,Math.round(progress*10)/10):100;
    return `<article class="bk-wish ${!i?'bk-hero':''}">
      <div class="bk-line"><div class="eyebrow">${!w.left?'Ready to celebrate':!i?'First wish':'Wish '+(i+1)}</div>${button('editWish','Edit',w.id)}</div>
      <h2>${esc(w.name)}</h2>
-     <div class="bk-line"><span>${fmt(w.got)} of ${fmt(w.target)}</span><b>${percent}%</b></div>
+     <div class="bk-line"><span>${fmt(w.got)} of ${fmt(w.target)}</span><b>${progress>0&&progress<.01?'&lt;0.01':percent}%</b></div>
      <div class="wish-path" role="progressbar" aria-label="Wishlist progress" aria-valuenow="${percent}" style="--done:${percent}%"></div>
      <div class="bk-line"><b>${w.left?fmt(w.left)+' to go':'You made it.'}</b>
       ${!w.left?button('claim','I bought it',w.id,'btn'):i?button('first','Move to front',w.id):''}</div>
@@ -270,8 +273,9 @@ window.bindMoneyBooks = function(ctx,reserve){
      const label=new Date(month+'-01T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
      const paid=items.reduce((n,t)=>n+cents(t.amount),0);
      const saved=items.reduce((n,t)=>n+gap(t),0);
-     return `<section class="bk-month"><div class="bk-line"><h3>${label}</h3><b>${fmt(saved)} saved</b></div>
-       <small>${fmt(paid+saved)} in books · ${fmt(paid)} paid</small>${items.map(receipt).join('')}</section>`;
+     const orders=items.some(t=>t.foodOrder);
+     return `<section class="bk-month"><div class="bk-line"><h3>${label}</h3><b>${fmt(saved)} ${orders?'toward wishes':'saved'}</b></div>
+       <small>${orders?'':fmt(paid+saved)+' in books · '}${fmt(paid)} paid</small>${items.map(receipt).join('')}</section>`;
    }).join('');
  }
  function draw(next=tab,notice){
@@ -279,20 +283,25 @@ window.bindMoneyBooks = function(ctx,reserve){
    tab=next;
    const wins=rows().filter(t=>gap(t)>0);
    const discounts=wins.reduce((n,t)=>n+gap(t),0),back=earned.total();
+   const fromOrders=wins.reduce((sum,t)=>sum+(t.foodOrder?.edge||0),0);
+   const breakdown=fromOrders?[
+     'Your edge '+fmt(fromOrders),discounts>fromOrders?'Other discounts '+fmt(discounts-fromOrders):'',back?'Earned back '+fmt(back):''
+   ].filter(Boolean).join(' · '):fmt(discounts)+' discounts · '+fmt(back)+' earned back';
    const total=discounts+back,{pending,claimed,pool}=projection(total);
-   const inDining=t=>t.meal||(!t.amount&&window.dining.eligible(t));
+   const inDining=t=>t.meal||t.foodOrder||(!t.amount&&window.dining.eligible(t));
    const receipt=t=>`<article class="bk-ticket">
      <div class="bk-line"><small>${dateLabel(t.due)} · ${esc(t.cat||t.category||'Expense')}</small><b>+${fmt(gap(t))}</b></div>
      <h3>${esc(t.name)}</h3>
-     <p>${cash(t.deal.usual)} usual price · ${cash(t.amount)} paid · ${Math.round(gap(t)/cents(t.deal.usual)*1000)/10}% off</p>
-     ${t.deal.method?`<p>${esc(t.deal.method)}</p>`:''}
+     ${t.foodOrder?`<p>${esc(t.foodOrder.platform)} · ${cash(t.amount)} paid</p>
+     <p>${fmt(gap(t))} from your edge · ${fmt(cents(t.deal.usual)-cents(t.amount)-gap(t))} in app offers excluded</p>`:`<p>${cash(t.deal.usual)} usual price · ${cash(t.amount)} paid · ${Math.round(gap(t)/cents(t.deal.usual)*1000)/10}% off</p>
+     ${t.deal.method?`<p>${esc(t.deal.method)}</p>`:''}`}
      ${t.deal.aside?'<small>Previously marked set aside · Excluded from real savings</small>':''}
      <div class="bk-line">${inDining(t)?`<a href="${window.dining.href(t)}">Review in Dining →</a>`:button('unlink','Remove comparison',t.id)}${inDining(t)?'':t.tripId&&t.stopId?`<a href="#/travel/${encodeURIComponent(t.tripId)}/plan/${encodeURIComponent(t.stopId)}">Edit in Travel</a>`:button('editReceipt','Edit',t.id)}</div>
    </article>`;
    main.innerHTML=`<section class="bk private-book fade">
      <div class="bk-line"><div class="eyebrow">Private · Virtual only</div>${button('lock','Lock','','btn outline')}</div>
      <h1>Quiet savings.</h1>
-     <div class="bk-line bk-stat"><div><strong class="bk-num">${fmt(total)}</strong><small>${fmt(discounts)} discounts · ${fmt(back)} earned back</small></div>${tab==='earned'?button('logUse','+ Log use','','btn'):button('purchase','+ Purchase','','btn')}</div>
+     <div class="bk-line bk-stat"><div><strong class="bk-num">${fmt(total)}</strong><small>${breakdown}</small></div>${tab==='earned'?button('logUse','+ Log use','','btn'):button('purchase','+ Purchase','','btn')}</div>
      <div class="bk-tabs">${[['wishes','Wishlist'],['receipts','Purchases'],['earned','Earned back']].map(([key,label])=>
        `<button data-book="${key}" class="${tab===key?'current':''}" aria-pressed="${tab===key}">${label}</button>`).join('')}</div>
      ${pool<0?`<p>Past rewards exceed current savings by ${fmt(-pool)}. New progress covers that first.</p>`:''}
@@ -347,5 +356,11 @@ window.bindMoneyBooks = function(ctx,reserve){
    }
  }
  on(main,'click',handle);
- if(reserve)reservePage();else bindEntrance();
+ if(reserve){
+   reservePage();
+   if(ctx.openWishlist){
+     window.history.replaceState(null,'','#/money/reserve');
+     requestPin();
+   }
+ }else bindEntrance();
 };

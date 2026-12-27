@@ -367,12 +367,12 @@ window.mountMoney = function(ctx, route) {
   let expanded=false,group='';
   function rows(){
     const result=tx.filter(t=>(!group||key(t.category)===group) && (!type.value||type.value===t.kind) &&
-      key([t.name,t.category,account(t),t.kind,t.value/100].join(' ')).includes(key(query.value)));
+      key([t.name,t.foodOrder?.platform,t.category,account(t),t.kind,t.value/100].join(' ')).includes(key(query.value)));
     const limit=matchMedia('(min-width:740px)').matches?9:4;
     const visible=expanded?result:result.slice(0,limit);
     $('.m-columns').hidden=!visible.length;
     $('.m-results').innerHTML=visible.map((t,i)=>{
-      const meta=[shortDate(fromIso(t.due)),t.tripId?db.trips.find(x=>x.id===t.tripId)?.place:null,t.kind==='Transfer'?null:t.category,account(t)].filter(Boolean).join(' · ');
+      const meta=[shortDate(fromIso(t.due)),t.foodOrder?.platform,t.tripId?db.trips.find(x=>x.id===t.tripId)?.place:null,t.kind==='Transfer'?null:t.category,account(t)].filter(Boolean).join(' · ');
       const sign=t.kind==='Income'?'+':t.kind==='Expense'?'−':'';
       const rank=t.kind==='Expense'?top.indexOf(groups.get(key(t.category)))+1:0;
       return `<button class="row" data-row="${i}">
@@ -548,7 +548,7 @@ window.mountMoney = function(ctx, route) {
   function editor(row,kind=row?.kind||'Expense'){
     const old=row&&db.txns.find(t=>t.id===row.id);
     if(row&&!old)return;
-    if(old?.meal){location.hash=window.dining.href(old);return}
+    if(old?.meal||old?.foodOrder){location.hash=window.dining.href(old);return}
     if(old?.tripId&&old.stopId){
       const trip=db.trips.find(t=>t.id===old.tripId);
       if(trip&&db.plans?.some(p=>p.parent===trip.id&&p.id===old.stopId)){
