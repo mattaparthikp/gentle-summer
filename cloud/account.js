@@ -234,13 +234,13 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
       <button id="gs-shared">Shared trips</button><button id="gs-out">Sign out</button>`)
     bind('#gs-sync',async()=>{await sync();profile()})
     bind('#gs-pull',async()=>{
-      if(!confirm('Discard this device’s unsynced edits and load the cloud copy?'))return
+      if(!await window.summerConfirm('Use the cloud copy?', 'This will discard unsynced edits on this device.', 'Replace local copy'))return
       const remote=await rpc('notebook',{})
       replace(await receive(remote));conflict=false;status('Synced');profile()
     })
     bind('#gs-push',async()=>{
       const remote=await rpc('notebook',{})
-      if(!confirm('Overwrite the cloud version from '+new Date(remote.modified).toLocaleString()+' with this device’s notebook?'))return
+      if(!await window.summerConfirm('Replace cloud copy?', 'Your notebook on this device will overwrite the cloud version from '+new Date(remote.modified).toLocaleString()+'.', 'Replace cloud copy'))return
       write({...record,revision:remote.revision,dirty:true})
       conflict=false;await sync();profile()
     })

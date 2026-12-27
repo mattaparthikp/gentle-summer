@@ -251,7 +251,7 @@ $('#exportBtn').onclick=async()=>{
 $('#importInput').onchange=async e=>{
   const file=e.target.files[0];
   e.target.value='';
-  if(!file||!confirm('Replace your current records and photos? Local documents are excluded. Save originals before replacing your records.'))return;
+  if(!file||!await window.summerConfirm('Replace this notebook?', 'Importing '+file.name+' replaces your records and photos. Save your originals first. Local attachments and Vault are excluded.', 'Replace notebook'))return;
   try{
     const data=JSON.parse(await file.text());
     if(!Array.isArray(data.notes)||!Array.isArray(data.tasks))throw Error();

@@ -25,6 +25,8 @@ window.addEventListener('message',function start(event){
     close:'M5 5l14 14M5 19L19 5',next:'M9 5l7 7-7 7',
     find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
     plus:'M4 12h16M12 4v16',more:'M4 12h1m6 0h1m6 0h1',
+    upload:'M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5',
+    file:'M5 3h9l5 5v13H5zM14 3v6h5M8 14l3 3 5-5',
     download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
     favorite:'M12 3l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z'
   };
@@ -95,9 +97,16 @@ window.addEventListener('message',function start(event){
     return false;
   }
   function submit(form,fn){
+    form.noValidate=true;
+    form.addEventListener('input',()=>{form.querySelector('[role=alert]').textContent=''});
     form.onsubmit=async e=>{
       e.preventDefault();
       if(busy)return;
+      const invalid=form.querySelector(':invalid:is(input,textarea)');
+      if(invalid){
+        invalid.focus();
+        return error(invalid.validity.valueMissing?'Fill in the highlighted field.':'Enter a valid amount with up to two decimal places.');
+      }
       busy=true;
       form.setAttribute('aria-busy','true');
       form.querySelector('[role=alert]').textContent='';
@@ -135,18 +144,35 @@ window.addEventListener('message',function start(event){
     b.innerHTML=icon(hidden?'eye':'hide');
     b.ariaLabel=(hidden?'Show ':'Hide ')+b.closest('label').firstChild.textContent;
   });
-  const art=`<svg class="art" viewBox="0 0 190 160" aria-hidden="true">
-    <circle fill="#ec9158" cx="119" cy="86" r="65"/>
-    <g fill="none" stroke="#f4d49d" stroke-width="1.2">
-    ${Array.from({length:6},(_,i)=>`<path d="M${22+5*i} 155V78a66 66 0 0 1 132 0v77" transform="translate(0 ${i*4})"/>`).join('')}
+  // One small landscape, shared by setup, restore and the unlocked collection.
+  const art=`<svg class="art" viewBox="0 0 204 142" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" fill="none">
+    <circle cx="121" cy="72" r="52" fill="#ee9057"/>
+    <g stroke="#ffdfa9" stroke-linecap="round" stroke-width="1.4">
+      <path d="M62 59h25m-9 4h17m51 17h34m-23 4h14M96 32h17m-10 4h5"/>
     </g>
-    <path fill="#193e37" d="M47 164V85a53 53 0 0 1 106 0v79"/>
-    <path fill="#e4c08a" d="M55 164V85a45 45 0 0 1 90 0v79"/>
-    <path fill="#f8e0b4" d="M61 164V85a39 39 0 0 1 78 0v79"/>
-    <g stroke="#9b643a" stroke-width=".8">${Array.from({length:36},(_,i)=>`<path transform="rotate(${i*10} 100 87)" d="M100 52v${i%3?4:8}"/>`).join('')}</g>
-    <circle cx="100" cy="87" r="24" fill="#1c473c"/><path d="M96 90a7 7 0 1 1 8 0l4 12H92" fill="#ffe4ab"/>
-    <path fill="#396c54" d="M17 160Q6 135 0 111Q44 120 44 154Q20 76 41 49Q73 106 50 151Q67 119 86 117Q77 150 58 160M125 160Q134 118 159 105L149 149Q154 84 185 72L166 144L190 122V160"/>
-    <path fill="none" stroke="#ffe5b2" d="M40 78l6 82m-24-32 13 32m29-24-13 24m123-65-19 65m-3-38-15 38M24 22v18m-9-9h18M168 9v16m-8-8h16"/>
+    <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M36 104Q76 76 124 96T210 78V146H36" fill="var(--hill)" stroke-width="1.2"/>
+      <path d="M0 132C61 128 101 95 205 107V145H0" fill="var(--sand)" stroke-width="1.3"/>
+      <path d="M0 142Q55 126 127 136Q163 140 209 115v30H0" fill="var(--hill)" stroke-width="1.2"/>
+      <path d="M81 130q32-12 66-11m-5-4q27-4 64 0m-96 15q21-6 40-6m-78-25q19-3 38 1" opacity=".48"/>
+      <path d="M165 111V82m11 27V70m10 42V88"/>
+      <path fill="currentColor" d="M165 77q-10 29 0 27t0-27m11-17q-12 46 0 42t0-42m10 21q-8 28 0 24t0-24"/>
+      <path stroke-width="1.6" d="M37 37q6-1 10 4 2-6 8-7m1-10q5 0 7 3 2-5 7-6"/>
+    </g>
+    <g transform="rotate(-37 94 77)" stroke="#34291f" stroke-linejoin="round">
+      <path fill="#503e2e" d="M34 74h80v9H64v11h-9v-6h-6v9H37V84h-3z"/>
+      <path fill="#f4be68" stroke-width="1.6" d="M33 71h82v9H62v11h-8v-6h-7v9H36V80h-3z"/>
+      <path d="M37 74h70" stroke="#fff0bf" stroke-width="2"/>
+      <circle cx="136" cy="78" r="26" fill="#503e2e"/>
+      <circle cx="136" cy="75" r="26" fill="#f5bd68" stroke-width="1.7"/>
+      <circle cx="136" cy="75" r="21" stroke="#845831"/>
+      <circle cx="136" cy="75" r="15" fill="#49382a" stroke-width="1.5"/>
+      <circle cx="136" cy="77" r="13" fill="#ee9057"/>
+      <path d="M119 60q16-14 32 0" stroke="#fff3c8" stroke-width="2" stroke-linecap="round"/>
+      <rect x="104" y="67" width="10" height="17" rx="2" fill="#f7cb7d" stroke-width="1.5"/>
+      <path d="M108 68v15M41 80h20"/>
+    </g>
+    <path d="M87 48l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM162 21l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="var(--shine)"/>
   </svg>`;
   function hero(title,subtitle,buttons=''){
     return `<section class="hero">${art}<div><small>${icon('lock')} ${guest?'Guest · This browser':'Private · This browser'}</small><h1>${title}</h1><p>${subtitle}</p>${buttons}</div></section>`;
@@ -162,7 +188,12 @@ window.addEventListener('message',function start(event){
     const locked=!!envelope;
     main.innerHTML=hero('Private vault',locked?'Locked on this device.':'A key only you hold.')+
       `<form class="gate" autocomplete="off"><h2>${restore?'Restore a backup':locked?'Unlock vault':'Create your vault'}</h2>
-      ${restore?'<label>Encrypted backup<input type="file" name="backup" required accept=".json"></label>':''}
+      ${restore?`<label class="backup">Encrypted backup
+        <span class="file-box"><i>${icon('upload')}</i>
+          <span class="file-info" aria-live="polite"><b>Choose a backup</b><small>Gentle Summer vault · JSON</small></span>
+          <strong>Browse</strong>
+          <input type="file" name="backup" aria-label="Choose encrypted backup" required accept=".json,application/json">
+        </span></label>`:''}
       ${locked||restore?field('pass',restore?'Backup passphrase':'Passphrase','password','required'):newPass()}
       ${!locked&&!restore?'<p class="callout">There’s no passphrase reset. Keep a separate encrypted backup before clearing site data.</p>':''}
       ${alert}<button class="primary" type="submit">${restore?'Restore vault':locked?'Unlock':'Create vault'}</button></form>
@@ -173,15 +204,30 @@ window.addEventListener('message',function start(event){
       send({action:'picker',open:restore});
       if(restore){
         const f=$('.gate').elements;
-        f.pass.disabled=true;
+        const box=$('.file-box');
+        function selection(){
+          const file=f.backup.files[0];
+          f.pass.disabled=!file;
+          $('.gate [type=submit]').disabled=!file;
+          $('.gate [data-act=eye]').disabled=!file;
+          box.classList.toggle('selected',!!file);
+          box.querySelector('i').innerHTML=icon(file?'file':'upload');
+          box.querySelector('b').textContent=file?file.name:'Choose a backup';
+          box.querySelector('small').textContent=file?Math.ceil(file.size/1024)+' KB · On this device':'Gentle Summer vault · JSON';
+          box.querySelector('strong').textContent=file?'Change':'Browse';
+          if(file)send({action:'picker',open:false});
+        }
+        selection();
         f.backup.onchange=()=>{
-          send({action:'picker',open:false});
-          f.pass.disabled=!f.backup.files.length;
+          $('.gate [role=alert]').textContent='';
+          selection();
         };
+        f.backup.oncancel=selection;
+        // Some WebViews don't dispatch cancel when reselecting the same file.
+        f.pass.onfocus=()=>send({action:'picker',open:false});
         f.backup.onclick=()=>{
           f.pass.value='';
-          f.pass.disabled=true;
-          f.backup.value='';
+          if(f.pass.type==='text')$('.gate [data-act=eye]').click();
           send({action:'picker',open:true});
         };
       }
@@ -222,7 +268,7 @@ window.addEventListener('message',function start(event){
   function home(){
     main.innerHTML=hero('Private vault',items.length+' encrypted item'+(items.length===1?'':'s'),
       `<button class="add">${icon('plus')} Add item</button>`)+
-      `<div class="tools"><label>${icon('find')}<input type="search" placeholder="Find by name" aria-label="Find by name" autocomplete="off" spellcheck="false"></label>
+      `<div class="tools"><label>${icon('find')}<input type="search" placeholder="Find by name" aria-label="Find by name" autocomplete="off" spellcheck="false"><button id="clear" aria-label="Clear search" hidden>${icon('close')}</button></label>
         <button id="lock">${icon('lock')} Lock</button>${action('more','Vault settings')}</div>
       <nav>${Object.entries({all:'All',...names}).map(([id,label])=>`<button data-filter="${id}">${label}</button>`).join('')}</nav>
       <div id="list"></div><button id="backup" class="text">${icon('download')} Save encrypted backup</button>
@@ -237,11 +283,14 @@ window.addEventListener('message',function start(event){
       category=b.dataset.filter;
       list();
     };
-    $('input[type=search]').oninput=list;
+    const search=$('input[type=search]');
+    search.oninput=list;
+    $('#clear').onclick=e=>{e.preventDefault();search.value='';search.focus();list()};
     list();
   }
   function list(){
     const q=$('input[type=search]').value.trim().toLowerCase();
+    $('#clear').hidden=!$('input[type=search]').value;
     document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===category));
     const visible=items.filter(x=>(category==='all'||category===x.type)&&x.title.toLowerCase().includes(q))
       .sort((a,b)=>Number(!!b.star)-Number(!!a.star)||a.title.localeCompare(b.title));

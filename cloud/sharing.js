@@ -68,7 +68,7 @@ export function sharing({rpc,q,bind,page,esc,message,read}){
       if(!d.title.trim())return message('Enter a stop.')
       return commit({name:d.title.trim(),day:Number(d.day),time:d.time})
     })
-    bind('#gs-remove',()=>confirm('Remove this stop for everyone?')&&commit())
+    bind('#gs-remove',async()=>await window.summerConfirm('Remove this stop?', 'This changes the shared itinerary for everyone.', 'Remove stop')&&commit())
     bind('#gs-back',()=>view(item))
   }
   function access(item){
@@ -85,11 +85,11 @@ export function sharing({rpc,q,bind,page,esc,message,read}){
       message('Access granted. Copy the link from the itinerary.')
     })
     members.forEach(([email],i)=>bind('#revoke-'+i,async()=>{
-      if(confirm('Remove access for '+email+'?'))access(await api('revoke',{trip,recipient_email:email}))
+      if(await window.summerConfirm('Remove access?', email+' will lose access to this itinerary.', 'Remove access'))access(await api('revoke',{trip,recipient_email:email}))
     }))
     bind('#gs-back',()=>view(item))
     bind('#gs-delete',async()=>{
-      if(!confirm('Delete this shared copy for everyone? Your private trip will stay.'))return
+      if(!await window.summerConfirm('Delete shared copy?', 'Everyone will lose access. Your private trip will stay.', 'Delete shared copy'))return
       await api('delete',{trip})
       await list()
     })

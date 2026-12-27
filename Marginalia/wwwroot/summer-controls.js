@@ -1,6 +1,52 @@
 // Keep form values, constraints and change events on the original fields.
 (()=>{
 'use strict';
+// Keep the parent sheet and any edits in place while the user decides.
+window.summerConfirm=(title,detail,action)=>new Promise(resolve=>{
+  const dlg=document.createElement('dialog');
+  dlg.className='tr-sheet summer-confirm';
+  dlg.setAttribute('aria-labelledby','confirm-title');
+  dlg.setAttribute('aria-describedby','confirm-detail');
+  dlg.innerHTML='<header><h2 id="confirm-title"></h2><button aria-label="Close"></button></header>'+
+    '<p id="confirm-detail"></p><footer><button autofocus>Cancel</button><button class="tr-primary"></button></footer>';
+  dlg.querySelector('h2').textContent=title;
+  dlg.querySelector('p').textContent=detail;
+  const [dismiss,cancel,accept]=dlg.querySelectorAll('button');
+  accept.textContent=action;
+  const decline=()=>dlg.close();
+  dismiss.onclick=cancel.onclick=decline;
+  accept.onclick=()=>dlg.close('accepted');
+  dlg.onclose=()=>{
+    removeEventListener('hashchange',decline);
+    dlg.remove();
+    resolve(dlg.returnValue==='accepted');
+  };
+  document.body.append(dlg);
+  addEventListener('hashchange',decline);
+  dlg.showModal();
+});
+
+// Keep constraint validation, presenting the first invalid field inside its form.
+let reporting=false;
+document.addEventListener('invalid',event=>{
+  const input=event.target,form=input.form;
+  if(!form||input._summer)return;
+  const message=form.querySelector('[role=alert]')||form.closest('.gs-panel')?.querySelector('[role=status]');
+  if(!message)return;
+  event.preventDefault();
+  if(reporting)return;
+  reporting=true;
+  queueMicrotask(()=>{reporting=false});
+  const text=input.validationMessage;
+  message.hidden=false;
+  message.textContent=text;
+  input.setAttribute('aria-invalid','true');
+  input.focus();
+  input.addEventListener('input',()=>{
+    input.removeAttribute('aria-invalid');
+    if(message.textContent===text)message.textContent='';
+  },{once:true});
+},true);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
 const clock=(h,m)=>`${h%12||12}:${pad(m)} ${h>=12?'PM':'AM'}`;
