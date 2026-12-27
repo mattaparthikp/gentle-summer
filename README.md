@@ -121,12 +121,18 @@ Reviews live in the private notebook and JSON exports. Signing in syncs them alo
 
 ### Savour
 
-On `feature/dining-diary`, choose **Experiences → Dining** or open `#/restaurants`. The Plate shortcut opens the same view. The four views show visits, restaurants by branch, favourite dishes by place and discounts by provider. Search or choose a month to narrow all four. **Eat here again** offers dishes rated four stars or more at this branch. Last price is a reminder. Confirm the new bill each time.
+Choose **Experiences → Dining → Log a meal** or open `#/restaurants`. The Plate shortcut opens the same view. **Ordering in** is in the local preview on `feature/dining-diary`. The published v2.0.16 supports dining out.
 
-1. Log the restaurant, area, date, dish names, prices and ratings. Leave dish prices blank for a single total. A blank bill uses the dish sum. Enter a higher bill to include tax, tips or unlisted items.
-2. Pick an account or leave it unlinked. Enter rupees off, a percentage, or the actual payment. Choose District, Swiggy Dineout, EazyDiner, Zomato or type a source. Food voucher suggestions can calculate a capped discount. Confirm the amount on the receipt. Mark a voucher used separately in Vouchers.
-3. An ₹800 bill with 20% off posts one ₹640 Food expense. The ₹160 discount appears in Ledger and counts once toward virtual wishlist progress. Real savings stays unchanged. The discount is visible in your personal notebook. Existing masked purchases stay out of Dining.
-4. For a bill already in Finance, choose **Already in Finance** and review the existing payment. Travel owns trip payment edits. Choose **Remove review only** to keep the expense. **Delete meal & expense** also reverses the payment and removes the receipt. Attached files stay on the device.
+1. Pick **Dining out** or **Ordering in**. Enter the restaurant, area, date, dishes and ratings. Choose a payment account or leave the expense unlinked. A blank bill uses the dish total. For a single total, leave dish prices blank and enter the original bill including taxes and fees.
+2. **Dining out** accepts rupees off, a percentage or your payment. Choose District, Swiggy Dineout, EazyDiner, Zomato or enter a source. An ₹800 bill with 20% off records one ₹640 Food expense and ₹160 toward virtual wishes.
+3. **Ordering in** supports Swiggy, Zomato, Ownly and custom platforms. Enter **You paid** or **App discount**. Savour holds the last amount you entered and calculates the other. Use **Your edge** for any additional reduction you earned beyond coupons. Leave it blank for a regular offer.
+
+For an ₹800 order, enter ₹600 paid and ₹50 under **Your edge**. Savour calculates ₹150 from the app. The receipt shows ₹200 off, Finance charges the account ₹600 once and only ₹50 advances your Quiet savings wishlist. **View wishlist** opens the PIN prompt. Wishes fill in priority order. No money moves to Real savings. The order breakdown is visible in your personal notebook, while wish names stay behind the PIN.
+
+- **Meals**, **Places**, **Dishes** and **Savings** share search and month filters. Once you have orders, filter by **Dining out** or **Orders**, or search for an app. Savings shows how much came from offers and how much came from your edge.
+- **Order again** starts a fresh entry with the same restaurant, app, account and dishes. Fill in new prices and ratings. **Eat here again** suggests dishes rated four stars or more at the branch.
+- Food vouchers can calculate a capped offer. Check the receipt and mark the voucher used separately in Vouchers.
+- Choose **Already in Finance** to review an existing payment. Edit trip payments in Travel. **Remove review only** keeps the expense and its savings split. **Delete meal & expense** reverses the payment and removes the associated wishlist credit. Attached files stay on the device.
 
 Run `node build-public.mjs` and `node verify-dining.mjs` for a local test. Point `DINING_SHOTS` at an existing directory to capture fictional examples.
 

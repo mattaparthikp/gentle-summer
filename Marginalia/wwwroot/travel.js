@@ -1022,7 +1022,12 @@ window.mountTravel=function(ctx,id,tab){
       next.toPin=readPin(d.toPin);
       if((d.pin&&!next.pin)||(d.toPin&&!next.toPin))return error('Use latitude, longitude or clear the map pin.');
       if(!+d.day&&kind==='movie'&&next.visitId)return error('Choose a day for this ticket.');
-      if(prior?.meal&&(!mine||kind!=='food')&&!await summerConfirm('Remove dining review?',
+      // Order details stay on the private transaction, never on a shared plan.
+      const order=mine&&kind==='food'?prior?.foodOrder:null;
+      const limit=deal?cents(deal.usual)-cents(amount):0;
+      if(order&&order.edge>limit&&!await summerConfirm('Adjust your edge?',
+        'The new discount leaves '+cash(limit/100)+' toward your wishlist for this order.','Adjust'))return;
+      if((prior?.meal||prior?.foodOrder)&&(!mine||kind!=='food')&&!await summerConfirm('Remove dining review?',
         'This change removes the meal and its ratings from Savour.','Continue'))return;
       if(!form.isConnected||!sheet.open)return;
       const saved=await saveDocs(next,()=>commit(()=>{
@@ -1037,7 +1042,8 @@ window.mountTravel=function(ctx,id,tab){
           }
           const cat={movie:'Entertainment',food:'Food',hotel:'Travel',ride:'Transport'}[kind]||'Travel';
           addTxn({id:next.txId,type:'out',accountId,amount,deal,at:fromIso(d.paidOn),cat,note:name,tripId:trip.id,stopId:next.id,created:prior?.created,
-            meal:kind==='food'?prior?.meal:undefined});
+            meal:kind==='food'?prior?.meal:undefined,
+            ...(order?{foodOrder:{...order,edge:Math.min(order.edge,limit)}}:{})});
         }
         movie(next,trip);
         clearStaleLegs(trip);

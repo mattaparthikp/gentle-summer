@@ -6,8 +6,15 @@
 
 - Read [Savour](README.md#savour). `journal.js` routes `#/restaurants`, `#/plate` and `#/dining` to `dining.js`. Both Ledger and Quiet savings link back to `#/restaurants/visit/<id>`. Keep comparisons with private scope hidden.
 - Each reviewed Food expense has optional `txn.meal` with `area`, `rating`, `review` and `dishes[]`. Dish prices are integer paise per line. Ratings are 0 for unrated or 1–5. The restaurant name, day, amount in rupees, payment account, comparison and any local receipt IDs use existing transaction fields. Derive totals from those fields. Never add a second discount or deposit. Travel retains review metadata on edits to personal paid meal plans. Shared itineraries should never include review metadata.
-- After `npm ci` and `npx playwright install chromium`, build and run `verify-dining.mjs`. Test a normal meal, link from existing expenses, change accounts, remove only a review, edit a paid trip meal and check a failed write. The new test runs both themes at seven widths across four views. Use `DINING_SHOTS` for the screenshot gallery. The build contains 61 preview files or 62 with accounts. Publish only the account-enabled release build.
-- Tested on simulated mobile and desktop Chromium, plus the local upgrade path from v2.0.15. Physical-device checks and live signed-in dining tests remain outstanding.
+
+### Ordering in · local preview pending release
+
+- The ordering flow and seaside illustration are local changes after v2.0.16. No migration is needed. Existing meals without `txn.foodOrder` remain dine-out visits. Keep the existing full discount credit for those visits.
+- `txn.foodOrder = {platform, edge}` belongs to the expense independently of the optional review. The edge is nonnegative integer **paise**. With a discount, `txn.deal.usual` holds the original bill in rupees and scope is `ledger`. The app discount is the difference between original and paid, less the explicit edge. Never infer the edge from a coupon. See `dining.validate` and the import checks in `journal.js`.
+- `money.js` shows the full discount and actual payment. `savings.js` uses only the edge for order contributions, including history and claims. `#/money/reserve/wishlist` opens the PIN gate. No separate deposit or new wishlist record is created. An ₹800 order paid at ₹600 with ₹50 edge should show ₹150 app discount and add 5000 paise to virtual progress.
+- Unlinking a review preserves the order split. Editing the same payment updates its contribution. Deleting it reverses both. `travel.js` keeps the split on the personal Food transaction only and asks before reducing the edge to fit a smaller discount. Keep it out of shared plans.
+- After `npm ci` and `npx playwright install chromium`, build and run `node verify-dining.mjs`. Coverage includes delivery, repeat orders, payment changes, voucher caps, PIN and wishlist progress, Travel edits, review removal, offline persistence and storage failures. Eight views at seven widths in both themes give 112 layout checks. Set `DINING_SHOTS` to an existing empty folder to collect 30 examples.
+- The local build passed Chromium checks for Dining, Finance, Earned back and the PWA upgrade from v2.0.16. Physical-device and live signed-in tests remain outstanding. The build contains 61 preview files or 62 with accounts. Publish only the account-enabled release build.
 
 ## Production checkpoint · v2.0.16
 
