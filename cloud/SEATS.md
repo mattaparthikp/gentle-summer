@@ -1,6 +1,6 @@
 # Spare Seats · production operations
 
-**Community listings are live in v2.0.15.** [Hyderabad](https://gentlesummer.com/seats.html#/seats/hyderabad) · [Bengaluru](https://gentlesummer.com/seats.html#/seats/bengaluru). Public opens `blog.html`, then `seats.html`. Inside Personal, Experiences → Spare Seats opens the last city selected on this device. Share links append the offer UUID. Public browsing omits account credentials. Posting and reporting require sign-in through the app.
+**Community listings launched in v2.0.15.** [Hyderabad](https://gentlesummer.com/seats.html#/seats/hyderabad) · [Bengaluru](https://gentlesummer.com/seats.html#/seats/bengaluru). Public opens `blog.html`, then `seats.html`. Inside Personal, Experiences → Spare Seats opens the last city selected on this device. Share links append the offer UUID. Public browsing omits account credentials. Posting and reporting require sign-in through the app.
 
 - Production already has `seats.sql` from `9b63d8a`. It created `seats.offers`, `seats.reports` and the board and refresh functions. Do not rerun the migration. Keep `seats` outside the exposed schemas. Only the service role can invoke `gs_seats_refresh`.
 - At deployment both city feeds returned HTTP 200 and zero offers. On the public board, **0 offers** with an update time indicates a successful read. **Listings unavailable** means the request failed. Check connectivity and the `gs_seats` browse response before changing configuration. The UI refreshes every minute while visible and clears listings offline.
@@ -35,7 +35,7 @@ from seats.reports r join seats.offers o on o.id=r.offer
 order by r.reported desc;
 ```
 
-5. Use [the release steps](../README.md#public-deployment) from `feature/earned-back` with the existing public Supabase settings. Publish only `dist` after testing. The community board needs no Reddit API credential. Guest users can read. Verified users can post up to five offers per 24 hours, close their own listings and report others. Community prices are whole rupees per seat. Sellers use a public Reddit handle so that contact happens outside the app.
+5. Use [the release steps](../README.md#public-deployment) from `feature/dining-diary` with the existing public Supabase settings. Publish only `dist` after testing. The community board needs no Reddit API credential. Guest users can read. Verified users can post up to five offers per 24 hours, close their own listings and report others. Community prices are whole rupees per seat. Sellers use a public Reddit handle so that contact happens outside the app.
 
 ## Reddit approval request · submitted
 

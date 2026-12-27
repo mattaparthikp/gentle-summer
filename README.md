@@ -1,12 +1,12 @@
 # gentle summer
 
-**[Live v2.0.15](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9b63d8a) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/7777a69) · [Production handoff](HANDOFF.md)
+**[Live v2.0.16](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/d9a2ddc) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/65205ec) · [Production handoff](HANDOFF.md)
 
-Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. The v2.0.15 production source is on `feature/earned-back`. This branch adds [Savour](#savour) in preview.
+Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. Open [Savour](https://gentlesummer.com/#/restaurants) under Experiences → Dining. See the [meal and payment guide](#savour). The production source is on `feature/dining-diary`.
 
 ## Worth its keep · Earned back
 
-On `feature/earned-back`, open **Personal → Finance → Savings → Earned back**. Unlock Quiet savings or set a six-digit PIN. Track the value you get from things you already own. Your estimates help fill the private wishlist while Real savings stays separate. See [Money and savings](#money-and-savings) for examples.
+On `feature/dining-diary`, open **Personal → Finance → Savings → Earned back**. Unlock Quiet savings or set a six-digit PIN. Track the value you get from things you already own. Your estimates help fill the private wishlist while Real savings stays separate. See [Money and savings](#money-and-savings) for examples.
 
 ## Spare Seats · community listings
 
@@ -20,9 +20,9 @@ Open **Experiences → Spare Seats** or use `#/seats/hyderabad` and `#/seats/ben
 
 Run `node verify-seats.mjs --demo` after `npm ci` for a disposable local demo. The production database migration is installed. Use fictional listings locally. Alerts, payment handling, purchase imports and a moderation dashboard remain outside this release.
 
-**Accounts and sync** on `feature/earned-back`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
+**Accounts and sync** on `feature/dining-diary`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
 
-**Drifted** is the Gentle Summer travel journal on `feature/earned-back`. `#/travel` opens a full-screen welcome on every launch. Choose Personal for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `feature/dining-diary`. `#/travel` opens a full-screen welcome on every launch. Choose Personal for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -212,7 +212,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The v2.0.15 release was built from `9b63d8a` on `feature/earned-back`. See the [board runbook](cloud/SEATS.md) before making any database changes. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The v2.0.16 release was built from `d9a2ddc` on `feature/dining-diary`. See the [board runbook](cloud/SEATS.md) before making any database changes. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -322,8 +322,8 @@ Fork this repository on GitHub, then replace YOUR-USERNAME with your GitHub user
 git clone https://github.com/YOUR-USERNAME/gentle-summer.git
 cd gentle-summer
 git remote add upstream https://github.com/mattaparthikp/gentle-summer.git
-git fetch upstream feature/earned-back
-git switch --no-track -c feature/my-change upstream/feature/earned-back
+git fetch upstream feature/dining-diary
+git switch --no-track -c feature/my-change upstream/feature/dining-diary
 ```
 
 After editing, review the changes and push your branch to your fork.
@@ -335,7 +335,7 @@ git commit -m "Describe the change"
 git push -u origin feature/my-change
 ```
 
-Add new files by name before committing. Open a pull request against `mattaparthikp/gentle-summer` on `feature/earned-back` for v2. Collaborators cloning the canonical repository directly can use `origin` instead of `upstream` in the fetch and switch commands.
+Add new files by name before committing. Open a pull request against `mattaparthikp/gentle-summer` on `feature/dining-diary` for v2. Collaborators cloning the canonical repository directly can use `origin` instead of `upstream` in the fetch and switch commands.
 
 ## App savings
 

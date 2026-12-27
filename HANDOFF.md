@@ -1,34 +1,36 @@
 # Gentle Summer · continuation guide
 
-## Local preview · Savour
+## Savour · Experiences → Dining
 
-Continue Dining work on `feature/dining-diary`, based on `6a0eb94`. Production remains v2.0.15. The checkout and deployment history below refer to production. This preview uses the existing private notebook with no new backend migration. Do not publish guest-only or test builds.
+[Savour](https://gentlesummer.com/#/restaurants) shipped in v2.0.16 on `feature/dining-diary`. It uses the existing private notebook without a schema migration. Keep the Dining tab and existing links stable. The breakfast illustration is inline SVG in `dining.js` with responsive framing and both themes in `dining.css`. The Cinema diary keeps its original name.
 
 - Read [Savour](README.md#savour). `journal.js` routes `#/restaurants`, `#/plate` and `#/dining` to `dining.js`. Both Ledger and Quiet savings link back to `#/restaurants/visit/<id>`. Keep comparisons with private scope hidden.
 - Each reviewed Food expense has optional `txn.meal` with `area`, `rating`, `review` and `dishes[]`. Dish prices are integer paise per line. Ratings are 0 for unrated or 1–5. The restaurant name, day, amount in rupees, payment account, comparison and any local receipt IDs use existing transaction fields. Derive totals from those fields. Never add a second discount or deposit. Travel retains review metadata on edits to personal paid meal plans. Shared itineraries should never include review metadata.
-- After `npm ci` and `npx playwright install chromium`, build and run `verify-dining.mjs`. Test a normal meal, link from existing expenses, change accounts, remove only a review, edit a paid trip meal and check a failed write. The new test runs both themes at seven widths across four views. Use `DINING_SHOTS` for the screenshot gallery. The build contains 61 preview files or 62 with accounts. The production checkpoint below lists the previous counts.
+- After `npm ci` and `npx playwright install chromium`, build and run `verify-dining.mjs`. Test a normal meal, link from existing expenses, change accounts, remove only a review, edit a paid trip meal and check a failed write. The new test runs both themes at seven widths across four views. Use `DINING_SHOTS` for the screenshot gallery. The build contains 61 preview files or 62 with accounts. Publish only the account-enabled release build.
 - Tested on simulated mobile and desktop Chromium, plus the local upgrade path from v2.0.15. Physical-device checks and live signed-in dining tests remain outstanding.
 
-## Production checkpoint · v2.0.15
+## Production checkpoint · v2.0.16
 
-**[Live v2.0.15](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9b63d8a) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/7777a69)
+**[Live v2.0.16](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/d9a2ddc) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/65205ec)
 
-**Start on `feature/earned-back`** for changes and fixes. This is the combined source for the live Public and Personal welcome screen, Spare Seats and Earned back. `main` is older. `feature/spare-seats` is an ancestor and `release/v2.0.14` was the isolated Earned back release. `gh-pages` contains generated assets only. The earlier release notes and prompts below are historical. Follow the [current release procedure](README.md#public-deployment).
+**Start on `feature/dining-diary`** for changes and fixes. This is the combined source for the live Public and Personal welcome screen, Spare Seats, Earned back and Savour. `main` is older. `feature/spare-seats` is an ancestor and `release/v2.0.14` was the isolated Earned back release. `gh-pages` contains generated assets only. The earlier release notes and prompts below are historical. Follow the [current release procedure](README.md#public-deployment).
 
 On another machine with Node 26, start here.
 
 ```sh
-git clone --branch feature/earned-back https://github.com/mattaparthikp/gentle-summer.git
+git clone --branch feature/dining-diary https://github.com/mattaparthikp/gentle-summer.git
 cd gentle-summer
 git log -1 --oneline
 npm ci
 npx playwright install chromium
+node build-public.mjs
+node verify-dining.mjs
 node verify-seats.mjs
 ```
 
-**Production checks.** GitHub Pages reported a successful build. All 60 published files matched `dist` byte for byte. Both public browse calls returned HTTP 200 with empty arrays at release. Mobile Chromium on the live domain verified the Public → Blog → Spare Seats path, filters, city switching, sign-in prompt, in-app board, Personal → Travel and an offline Earned back reload with a disposable guest. The ₹40 mixer use and ₹200 avoided fare still credited ₹240 toward a wish while leaving Real savings and the ledger untouched. Installed users can save drafts, open Profile → Settings → Update app and reload when prompted.
+**Production checks.** All 62 files on gentlesummer.com matched the v2.0.16 release build byte for byte. Mobile Chromium opened Savour in both themes and checked seven widths. In a disposable guest session, a ₹180 meal with ₹30 off posted ₹150 and survived an offline reload. Installed users can save drafts and choose Profile → Settings → Update app.
 
-**Test boundary.** All 11 suites passed locally, including the worker upgrade from v2.0.14, PostgreSQL role checks, posting, closing, reporting, synthetic Reddit data and 14 board layouts. Real signed-in writes, physical Android/iOS installs and Reddit OAuth remain untested. No test offers were published. Run `verify-cloud.mjs` and `verify-seats.mjs` sequentially. Both use `dist-cloud-test`, which must never ship.
+**Test coverage.** All 12 local suites passed. Dining covers four views at seven widths in both themes, one payment per meal, edits, reversals, Travel, voucher caps, Quiet savings, failed storage writes and offline use. The upgrade test from v2.0.15 retained the guest ledger and receipts. The live test used a guest session. Signed-in production writes, physical installs and Reddit OAuth remain untested. Run `verify-cloud.mjs` and `verify-seats.mjs` sequentially. Both use `dist-cloud-test`, which must never ship.
 
 **Remaining operations.** The production Supabase project already has `cloud/seats.sql`. Do not rerun it. The board filters past shows on read. There is no scheduled deletion job. Get explicit owner approval for retention and cascading report deletion before scheduling one. Keep the Reddit importer off pending approval. Before inviting sellers, arrange moderation, support and privacy/removal guidance and test with two controlled accounts on staging. See [board operations](cloud/SEATS.md).
 

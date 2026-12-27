@@ -1,6 +1,6 @@
 # Google sign-in and shared trips
 
-Current source branch `feature/earned-back`. The account migration is installed on production. See [Spare Seats](SEATS.md) for the separate board migration and rollout status. Guest mode uses local storage. Sign-in requires Google provider setup. Export JSON before clearing site data. A browser reinstall or data wipe can only recover records after a verified cloud upload.
+Current source branch `feature/dining-diary`. The account migration is installed on production. See [Spare Seats](SEATS.md) for the separate board migration and rollout status. Guest mode uses local storage. Sign-in requires Google provider setup. Export JSON before clearing site data. A browser reinstall or data wipe can only recover records after a verified cloud upload.
 
 ## Connect the project
 
