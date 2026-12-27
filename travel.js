@@ -88,7 +88,7 @@ const dayName=(t,n)=>n?join(['Day '+n,t.due&&pretty(dateAt(t,n))]):'Unscheduled'
 const option=(v,label,sel,esc)=>`<option value="${esc(v)}" ${String(v)===String(sel)?'selected':''}>${esc(label)}</option>`;
 
 // Coordinates stay on-device unless the user explicitly searches or requests a route.
-const pinOK=p=>Array.isArray(p)&&p.length===2&&p.every((x,i)=>Number.isFinite(x)&&Math.abs(x)<=(i?180:90));
+const maps=window.summerMaps,{pinOK}=maps;
 function direct(a,b){
   const rad=Math.PI/180;
   const h=Math.sin((a[0]-b[0])*rad/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin((a[1]-b[1])*rad/2)**2;
@@ -413,24 +413,105 @@ window.mountTravel=function(ctx,id,tab){
       section.scrollIntoView({block:'start'});
     };
   }
+  const mapQuery=pt=>pinOK(pt.pin)?pt.pin.join(','):[pt.place,pt.suffix&&pt.plan.kind==='ride'?'':pt.plan.address,tripName(trip)].filter(Boolean).join(', ');
+  const transit=(a,b)=>a.plan===b.plan&&a.plan.kind==='ride'&&['flight','train','bus'].includes(a.plan.transportMode);
+  const timed=s=>s?.source==='driving'&&Number.isFinite(s.seconds)&&s.seconds>=0;
+  function daySummary(stops){
+    const legs=stops.slice(1).map((s,i)=>leg(trip,stops[i],s));
+    if(!legs.length||!legs.every(timed))return '';
+    return distance(legs.reduce((n,s)=>n+s.km,0))+' · '+maps.duration(legs.reduce((n,s)=>n+s.seconds,0));
+  }
+  function mapDay(day){
+    const stops=points.filter(pt=>pt.day===day);
+    const pins=stops.map(pt=>pt.pin),missing=pins.filter(p=>!pinOK(p)).length;
+    const mixed=stops.some((s,i)=>i&&transit(stops[i-1],s));
+    const canDrive=!missing&&!mixed&&stops.length>1&&stops.length<=25;
+    const current=stops.slice(1).map((s,i)=>leg(trip,stops[i],s));
+    const manual=current.some(s=>s?.source==='manual');
+    const links=mixed||stops.length===1?stops.map((s,i)=>maps.link(mapQuery(s),'Stop '+(i+1))).join(''):maps.directions(stops.map(mapQuery));
+    const form=show('Day '+day+' · On the way',`
+      <div class="gs-map" aria-label="Map of stops"></div>
+      <div class="gs-route-total" aria-live="polite"></div>
+      <ol class="gs-stops">${stops.map((s,i)=>`<li><b>${i+1}</b>
+        <strong>${esc(s.place)}${s.time?`<small>${esc(s.time)}</small>`:''}</strong>
+        <button type="button" data-pin-stop="${i}">${pinOK(s.pin)?'Edit':'Add pin'}</button><span></span></li>`).join('')}</ol>
+      <div class="gs-actions">${canDrive?'<button type="button" data-drive-day>Estimate drive</button>':''}${links}</div>
+      <p class="gs-status" role="status"></p>
+      <small class="gs-source">${missing?'Add missing pins for in-app routes. ':''}${mixed?'For days with scheduled transport, estimate road legs separately. ':''}${stops.length>25?'Estimate individual legs on long days. ':''}${canDrive?'Drive estimates send these pins to OSRM. No live traffic or time at stops. ':''}${credit} · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Fix the map</a></small>`,'Done');
+    form.className='gs-itinerary';
+    const drawLine=maps.draw($('.gs-map'),stops);
+    const status=$('.gs-status'),submit=$('footer [type=submit]'),drive=$('[data-drive-day]');
+    let estimate;
+    const minutes=time=>{const [h,m]=time.split(':').map(Number);return h*60+m};
+    function describe(legs){
+      const rows=form.querySelectorAll('.gs-stops li>span');
+      legs.forEach((s,i)=>{
+        const a=stops[i],b=stops[i+1];
+        if(transit(a,b)){rows[i].textContent='Scheduled transport';return}
+        const tight=timed(s)&&a.time&&b.time&&minutes(b.time)-minutes(a.time)<s.seconds/60;
+        rows[i].textContent=s?join([distance(s.km),timed(s)?maps.duration(s.seconds)+' drive':s.source,tight?'Check timing':'']):'No estimate';
+      });
+      const total=$('.gs-route-total');
+      total.textContent='';
+      if(legs.length&&!mixed&&legs.every(timed)){
+        total.textContent=estimate?'Estimated drive':'Saved drive';
+        const value=document.createElement('strong');
+        value.textContent=distance(legs.reduce((n,s)=>n+s.km,0))+' · '+maps.duration(legs.reduce((n,s)=>n+s.seconds,0));
+        total.append(value);
+      }
+    }
+    describe(current);
+    if(pins.filter(pinOK).length>1)status.textContent='Dashed lines connect pins directly.';
+    for(const b of form.querySelectorAll('[data-pin-stop]'))b.onclick=()=>{
+      const pt=stops[+b.dataset.pinStop];
+      stopEditor(pt.plan);
+      const field=$(pt.suffix&&pt.plan.kind==='ride'?'[name=toPin]':'[name=pin]');
+      field.closest('details').open=true;
+      field.scrollIntoView({block:'center'});
+    };
+    if(drive)drive.onclick=async()=>{
+      drive.disabled=true;status.textContent='Checking the roads…';
+      try{
+        const result=await maps.drive(pins);
+        if(!sheet.open||!form.isConnected)return;
+        if(!result.legs.every(s=>Number.isFinite(s.seconds)))throw Error();
+        estimate=result.legs.map((s,i)=>({...s,source:'driving',pins:pinKey(stops[i],stops[i+1])}));
+        describe(estimate);drawLine?.(result.line);
+        status.textContent=manual?'Saving replaces manual distances for this day. Close to keep them.':'OSRM · Driving estimates in itinerary order.';
+        submit.textContent=manual?'Replace distances':'Save drive times';
+        drive.hidden=true;
+      }catch(err){status.textContent=err.message.startsWith('Please wait')?err.message:'Road estimates unavailable. Existing distances are unchanged.'}
+      finally{drive.disabled=false}
+    };
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(!estimate){sheet.close();return}
+      const legs={...trip.legs};
+      estimate.forEach((s,i)=>legs[legKey(stops[i],stops[i+1])]=s);
+      commit(()=>clearStaleLegs({...trip,legs}));
+    };
+  }
   function road(){
     let previous;
-    const byDay=new Map();
+    const byDay=new Map(),dailyPoints=new Map();
     for(const [i,event] of points.entries()){
+      if(!dailyPoints.has(event.day))dailyPoints.set(event.day,[]);
+      dailyPoints.get(event.day).push(event);
       const segment=previous&&leg(trip,previous,event);
       const connector=previous?`<button class="tr-leg" data-leg="${i}" aria-label="Distance from ${esc(previous.place)} to ${esc(event.place)}">
-        ${icon('route')}${segment?distance(segment.km)+' · '+segment.source:'+ Distance'}</button>`:'';
+        ${icon('route')}${segment?distance(segment.km)+' · '+segment.source+(timed(segment)?' · '+maps.duration(segment.seconds):''):'+ Distance'}</button>`:'';
       const kind=kindOf(event.plan);
       byDay.set(event.day,(byDay.get(event.day)||'')+connector+`<div class="tr-marker" data-tone="${kind}">${badge(kind)}${entry(event.plan,event)}</div>`);
       previous=event;
     }
     const later=plans.filter(p=>!p.day&&p.kind!=='expense');
     return `<div class="tr-road">${Array.from({length:daysOf(trip)},(_,i)=>{
-      const day=i+1,iso=dateAt(trip,day);
+      const day=i+1,iso=dateAt(trip,day),stops=dailyPoints.get(day)||[];
       return `<section id="tr-day-${day}" class="${iso===today()?'current-day':''}">
       <header><h2><button data-day-menu aria-label="Day ${day}, jump to day"><b>${String(day).padStart(2,'0')}</b>Day ${day}${icon('next')}</button></h2>
         <small>${iso===today()?'Today':iso?pretty(iso,false,true):''}</small>
         <button class="dr-write" data-post data-day="${day}" aria-label="Add photos or note on day ${day}">${icon('camera')}</button>${add('place','Add stop',day)}</header>
+      ${stops.length?`<button class="gs-day" data-map-day="${day}">${icon('route')}<span>Map day</span><small>${daySummary(stops)||stops.length+(stops.length===1?' stop':' stops')} ↗</small></button>`:''}
       ${byDay.get(day)||'<div class="tr-open">Open day</div>'}${daily(day)}</section>`;
     }).join('')}</div>
       ${later.length?`<section class="tr-section"><header><h2>Unscheduled</h2></header>${later.map(p=>entry(p)).join('')}</section>`:''}`;
@@ -727,6 +808,7 @@ window.mountTravel=function(ctx,id,tab){
       {days:1,cover:!db.trips.length?'Fuji':covers.find(c=>!db.trips.some(t=>coverOf(t)===c))||covers[db.trips.length%3]});
     const form=show(trip?'Edit trip':'New trip',`
       ${input('Destination','name',tripName(t),'text','required maxlength="100" placeholder="City or place" autofocus')}
+      <div data-destination></div>
       <div class="tr-pair">${input('Start date · optional','due',t.due,'date','min="1000-01-01" max="9998-12-31"')}
       ${input('Days','days',daysOf(t),'number','min="1" max="366" required inputmode="numeric"')}</div>
       <fieldset class="tr-covers"><legend>Cover photo</legend>${custom(t)?`<label><input type="radio" name="cover" value="journal" checked>${print(t)}<span>My photo</span></label>`:''}${covers.map(c=>`<label><input type="radio" name="cover" value="${c}" ${!custom(t)&&coverOf(t)===c?'checked':''}>${print({cover:c})}<span>${c}</span></label>`).join('')}</fieldset>
@@ -737,6 +819,11 @@ window.mountTravel=function(ctx,id,tab){
       ${input('Friends, separated by commas','companions',t.companions,'text','maxlength="240" placeholder="Maya, Leo"')}</details>
       ${trip?select('Status','status',['Planned','Ongoing','Past'].map(x=>opt(x,x,t.status)).join('')):''}`,trip?'Save trip':'Create trip',trip?()=>confirmDelete():null);
     photos.display(form);
+    const f=form.elements;
+    maps.finder($('[data-destination]'),()=>f.name.value,hit=>{
+      f.name.value=hit.name.slice(0,100);
+      if(hit.country)f.country.value=hit.country;
+    },'Find destination');
     const coversRow=$('.tr-covers');
     const checked=coversRow.querySelector(':checked')?.parentElement;
     if(checked)coversRow.scrollLeft=checked.offsetLeft-coversRow.offsetLeft-12;
@@ -819,6 +906,8 @@ window.mountTravel=function(ctx,id,tab){
       <div ${fields('movie ride')}>${input('<span class="tr-venue"></span>','venue',p.venue,'text','autocomplete="off" maxlength="160"')}
       <div class="tr-cinema-hints"></div></div>
       <div ${fields('ride')}>${input('<span class="tr-to"></span>','to',p.to)}</div>
+      <div data-start-map></div>
+      <div data-end-map></div>
       ${input('<span class="tr-time"></span>','time',p.time,'time')}
       <div class="tr-seat-field">${input('<span class="tr-seat"></span>','seat',p.seat)}</div>
       <div class="tr-vehicle-field">${input('<span class="tr-vehicle"></span>','vehicle',p.vehicle)}</div>
@@ -869,6 +958,16 @@ window.mountTravel=function(ctx,id,tab){
       `,old?'Save changes':'Add plan',old?()=>confirmDelete(p):null);
     const f=form.elements;
     const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),p);
+    const start=()=>f.venue.disabled?f.name:f.venue;
+    const query=field=>field.value.trim()?[field.value,tripName(trip)].join(', '):'';
+    const choose=(field,hit,to)=>{
+      field.value=hit.name.slice(0,field.maxLength>0?field.maxLength:160);
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+      if(!to)f.address.value=hit.address;
+      f[to?'toPin':'pin'].value=hit.pin.join(', ');
+    };
+    const refreshStart=maps.finder($('[data-start-map]'),()=>query(start()),hit=>choose(start(),hit,false));
+    const refreshEnd=maps.finder($('[data-end-map]'),()=>query(f.to),hit=>choose(f.to,hit,true),'Find arrival');
     if(dining)form.addEventListener('input',()=>form.querySelector('.dn-fin').hidden=true,{once:true});
     for(const button of sheet.querySelectorAll('[data-locate]')){
       const name=button.dataset.locate;
@@ -944,6 +1043,9 @@ window.mountTravel=function(ctx,id,tab){
       if(!+f.day.value&&(hotel||ride))f.day.value='1';
       f.day.options[0].disabled=hotel||ride;
       for(const el of sheet.querySelectorAll('[data-types]'))showGroup(el,el.dataset.types.split(' ').includes(k));
+      $('[data-start-map]').hidden=k==='expense';
+      $('[data-end-map]').hidden=!ride;
+      if(!ride)refreshEnd();
       f.time.disabled=!+f.day.value;
       const paid=+f.amount.value>0&&f.payment.value==='paid';
       $('.tr-discount').hidden=!paid;
@@ -982,6 +1084,7 @@ window.mountTravel=function(ctx,id,tab){
     form.oninput=e=>{
       $('[role=alert]').hidden=true;
       if([f.kind,f.venue,f.address,f.to,f.name].includes(e.target)){
+        if(e.target===f.kind){refreshStart();refreshEnd()}
         if(e.target===f.to)f.toPin.value='';
         else if(e.target!==f.name||f.venue.disabled)f.pin.value='';
         for(const box of form.querySelectorAll('.tr-hits'))box.replaceChildren();
@@ -993,7 +1096,7 @@ window.mountTravel=function(ctx,id,tab){
       update();
     };
     if(!old&&type==='hotel')f.endDay.value=String(Math.min(daysOf(trip),p.day+1));
-    update();
+    update();refreshStart();refreshEnd();
     form.onsubmit=async e=>{
       e.preventDefault();
       const d=Object.fromEntries(new FormData(form));
@@ -1072,24 +1175,26 @@ window.mountTravel=function(ctx,id,tab){
       <small>Find sends the search text to ${credit}. You can also paste coordinates or enter kilometres below.</small>
       <output></output><div class="tr-find">${input('Distance in km','km',stored?.km??'','number','min="0" step="any" inputmode="decimal" placeholder="Manual"')}
       <button class="tr-drive" type="button">Driving km</button></div>
-      <small>Driving km sends both pins to OSRM for a road estimate.</small>
+      <small>Driving km sends both pins to OSRM for distance and time without traffic.</small>
+      <div class="gs-links"></div>
       </div>`,'Save distance');
     const f=form.elements;
-    let source=stored?.source||'manual',revision=0;
+    let source=stored?.source||'manual',revision=0,seconds=stored?.seconds;
     function preview(changed){
       if(changed!==undefined){
         if(sameStay)f['pin'+(1-changed)].value=f['pin'+changed].value;
         revision++;
         if(source==='driving')f.km.value='';
-        source='manual';
+        source='manual';seconds=undefined;
       }
       for(let j=0;j<2;j++)pins[j]=readPin(f['pin'+j].value);
       const ready=pins.every(pinOK);
       $('.tr-drive').disabled=!ready;
-      $('output').textContent=ready?distance(direct(...pins))+' direct · straight line':'Choose two pins for a direct distance.';
+      $('.gs-links').innerHTML=maps.directions([a,b].map((s,j)=>pins[j]?.join(',')||mapQuery({...s,pin:null})));
+      $('output').textContent=Number.isFinite(seconds)?maps.duration(seconds)+' driving · OSRM':ready?distance(direct(...pins))+' direct · straight line':'Choose two pins for a direct distance.';
     }
     preview();
-    f.km.oninput=()=>{source='manual';revision++};
+    f.km.oninput=()=>{source='manual';seconds=undefined;revision++;preview()};
     for(const button of sheet.querySelectorAll('[data-find]')){
       const j=+button.dataset.find,box=button.parentElement.nextElementSibling;
       const field=f['pin'+j],query=f['q'+j];
@@ -1103,12 +1208,9 @@ window.mountTravel=function(ctx,id,tab){
       const button=e.currentTarget,token=++revision;
       button.disabled=true;button.textContent='Finding…';
       try{
-        const url='https://router.project-osrm.org/route/v1/driving/'+pins.map(([lat,lon])=>lon+','+lat).join(';')+'?overview=false';
-        const r=await fetch(url,{signal:AbortSignal.timeout(12000)});
-        const metres=(await r.json()).routes?.[0]?.distance;
-        if(!Number.isFinite(metres))throw Error();
+        const {legs:[segment]}=await maps.drive(pins);
         if(token!==revision||!form.isConnected)return;
-        f.km.value=metres/1000;source='driving';
+        f.km.value=segment.km;source='driving';seconds=segment.seconds;preview();
         $('[role=alert]').hidden=true;
       }catch{if(token===revision&&form.isConnected)error('Route unavailable. Use the direct distance or enter kilometres.')}
       finally{button.textContent='Driving km';button.disabled=!pins.every(pinOK)}
@@ -1126,7 +1228,7 @@ window.mountTravel=function(ctx,id,tab){
         const updated=events(db.plans.filter(p=>p.parent===trip.id));
         const legs={...trip.legs};
         delete legs[legKey(a,b)];
-        if(f.km.value!=='')legs[legKey(a,b)]={km:+f.km.value,source,pins:source==='driving'?pinKey(updated[i-1],updated[i]):undefined};
+        if(f.km.value!=='')legs[legKey(a,b)]={km:+f.km.value,source,seconds,pins:source==='driving'?pinKey(updated[i-1],updated[i]):undefined};
         clearStaleLegs({...trip,legs});
       });
     };
@@ -1150,6 +1252,7 @@ window.mountTravel=function(ctx,id,tab){
     if('trip' in d)return tripEditor();
     if('dayMenu' in d)return jumpMenu();
     if('addStop' in d)return stopEditor(null,d.addStop,+d.day);
+    if('mapDay' in d)return mapDay(+d.mapDay);
     if('leg' in d)return distanceEditor(+d.leg);
     const item=plans.find(p=>p.id===(d.edit||d.done));
     if(!item)return;
