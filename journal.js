@@ -118,7 +118,7 @@ function save(){
   catch{return false}
   return true;
 }
-const sections={today:'Today',tasks:'Tasks',notes:'Notes',notebooks:'Notebooks',calendar:'Calendar',money:'Finance',accounts:'Net worth',subs:'Subscriptions',assets:'Kept',referrals:'App savings',plate:'Plate',watch:'Watchlist',watched:'Watched',cinemas:'Cinemas',restaurants:'Restaurants',grocery:'Larder',apps:'Apps',vault:'Vault'};
+const sections={today:'Today',tasks:'Tasks',notes:'Notes',notebooks:'Notebooks',calendar:'Calendar',money:'Finance',accounts:'Net worth',subs:'Subscriptions',assets:'Kept',referrals:'App savings',plate:'Plate',watch:'Watchlist',watched:'Watched',cinemas:'Cinemas',restaurants:'Restaurants',grocery:'Larder',apps:'Apps'};
 $('#sections').innerHTML=Object.entries(sections).map(([id,label])=>`<a data-view="${id}" href="#/${id}">${label}</a>`).join('');
 // The dock always switches sections. Local views stay in their section.
 const sectionsNav=[
@@ -181,13 +181,15 @@ function toast(message,detail,actions=[],duration=2300){
     toast.timer=setTimeout(()=>notice.textContent='',duration);
   }
 }
+let leaveVault;
 function render(){
+  leaveVault?.();leaveVault=null;
   window.closeMoneyBooks?.();
   const [,view='travel',id,tab]=location.hash.split('/');
   const diary=view==='experiences';
   const vouchers=view==='vouchers'||view==='coupons';
   const finance=view==='money'||view==='accounts'||view==='finance';
-  const category=vouchers?'Vouchers':diary?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
+  const category=view==='vault'?'Vault':vouchers?'Vouchers':diary?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
   $('.mast small').textContent=category;
   document.title='Gentle Summer · '+category;
   const landing=view==='travel'&&!id;
@@ -198,7 +200,9 @@ function render(){
   $('.mast a').ariaLabel=category+' home';
   navigation(category,view,id);
   $('meta[name=theme-color]').content=landing?'#aaa8aa':getComputedStyle(document.body).backgroundColor;
-  if(vouchers){
+  if(view==='vault'){
+    leaveVault=window.mountVault({main,store,db,cash,save,uid});
+  }else if(vouchers){
     window.voucherWallet.mount({main,db,uid,esc,cash,today,save,toast,updateBadge},id);
   }else if(diary){
     window.mountExperiences({main,db,uid,esc,today,save,render,toast},id);
@@ -233,6 +237,7 @@ $('#themeBtn').onclick=()=>{
   localStorage.setItem(themeKey,value);
   themeLabel();render();
 };
+settings.querySelector('.space-link').onclick=()=>settings.close();
 $('#closeMenu').onclick=()=>settings.close();
 $('#exportBtn').onclick=async()=>{
   try{
@@ -246,7 +251,7 @@ $('#exportBtn').onclick=async()=>{
 $('#importInput').onchange=async e=>{
   const file=e.target.files[0];
   e.target.value='';
-  if(!file||!confirm('Replace your current records and photos? Local documents are excluded. Save originals before replacing your records.'))return;
+  if(!file||!await window.summerConfirm('Replace this notebook?', 'Importing '+file.name+' replaces your records and photos. Save your originals first. Local attachments and Vault are excluded.', 'Replace notebook'))return;
   try{
     const data=JSON.parse(await file.text());
     if(!Array.isArray(data.notes)||!Array.isArray(data.tasks))throw Error();

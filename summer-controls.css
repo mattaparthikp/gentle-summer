@@ -38,3 +38,30 @@ body .split-fields button.pick-trigger{background:var(--sheet)}
 .tr-cinema-hints{display:flex;gap:5px;flex-wrap:wrap}
 .tr-cinema-hints button{min-height:34px;color:var(--sun);text-align:left;font-size:12px}
 
+
+.summer-confirm{max-width:440px}
+.summer-confirm p{margin:4px 0 12px;color:var(--ink);line-height:1.45;font-size:14px}
+.summer-confirm footer button:first-child{min-width:75px;color:var(--ink);font-size:14px}
+.summer-confirm footer .tr-primary{flex:1}
+.summer-confirm footer button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+dialog input[aria-invalid=true]{border-color:var(--sun)}
+input[type=number]{appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none}
+input[type=search]::-webkit-search-cancel-button{
+ -webkit-appearance:none;cursor:pointer;width:18px;height:18px;background:var(--ink);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M5 19L19 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat
+}
+body dialog :is(.ac-auto,.vw-used,.gs-check) input[type=checkbox]{
+ appearance:none;-webkit-appearance:none;display:grid;place-content:center;flex:none;
+ height:18px;width:18px;min-height:18px;padding:0;margin:0;border-radius:4px;
+ border:1.4px solid var(--muted);background:var(--sheet);cursor:pointer
+}
+body dialog :is(.ac-auto,.vw-used,.gs-check) input[type=checkbox]:checked{background:var(--sun);border-color:var(--sun)}
+body dialog :is(.ac-auto,.vw-used,.gs-check) input[type=checkbox]:checked:before{
+ content:'';width:4px;height:9px;border:solid var(--sheet);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)
+}
+body dialog :is(.ac-auto,.vw-used,.gs-check) input[type=checkbox]:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+@media(forced-colors:active){
+ body dialog :is(.ac-auto,.vw-used,.gs-check) input[type=checkbox]{appearance:auto}
+ body dialog :is(.ac-auto,.vw-used,.gs-check) input[type=checkbox]:checked:before{display:none}
+}
