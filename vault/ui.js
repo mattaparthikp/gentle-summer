@@ -144,38 +144,16 @@ window.addEventListener('message',function start(event){
     b.innerHTML=icon(hidden?'eye':'hide');
     b.ariaLabel=(hidden?'Show ':'Hide ')+b.closest('label').firstChild.textContent;
   });
-  // One small landscape, shared by setup, restore and the unlocked collection.
-  const art=`<svg class="art" viewBox="0 0 204 142" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" fill="none">
-    <circle cx="121" cy="72" r="52" fill="#ee9057"/>
-    <g stroke="#ffdfa9" stroke-linecap="round" stroke-width="1.4">
-      <path d="M62 59h25m-9 4h17m51 17h34m-23 4h14M96 32h17m-10 4h5"/>
-    </g>
-    <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M36 104Q76 76 124 96T210 78V146H36" fill="var(--hill)" stroke-width="1.2"/>
-      <path d="M0 132C61 128 101 95 205 107V145H0" fill="var(--sand)" stroke-width="1.3"/>
-      <path d="M0 142Q55 126 127 136Q163 140 209 115v30H0" fill="var(--hill)" stroke-width="1.2"/>
-      <path d="M81 130q32-12 66-11m-5-4q27-4 64 0m-96 15q21-6 40-6m-78-25q19-3 38 1" opacity=".48"/>
-      <path d="M165 111V82m11 27V70m10 42V88"/>
-      <path fill="currentColor" d="M165 77q-10 29 0 27t0-27m11-17q-12 46 0 42t0-42m10 21q-8 28 0 24t0-24"/>
-      <path stroke-width="1.6" d="M37 37q6-1 10 4 2-6 8-7m1-10q5 0 7 3 2-5 7-6"/>
-    </g>
-    <g transform="rotate(-37 94 77)" stroke="#34291f" stroke-linejoin="round">
-      <path fill="#503e2e" d="M34 74h80v9H64v11h-9v-6h-6v9H37V84h-3z"/>
-      <path fill="#f4be68" stroke-width="1.6" d="M33 71h82v9H62v11h-8v-6h-7v9H36V80h-3z"/>
-      <path d="M37 74h70" stroke="#fff0bf" stroke-width="2"/>
-      <circle cx="136" cy="78" r="26" fill="#503e2e"/>
-      <circle cx="136" cy="75" r="26" fill="#f5bd68" stroke-width="1.7"/>
-      <circle cx="136" cy="75" r="21" stroke="#845831"/>
-      <circle cx="136" cy="75" r="15" fill="#49382a" stroke-width="1.5"/>
-      <circle cx="136" cy="77" r="13" fill="#ee9057"/>
-      <path d="M119 60q16-14 32 0" stroke="#fff3c8" stroke-width="2" stroke-linecap="round"/>
-      <rect x="104" y="67" width="10" height="17" rx="2" fill="#f7cb7d" stroke-width="1.5"/>
-      <path d="M108 68v15M41 80h20"/>
-    </g>
-    <path d="M87 48l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM162 21l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="var(--shine)"/>
-  </svg>`;
-  function hero(title,subtitle,buttons=''){
-    return `<section class="hero">${art}<div><small>${icon('lock')} ${guest?'Guest · This browser':'Private · This browser'}</small><h1>${title}</h1><p>${subtitle}</p>${buttons}</div></section>`;
+  function vaultHeading(status,button=''){
+    return `<section class="vault-heading">
+      <svg class="vault-mark" viewBox="0 0 40 44" aria-hidden="true">
+        <path d="M2 41V20a18 18 0 0 1 36 0v21Z" opacity=".35"/>
+        <path d="M7 41V20a13 13 0 0 1 26 0v21"/>
+        <path fill="currentColor" stroke="none" d="M18.6 24a4.7 4.7 0 1 1 2.8 0L23 32h-6Z"/>
+      </svg>
+      <div><h1>Private vault</h1><p>${guest?'Guest':'This browser'} · ${status}</p></div>
+      ${button}
+    </section>`;
   }
   const newPass=()=>field('pass','New passphrase','password','required')+
     '<p>Use at least 16 characters. Choose several unrelated words that you don’t use elsewhere.</p>'+
@@ -186,7 +164,7 @@ window.addEventListener('message',function start(event){
   }
   function gate(restore=false){
     const locked=!!envelope;
-    main.innerHTML=hero('Private vault',locked?'Locked on this device.':'A key only you hold.')+
+    main.innerHTML=vaultHeading(locked?'Locked':guest?'This browser':'Local only')+
       `<form class="gate" autocomplete="off"><h2>${restore?'Restore a backup':locked?'Unlock vault':'Create your vault'}</h2>
       ${restore?`<label class="backup">Encrypted backup
         <span class="file-box"><i>${icon('upload')}</i>
@@ -266,7 +244,7 @@ window.addEventListener('message',function start(event){
     note:{notes:'Note'}
   };
   function home(){
-    main.innerHTML=hero('Private vault',items.length+' encrypted item'+(items.length===1?'':'s'),
+    main.innerHTML=vaultHeading(items.length+' encrypted item'+(items.length===1?'':'s'),
       `<button class="add">${icon('plus')} Add item</button>`)+
       `<div class="tools"><label>${icon('find')}<input type="search" placeholder="Find by name" aria-label="Find by name" autocomplete="off" spellcheck="false"><button id="clear" aria-label="Clear search" hidden>${icon('close')}</button></label>
         <button id="lock">${icon('lock')} Lock</button>${action('more','Vault settings')}</div>
