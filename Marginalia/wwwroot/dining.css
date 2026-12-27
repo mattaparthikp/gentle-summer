@@ -2,12 +2,17 @@
 body:has(.dn) #sectionNav{max-width:820px}
 .dn{--dn-green:#297359;--dn-line:color-mix(in srgb,var(--muted) 28%,transparent);font-size:14px}
 [data-theme=dark] .dn{--dn-green:#92d6b4}
-.dn .dn-hero{--table:#ffdda9;--toast:#512719;background:linear-gradient(110deg,var(--table) 18%,transparent 88%),linear-gradient(155deg,#fff1c7,#ed944e);color:var(--toast);padding:0 5%;min-height:0;height:clamp(148px,45vw,225px);margin-top:12px}
-[data-theme=dark] .dn .dn-hero{--table:#432125;--toast:#ffebc8;background:linear-gradient(115deg,var(--table) 16%,#803c2d)}
-.dn-scene{position:absolute;z-index:-1;right:0;height:100%;width:auto;stroke:none;overflow:visible}
-.dn-hero h1{font-size:clamp(27px,7.5vw,35px)}
-.dn-hero p{font-size:clamp(12px,3.4vw,15px);color:inherit;margin:2px 0 16px}
-.dn-hero button{background:var(--toast);color:var(--table)}
+.dn .dn-hero{
+ --linen:#f1ecdd;--pen:#284237;--clay:#db714e;
+ background:var(--linen);color:var(--pen);padding:0 5%;margin-top:12px;min-height:clamp(144px,43vw,214px)
+}
+[data-theme=dark] .dn .dn-hero{--linen:#213833;--pen:#eee6cf;--clay:#ea9369}
+.dn-scene{position:absolute;right:1%;top:0;z-index:-1;width:54%;height:100%;overflow:visible;pointer-events:none}
+.dn-night,[data-theme=dark] .dn-day{display:none}
+[data-theme=dark] .dn-night{display:inline}
+.dn-hero h1{font:normal clamp(30px,8.5vw,44px)/1.1 Georgia,serif;letter-spacing:-.045em}
+.dn-hero p{font-size:clamp(12px,3.35vw,15px);color:inherit;margin:4px 0 16px}
+.dn-hero button{background:var(--pen);color:var(--linen)}
 .dn nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 .dn nav button{min-height:39px;font-weight:570;color:var(--ink);border-radius:var(--control)}
 .dn nav [aria-pressed=true]{color:var(--sun);background:var(--sheet);font-weight:660;box-shadow:0 1px 4px #3f271213}
@@ -91,7 +96,7 @@ body:has(.dn) #sectionNav{max-width:820px}
 .dn-total+small{text-align:right}
 .dn-sheet .dn-paper{background:var(--paper)}
 .dn-receipt .local-docs{margin:12px 0 0}
-@media(min-width:700px){.dn-list{grid-template-columns:repeat(2,minmax(0,1fr))}.dn-hero h1{font-size:40px}.dn-scene{right:11%}}
+@media(min-width:700px){.dn-list{grid-template-columns:repeat(2,minmax(0,1fr))}.dn-scene{width:45%;right:4%}}
 @media(max-width:365px){
  .dn-hero p{max-width:120px}
  .dn-visit,.dn-group summary{gap:7px;padding:10px}

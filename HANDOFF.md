@@ -2,7 +2,7 @@
 
 ## Savour · Experiences → Dining
 
-[Savour](https://gentlesummer.com/#/restaurants) shipped in v2.0.16 on `feature/dining-diary`. It uses the existing private notebook without a schema migration. Keep the Dining tab and existing links stable. The breakfast illustration is inline SVG in `dining.js` with responsive framing and both themes in `dining.css`. The Cinema diary keeps its original name.
+[Savour](https://gentlesummer.com/#/restaurants) shipped in v2.0.16 on `feature/dining-diary`. It uses the existing private notebook without a schema migration. Keep the Dining tab and existing links stable. The published v2.0.16 header shows breakfast. The local revision replaces it with a seaside table at sunset or under a crescent moon. The inline SVG lives in `dining.js` with responsive framing and both themes in `dining.css`. The Cinema diary keeps its original name.
 
 - Read [Savour](README.md#savour). `journal.js` routes `#/restaurants`, `#/plate` and `#/dining` to `dining.js`. Both Ledger and Quiet savings link back to `#/restaurants/visit/<id>`. Keep comparisons with private scope hidden.
 - Each reviewed Food expense has optional `txn.meal` with `area`, `rating`, `review` and `dishes[]`. Dish prices are integer paise per line. Ratings are 0 for unrated or 1–5. The restaurant name, day, amount in rupees, payment account, comparison and any local receipt IDs use existing transaction fields. Derive totals from those fields. Never add a second discount or deposit. Travel retains review metadata on edits to personal paid meal plans. Shared itineraries should never include review metadata.

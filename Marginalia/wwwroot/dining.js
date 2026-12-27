@@ -28,103 +28,48 @@ function validate(t){
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const star=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.3 7L12 18l-6.3 3.5 1.3-7-5-5 7-1Z"/></svg>`;
 const score=n=>n?`<b class="dn-star">${star}${+n.toFixed(1)}</b>`:'';
-// Breakfast from above. All artwork stays in the offline shell.
-const scene=`<svg class="dn-scene" aria-hidden="true" viewBox="0 0 240 200">
+// A table for two on the terrace. The page palette supplies the paper and ink.
+const scene=`<svg class="dn-scene" aria-hidden="true" viewBox="0 0 240 194">
  <defs>
-  <linearGradient id="dn-steel" x2=".76" y2=".64">
-   <stop stop-color="#696963"/><stop offset=".16" stop-color="#fffce7"/><stop offset=".34" stop-color="#a0b4a8"/>
-   <stop offset=".51" stop-color="#516561"/><stop offset=".69" stop-color="#ebdfbd"/><stop offset=".84" stop-color="#fffce7"/><stop offset="1" stop-color="#878781"/>
-  </linearGradient>
-  <linearGradient id="dn-crisp" x2="0" y2="1">
-   <stop stop-color="#f3a03c"/><stop offset=".14" stop-color="#ffe39b"/><stop offset=".32" stop-color="#ffc14b"/>
-   <stop offset=".58" stop-color="#ea8425"/><stop offset=".83" stop-color="#b84b19"/><stop offset="1" stop-color="#853618"/>
-  </linearGradient>
-  <pattern id="dn-toast" width="45" height="23" patternUnits="userSpaceOnUse">
-   <path fill="#a23b12" opacity=".27" d="m4 5 4-3 14 1-4 3-8-1-1 2Zm19 8 11-2 8 3-2 2-12-2-5 2ZM0 18l7-4 7 2-6 2Z"/>
-   ${repeat(34,i=>`<ellipse cx="${(i*23+i*i*3)%45}" cy="${(i*11+i*i)%23}" rx="${.45+i%5*.28}" ry=".65" fill="${i%3?'#903416':'#ffe9a5'}" opacity=".52"/>`)}
-  </pattern>
-  <pattern id="dn-weave" width="16" height="16" patternUnits="userSpaceOnUse">
-   <rect width="16" height="16" fill="#bc4730"/>
-   <path d="M4 0v16M0 4h16" stroke="#ff9a65" opacity=".6" stroke-width="7"/>
-   <path d="M10 0v16M0 10h16" stroke="#ffe2b2" opacity=".62" stroke-width=".8"/>
-  </pattern>
-  <g id="dn-leaf">
-   <path fill="#205739" d="M0 0Q2-8 16-5 12 5 0 0"/>
-   <path fill="#689339" d="M0 0Q2-8 16-5Z"/>
+  <g id="dn-chair" stroke-width="2.4">
+   <path d="M14 71C18 54 16 35 9 16 5 5 10 0 18 1c11 1 19 14 19 33l1 8M3 74c5-15 7-29 4-42L2 12Q0 2 11 1"/>
+   <path stroke-width="1.65" d="M18 38c-1-10-5-24-1-27 6-6 15 15 14 26M14 28c5 4 12 3 17 1M15 32c7 3 11 3 16 1"/>
+   <path d="m56 71-5-28m-1 35c1-12-3-26-6-31M12 57q13 9 32 3M8 54l8-2m31 3 4-3"/>
+   <path fill="var(--linen)" d="M9 40c11-4 29-6 41-2 8 3 5 7-4 9-15 3-34 2-37-3Z"/>
+   <path stroke-width="1" d="M10 42q20 6 42-1M19 39l-2 3m7-4-2 5m6-5-2 5m6-5-2 5m7-5-2 4"/>
   </g>
-  <g id="dn-sprig">
-   <path d="M0 0q28-15 65-4" stroke="#5e7437" stroke-width="1.6" fill="none"/>
-   ${repeat(4,i=>`<g transform="translate(${i*12+12} ${[-5,-7,-9,-8][i]}) rotate(${i*10-10})"><use href="#dn-leaf" transform="rotate(-42) scale(1.5)"/><use href="#dn-leaf" transform="rotate(62) scale(1.35)"/></g>`)}
-   <use href="#dn-leaf" transform="translate(59 -6) rotate(26) scale(1.4)"/>
+  <g id="dn-glass">
+   <path stroke-width="1.6" fill="var(--linen)" d="M-5-16Q0-18 5-16C7-2-6-4-5-16Z"/>
+   <path stroke-width="1.4" d="M0-7v7m-4 0 8-.4"/>
+   <path stroke="none" fill="var(--clay)" d="M-4-13q4 1 8 0-3 9-8 0"/>
   </g>
-  <clipPath id="dn-thali"><circle r="78"/></clipPath>
-  <path id="dn-roll" d="M-96-16Q-59-17-28-14L23-15 57-13 95-15Q105-8 102 14L98 26 91 30 72 29 57 31 31 29-11 31-96 31Z"/>
  </defs>
- <g transform="rotate(19 175 90)">
-  <path fill="url(#dn-weave)" d="M115-80h106v360H115z"/>
-  <path fill="none" stroke="#ffdea4" stroke-width="3" d="M122-80v360M212-80v360"/>
-  <path stroke="#ffe7c4" d="M127-80v360M207-80v360"/>
+ <!-- The last light on the water -->
+ <path class="dn-day" stroke="none" fill="var(--clay)" d="M54 79C47 66 56 49 72 49c17 0 24 16 18 30Z"/>
+ <g class="dn-night" stroke="none" fill="#ffdda0">
+  <path d="M76 36c-9 15 3 27 15 24-7 11-26 8-28-6-1-8 4-16 13-18"/>
+  <path d="m44 52 1-5 1 5 4 1-4 1-1 5-1-5-4-1Zm60 6 1-3 1 3 3 1-3 1-1 3-1-3-3-1Z"/>
+  <circle cx="90" cy="29" r="1.5"/><circle cx="54" cy="32" r="1.2"/><circle cx="124" cy="63" r="1.1"/>
  </g>
- <use href="#dn-sprig" transform="translate(91 -6) rotate(146) scale(.85)"/>
- <use href="#dn-sprig" transform="translate(88 183) rotate(157) scale(.79)"/>
- <circle cx="130" cy="112" r="89" fill="#63190b" opacity=".22"/>
- <circle cx="124" cy="104" r="88" fill="#52311f" opacity=".46"/>
- <g transform="translate(121 99) rotate(-32)">
-  <circle r="88" fill="url(#dn-steel)" stroke="#fffce6" stroke-width="1.4"/>
-  <circle r="83" stroke="#535b49" fill="none" stroke-width="1.1"/>
-  <circle r="81" fill="url(#dn-steel)" transform="rotate(180)"/>
-  <g clip-path="url(#dn-thali)" transform="rotate(47)">
-   <path d="M-78-78H78V78H-78Z" fill="#407940"/>
-   <path fill="#2d6136" d="M-78 0H78V78H-78Z"/>
-   ${repeat(19,i=>`<path transform="translate(${i*12-119} 0)" fill="${i%2?'#bed450':'#122d22'}" opacity=".21" d="M0 0q39-45 49-88L7-2Q30 18 60 83Q38 24 0 0"/>`)}
-   <path fill="#b1c95d" d="M-78-3Q-29 0 78 2Q-44 1-78 3Z"/>
-  </g>
-  <!-- The three chutney bowls -->
-  ${['#efead0','#d54422','#ec8a22'].map((colour,i)=>`<g transform="translate(${[-47,-6,38][i]} ${[-34,-53,-43][i]})">
-   <circle cx="-2" cy="6" r="22" fill="#07261d" opacity=".5"/>
-   <circle r="21" fill="url(#dn-steel)" stroke="#fffbe1"/>
-   <circle r="17.8" fill="${colour}" stroke="#68432c"/>
-   <path fill="#78341c" opacity=".28" d="M-17 3a17.4 17.4 0 0 1 34-7Q6-20-10-9Z"/>
-   <path d="M-13 9q11 12 24 2" stroke="#fff5bc" stroke-width="2" opacity=".57" fill="none"/>
-   <g transform="rotate(${i*55})">
-    <path fill="#812813" d="M-9-7Q-8 6 10 5Q-14 9-9-7"/>
-    <use href="#dn-leaf" transform="translate(-4 -2) rotate(9) scale(.82)"/>
-    <use href="#dn-leaf" transform="translate(-4 -2) rotate(-44) scale(.59)"/>
-    ${repeat(13,j=>`<circle r="${j%3?.9:1.25}" cx="${(j*13)%20-10}" cy="${(j*j*7)%21-8}" fill="${j%4?'#4c2719':'#ffbe54'}"/>`)}
-   </g>
-  </g>`).join('')}
-  <!-- Rolled dosa with a crisp, uneven hem and a little potato filling -->
-  <use href="#dn-roll" fill="#311816" transform="translate(-2 7)" opacity=".5"/>
-  <use href="#dn-roll" fill="url(#dn-crisp)"/>
-  <use href="#dn-roll" fill="url(#dn-toast)"/>
-  <path d="M-95-13Q-63-16-27-12L41-13 94-13M-87-9q46 3 78 1" stroke="#ffedba" stroke-width="2.5" fill="none"/>
-  <path d="m-92 24 10-1 6 2 46-1 3 1 69-2 6 1 43-4 5-2" stroke="#ffbd45" stroke-width="2" fill="none"/>
-  <path d="M80-14q14 12 2 39M-68-13q10 7 4 32" stroke="#ffe29c" opacity=".42" stroke-width="2" fill="none"/>
-  <ellipse cx="-95" cy="8" rx="12" ry="23" fill="#702c15" stroke="#ffd275" stroke-width="3"/>
-  <path fill="#e67b1e" d="M-104 8q6-10 17-11l2 15-4 13-7 4-5-4z"/>
-  <path fill="#ffcd48" d="m-105 6 8-5 7 6-4 6 7 4-3 7-9-1-7-8z"/>
-  <use href="#dn-leaf" transform="translate(-103 12) rotate(44) scale(.75)"/>
-  <path d="M-101 6h.5m8 14h.5m-6-12h.5" stroke="#6c4317" stroke-width="2.6" stroke-linecap="round"/>
-  <g transform="translate(0 53)">
-   <path d="M-29 2Q-3-22 29-3Q17 16-13 11Z" fill="#2f3c1a" opacity=".6"/>
-   <path fill="#f2a544" d="m-30-3 10-6 17-5 12 3 7-1 11 6-6 7-19 6-12-3-9 3Z"/>
-   <ellipse rx="22" ry="8" cy="-3" fill="#bf4516"/><ellipse rx="16" ry="5" cy="-3" fill="#f18c19"/>
-   <ellipse rx="24" ry="9" cy="-3" fill="url(#dn-toast)"/>
-   <use href="#dn-leaf" transform="translate(-2 -3) rotate(32)"/><use href="#dn-leaf" transform="translate(-2 -3) rotate(-18)"/>
-  </g>
- </g>
- <!-- Filter coffee in a brass dabara -->
- <g transform="translate(207 163) scale(.94)">
-  <circle cx="5" cy="7" r="32" fill="#481b12" opacity=".36"/>
-  <circle r="32" fill="#bd6b28" stroke="#ffedb2" stroke-width="2"/>
-  <circle r="29" fill="#ffd988"/><circle r="26" fill="#bd7137"/>
-  <circle cx="2" cy="3" r="23" fill="#783c18"/>
-  <circle r="22" fill="url(#dn-steel)"/>
-  <circle r="19" fill="#7c351b" stroke="#fff3c9"/>
-  <path fill="#d88947" d="M-18-1a18 18 0 1 1 35 6Q7 21-6 12C12 13 12-12-4-4Q-14 2-18-1"/>
-  <path fill="#ffce85" d="M-16-2q6-22 26-12 6 4 6 13-6-12-17-7Z"/>
-  ${repeat(23,i=>`<circle cx="${Math.round(13*Math.cos(i*.29))}" cy="${Math.round(13*Math.sin(i*.29))}" r="${.55+i%4*.45}" fill="${i%3?'#ffda92':'#813617'}"/>`)}
- </g>
+ <path stroke="none" fill="currentColor" opacity=".105" d="M119 79c25-2 33-15 50-14 19 1 36-23 73-23Q298 42 346 24v55Z"/>
+ <path opacity=".63" stroke-width="1.15" d="M27 80q61-2 117 0m7 0 196-1M128 78c24-3 25-11 42-10s30-13 48-13q16 0 26-7t49-7 55-9M61 84l22-.3m-33 4 19-1m5 0h17m-27 4 15 .2m-10 4h6M189 85l30-1m4 0h9m-33 6 20-.3M16 92l25-1m-11 5h8"/>
+ <path class="dn-day" stroke-width="1.65" d="M82 30q4-2 8 3 1-6 7-7m5 15q3-2 6 1 1-3 5-4"/>
+ <!-- Olive bough -->
+ <path stroke-width="2" d="M304-46Q268-8 243 4c-16 8-29 9-43 9-30 0-52 8-69 20m86-21c-13 5-16 18-36 27m-15-22-17-6"/>
+ <path fill="currentColor" stroke="none" d="M224 11q-19-3-24-15 18 0 24 15M213 13c4 11 13 14 24 13-6-9-14-13-24-13m-13 1q-22-1-26-15 17 3 26 15m-15 0q-11 15-27 16 10-13 27-16m-36-3q-12-11-27-5 6 6 27 5m7 10q-15-10-29-3 9 6 29 3m-19 9q-14-5-22 5 11 3 22-5m7-3q-2 15-19 22 4-15 19-22m63-8q1 12 19 21-3-16-19-21m-9 10q-12 0-23 5 7-11 23-5m-4 3q2 11-6 22-3-12 6-22m-10 6c-13 1-16 5-21 12 9 0 15-4 21-12"/>
+ <path stroke-width="5.2" d="m167 19-2 2m38 12 2 4m-51-9-2 3"/>
+ <!-- Bentwood chairs and linen -->
+ <path opacity=".46" stroke-width="1.2" d="M20 164l46-2m-31 6 64-3m-37 5 34-1m-1-8 49-1m-36 5 27-1m9 2 52-3m-21 5 46-2m-33 6 15-1m-162 4 13-1"/>
+ <use href="#dn-chair" transform="translate(28 93) rotate(-5 26 40)"/>
+ <use href="#dn-chair" transform="translate(222 96) scale(-1 1) rotate(-3 26 40)"/>
+ <path stroke-width="3" d="m120 132-1 21q-1 9-18 11m25-32q-3 29 18 32m-23-10-3 15"/>
+ <path fill="var(--linen)" stroke-width="2.05" d="M82 114c4-9 72-9 83-2 4 3 5 18 13 28l-9 1-3 7-10-2-6 3-9-4c-12-2-27 4-39 1l-5 5-10-5-6 1-2-6-8-2q9-10 11-25Z"/>
+ <path stroke-width="1.45" d="M83 114c11 7 55 7 77 2m-68 3-5 26m10 4 1-13m59-17 4 20m2-22 6 21m-57-16-1 8m29-10 2 24m-64-7 5-9m65 16 4 1"/>
+ <path stroke-width="1.7" d="M124 106c1-12-2-20-5-26m5 18c0-6 5-11 10-13"/>
+ <path fill="currentColor" d="M124 96q-10 0-12-9 9 3 12 9m1 3q3-8 12-7-2 5-12 7m-6 2 9-1c-4 6 5 12-4 13-10 0-1-8-5-12"/>
+ <path stroke="none" fill="var(--clay)" d="M119 84c-8-1-10-9-4-8 1-6 6-4 6-1 6-3 7 5-2 9m13 4c-3-7 1-9 3-6 5-4 7 4-3 6"/>
+ <use href="#dn-glass" transform="translate(103 114) rotate(-4)"/>
+ <use href="#dn-glass" transform="translate(146 113) rotate(3)"/>
 </svg>`;
 function stamp(seed){
  const mug=/coffee|tea\b|latte|chai|café|cafe/i.test(seed);
