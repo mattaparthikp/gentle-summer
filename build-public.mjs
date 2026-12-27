@@ -37,7 +37,7 @@ if(project||key){
   html=html.replace('<script src="journal.js">','<script src="account.js"></script>\n<script src="journal.js">')
 }
 const files=[...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js))(\?[^"]*)?"/g)]
-assert.equal(files.length,project?22:21,'Review the web asset list before publishing')
+assert.equal(files.length,project?23:22,'Review the web asset list before publishing')
 // Ship the viewer and worker locally, including in the offline shell.
 const pdfRoot=join(root,'node_modules','pdfjs-dist')
 const pdfAssets={'pdf-reader.js':'legacy/build/pdf.min.mjs','pdf-worker.js':'legacy/build/pdf.worker.min.mjs','pdf-license.txt':'LICENSE'}
@@ -46,8 +46,18 @@ const travelMedia=['travel-source-sans-3.woff2','travel-source-sans-3-license.tx
 const allowed=new Set([...pageNames,...extras,...travelMedia,'sw.js','index.html','.nojekyll',...files.map(m=>m[1])])
 if(existsSync(out))for(const file of readdirSync(out))assert(allowed.has(file),'Unexpected file in dist: '+file)
 mkdirSync(out,{recursive:true})
+// Ship a self-contained, network-disabled document in an opaque-origin frame.
+function vaultFrame(){
+  const script=readFileSync(join(root,'vault','ui.js'),'utf8').replaceAll('\r\n','\n')
+  const font=readFileSync(join(src,'travel-source-sans-3.woff2')).toString('base64')
+  const style=readFileSync(join(root,'vault','style.css'),'utf8').replaceAll('\r\n','\n').replace('FONT_DATA',font)
+  const hash=value=>"'sha256-"+createHash('sha256').update(value).digest('base64')+"'"
+  const policy=`default-src 'none'; script-src ${hash(script)}; style-src ${hash(style)}; font-src data:; form-action 'none'; base-uri 'none'`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>${style}</style></head><body><main></main><dialog aria-labelledby="heading"></dialog><div id="notice" role="status"></div><script>${script}</script></body></html>`
+}
 for(const [,name,suffix=''] of files){
   let data=name==='account.js'?accountBundle:readFileSync(join(src,name),'utf8')
+  if(name==='private-space.js')data=data.replace('/* vault-frame */ null',()=>JSON.stringify(vaultFrame()))
   if(name==='travel.js')data=data.replace('/* blog-link */ null',()=>JSON.stringify(travelTopics))
   assert(!data.includes('/api/state')&&!data.includes('Ticket Bureau'))
   const hash=createHash('sha256').update(data).digest('hex').slice(0,12)

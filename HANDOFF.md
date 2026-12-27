@@ -1,5 +1,15 @@
 # Gentle Summer · continuation guide
 
+## Private vault preview
+
+Local branch `feature/private-vault` builds 56 files with account support. Production remains v2.0.12. Do not use real credentials during testing. Arrange an independent security review and test on actual installed Android and iOS PWAs before relying on this for secrets.
+
+- `build-public.mjs` packages the vault UI, styling and local font as a sandboxed srcdoc inside `private-space.js`. The opaque frame has hash-pinned script and style, no network access under its CSP, and no form destinations. Keep private data inside the frame. The host application, release chain, browser, device and extensions must still be trusted. This design cannot protect against a malicious replacement client, phishing, screenshots, clipboard managers or a compromised device.
+- `vault/ui.js` uses Web Crypto with PBKDF2-HMAC-SHA-256 (600,000 iterations, 16-byte random salt) and a non-extractable AES-256-GCM key. Each save uses a random 12-byte IV. Version 1 authenticates a fixed domain and encrypts the whole item list. Backup restore validates by authenticated decryption first. No recovery key. Changing the passphrase re-encrypts locally with a new salt. It cannot revoke older exported copies.
+- The host stores the envelope in a separate IndexedDB database per notebook owner, with a compare-and-set revision. A MessageChannel transfers encrypted records, Finance options and explicit neutral account creation requests. Only a new account ID, type and initial amount are needed for creation. The two stores are separate. If posting fails, the private item stays saved and can be relinked. No account number, vault label or credential belongs in the notebook, logs, sync or URLs.
+- Navigation, profile access, hidden pages and inactivity destroy the frame. A BroadcastChannel sends a lock signal to peer tabs on manual lock and passphrase changes. Frame removal limits lifetime but cannot guarantee memory erasure.
+- Run `node verify-vault.mjs` after building. `verify-cloud.mjs` separately checks signed-in linking and isolation with synthetic sessions. Regression checks include Travel, Finance, Experiences, Vouchers, Blog, Documents and Update. The older `wwwroot/vault.js` stub is outside the built PWA.
+
 ## v2.0.12 · Manual app updates
 
 Published source `a486bbe` on `feature/app-updates` via Pages `d096786`. All eight suites passed and all 55 HTTPS responses matched the release. Profile → Settings → Update app runs a manual worker check and activates the new shell. `journal.js` reloads only the requesting window when its version differs. The worker waits for a complete cache and matching version before it can activate. The previous automatic update path remains available. Keep release labels unique and never clear notebook or attachment storage during upgrades.

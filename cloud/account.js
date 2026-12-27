@@ -7,11 +7,12 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
   style.textContent=css
   document.head.append(style)
   const chip=document.querySelector('#gs-account')
-  const settingsLink='<button data-settings class="gs-row"><b>Settings</b><small>Theme, backups & more →</small></button>'
+  const settingsLink='<a href="#/vault" class="gs-row"><b>Private vault</b><small>Logins, cards &amp; notes →</small></a><button data-settings class="gs-row"><b>Settings</b><small>Theme, backups & more →</small></button>'
   const sheet=document.createElement('dialog')
   sheet.className='gs-panel tr-sheet'
   sheet.setAttribute('aria-labelledby','gs-title')
   document.body.append(sheet)
+  sheet.addEventListener('click',e=>{if(e.target.closest('a[href="#/vault"]'))sheet.close()})
   const q=s=>sheet.querySelector(s)
   function page(title,content,mandatory=false){
     sheet.innerHTML=`<header><h2 id="gs-title">${esc(title)}</h2>${mandatory?'':'<button aria-label="Close">×</button>'}</header>

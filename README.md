@@ -1,8 +1,8 @@
 # gentle summer
 
-**Accounts and sync** on `feature/app-updates`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
+**Accounts and sync** on `feature/private-vault`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
 
-**Drifted** is the Gentle Summer travel journal on `feature/app-updates`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+**Drifted** is the Gentle Summer travel journal on `feature/private-vault`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -14,7 +14,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `feature/app-updates` for Travel, Finance, Experiences and Vouchers. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `feature/private-vault` for Travel, Finance, Experiences and Vouchers. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Profile → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -47,7 +47,19 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | `#/money`, `#/finance`, `#/money/YYYY-MM` | Illustrated daily balance, expenses, income, transfers, discounts, filters and monthly budgets | `money.js`, `finance-studio.css` and the account helpers in `journal.js` |
 | `#/money/reserve` | Real savings, recorded manually | `savings.js`, `finance-studio.css` |
 | Subscriptions, assets and Plate | Finance previews. Full subscription rules remain incomplete. | `app.js` → `financeView`, `finance.css` and screen styles |
-| `#/vault` | Locked placeholder. Never store credentials or card data here. | `vault.js` |
+| `#/vault` | Device-only encrypted vault preview. Use test data pending review. | `private-space.js`, `vault/ui.js`, `vault/style.css` |
+
+### Private vault preview
+
+Open **Profile → Private vault** or **Finance → Accounts → Private vault** on the built HTTPS client or localhost. Use test records until independent security review. The raw .NET development page does not embed the isolated vault.
+
+- Create a separate passphrase of at least 16 characters. There is no reset or server recovery. Use a strong unique passphrase and store it safely outside the app.
+- Save logins, bank details, credit cards and private notes. Names and the last four digits appear only inside the unlocked vault. Never store PINs, card security codes or one-time codes. A copied value can remain in clipboard history.
+- Choose **This is mine** on a card or account to link it to a compatible Finance record. You can create a generically named account with an opening balance or amount owed. Rename that account in Finance. Its balance follows ledger postings, with no external banking connection. Removing an item leaves Finance intact.
+- Use **Save encrypted backup** before clearing site data or switching devices. Restore from the setup screen of a profile without a vault. Guest and signed-in accounts each have separate vaults. The regular JSON export, Google sync, shared itineraries and guest migration all exclude the vault. Signing out leaves the encrypted vault on the original browser. Old backups still use the passphrase active at export.
+- Lock before handing over your device. Leaving the section, hiding the tab or two minutes of inactivity discards the session and unfinished edits.
+
+See HANDOFF for the trust boundary and tests.
 
 ### Tickets and receipts
 
@@ -165,7 +177,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/app-updates` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/private-vault` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -173,8 +185,8 @@ The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy 
 
 ```sh
 git fetch origin
-git switch feature/app-updates
-git pull --ff-only origin feature/app-updates
+git switch feature/private-vault
+git pull --ff-only origin feature/private-vault
 git status --short
 git rev-parse HEAD
 # Set GS_SUPABASE_URL and GS_PUBLISHABLE_KEY per cloud/README.md.
@@ -184,6 +196,7 @@ node build-public.mjs --release
 node verify-blog.mjs
 node verify-documents.mjs
 node verify-update.mjs
+node verify-vault.mjs
 node verify-travel.mjs
 node verify-experiences.mjs
 node verify-vouchers.mjs

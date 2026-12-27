@@ -51,3 +51,6 @@
 
 !/blog/
 !/verify-blog.mjs
+
+!/vault/
+!/verify-vault.mjs

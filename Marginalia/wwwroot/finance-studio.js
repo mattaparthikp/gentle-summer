@@ -98,6 +98,7 @@ window.mountFinance=function(ctx,view,route){
     <div class="f-metrics"><span>Assets<b>${cash(assets)}</b></span><span>Debt<b>${cash(debt)}</b></span><span>Monthly EMI<b>${cash(emi)}</b></span></div>
     ${free||fund?`<small>${[free?'Payoff estimate · '+monthName(free.end):'',fund?'Payback fund · '+cash(fund):''].filter(Boolean).join(' / ')}</small>`:''}</section>
     ${due.length?`<section class="f-card"><h2>Due in 30 days</h2>${due.map(a=>`<div class="ac-line"><span>${shortDate(a.due)} · ${esc(a.name)}<small>${a.autopay?'Automatic':'Manual'} · ${cash(Math.min(a.balance,a.emi||a.balance))}</small></span>${payBtn(a)}</div>`).join('')}</section>`:''}
+    <a class="space-link" href="#/vault"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Private vault <small>Link cards &amp; accounts →</small></a>
     ${group('What you own',have)}${group('What you owe',owe)}
     ${!db.accounts.length?'<section class="f-card"><h2>Where do you keep your money?</h2><p>Add your first account to track balances across Travel and Finance.</p><button data-account="" class="action">Add account</button></section>':''}
     <dialog class="tr-sheet" aria-labelledby="ac-title"></dialog></div>`;
