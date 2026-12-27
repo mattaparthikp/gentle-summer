@@ -144,3 +144,43 @@ body #mobileDock a{min-width:0;flex:1;max-width:140px;min-height:46px}
  .money-page .txn-list{grid-column:2;grid-row:1/5;margin-top:49px}
  .money-page .m-quick button{flex-direction:column;gap:2px;padding:8px 0;align-items:center}
 }
+
+/* Earned back lives behind the same screen lock as the private wishlist. */
+.bk,.book-modal{overflow-wrap:anywhere}
+.bk-line>*{min-width:0}
+.bk-line>button{flex-shrink:0}
+.bk-stat small{font-size:12px;margin-top:3px}
+.bk .bk-tabs button{min-height:41px}
+.bk .eb-door,.eb-hero,.eb-log{background:var(--sheet);border-radius:var(--card);padding:14px;box-shadow:var(--elevation)}
+.bk .eb-door{gap:12px;text-align:left;justify-content:flex-start;padding:10px 14px}
+.eb-door b,.eb-row b,.eb-hero b,.eb-card p b,.eb-note{font-weight:620}
+.eb-door span:last-child{margin-left:auto;color:var(--sun)}
+.eb-art{color:var(--pine);width:80px;height:auto;flex:none;stroke:none}
+.eb-hero .eb-art{float:right;width:min(39%,149px);margin:-5px -4px 0 8px}
+.in-finance main .eb-hero h2{font-size:21px;font-weight:570}
+.eb-hero>div{display:flow-root}
+.eb-hero small,.eb-card details{border-top:1px solid var(--rule);margin-top:10px;padding-top:9px}
+.eb-hero small{font-size:12px}
+.bk .eb-hero p{margin-bottom:0;color:var(--ink);font-size:14px}
+.eb-tip{padding:0 4px}
+.eb-note,.eb-preview{white-space:pre-line;display:block;background:color-mix(in srgb,var(--gain) 9%,var(--sheet));color:var(--gain);padding:12px;border-radius:var(--control);font-size:14px}
+.eb-preview:empty{display:none}
+.eb-card{--bar:var(--ochre)}
+.eb-card.eb-paid{--bar:var(--sage)}
+.eb-card.eb-paid p b,.eb-row div:last-child b{color:var(--gain)}
+.eb-card p b{color:var(--ink)}
+.eb-track{height:7px;margin-top:9px;background:var(--paper);border-radius:8px;overflow:hidden}
+.eb-track i{display:block;height:100%;background:var(--bar);border-radius:inherit}
+.eb-card summary,.eb-row button,.eb-row a,.eb-card .bk-line button:not(.btn){font-size:13px;font-weight:580;color:var(--sun)}
+.eb-card summary{padding:6px 0}
+.eb-card ul,.eb-log ul{list-style:none;margin:0;padding:0}
+.eb-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:start;gap:10px;padding-top:12px;font-size:14px}
+.eb-row+.eb-row{border-top:1px solid var(--rule);margin-top:6px}
+.eb-row div:last-child{text-align:right}
+.eb-actions{display:flex;gap:10px}
+.eb-row button{display:block;min-height:36px;min-width:44px;text-align:right;margin-left:auto}
+.eb-row a{min-height:32px}
+@media(prefers-reduced-motion:no-preference){
+ .eb-note{animation:eb-arrive .32s ease-out}
+ @keyframes eb-arrive{from{transform:translateY(4px);opacity:.3}}
+}

@@ -15,7 +15,7 @@ window.bindMoneyBooks = function(ctx,reserve){
  const button=(op,label,id='',style='')=>`<button type="button" data-book="${op}" data-id="${esc(id)}" class="${style}">${label}</button>`;
  const amount=(key,label,value='')=>`<label>${label}<input type="number" name="${key}" inputmode="decimal" min="0.01" step="0.01" required value="${esc(value)}"></label>`;
  const text=(key,label,value='',required=false)=>`<label>${label}<input type="text" maxlength="100" name="${key}" value="${esc(value)}" ${required?'required':''}></label>`;
- const date=()=>`<label>Date<input name="day" type="date" class="pk-native" required value="${today()}" max="${today()}"></label>`;
+ const date=(day=today())=>`<label>Date<input name="day" type="date" class="pk-native" required value="${esc(day)}" max="${today()}"></label>`;
  const select=(key,label,options)=>`<label>${label}<select class="pk-native" name="${key}">${options}</select></label>`;
  let modal,unlocked=false,disposed=false,idle,press,taps=0,lastTap=0,tab='wishes';
  const listeners=new AbortController();
@@ -30,7 +30,7 @@ window.bindMoneyBooks = function(ctx,reserve){
  function lock(){
    if(disposed)return;
    if(unlocked){render();scrollTo(0,0)}
-   else if(!reserve)dismiss();
+   else if(!reserve||modal?.querySelector('input[type=password]'))dismiss();
  }
  function resetTimer(){
    clearTimeout(idle);
@@ -96,8 +96,8 @@ window.bindMoneyBooks = function(ctx,reserve){
    const bytes=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:enc.encode(salt)},key,256);
    return btoa(String.fromCharCode(...new Uint8Array(bytes)));
  }
- function requestPin(change=false){
-   if(modal||disposed||reserve)return;
+ function requestPin(change=false,landing='wishes'){
+   if(modal||disposed)return;
    const old=db.bookLock;
    const pin=(key,label)=>`<label>${label}<input name="${key}" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label>`;
    const form=sheet(change?'Change PIN':old?'Enter PIN':'Set a PIN',
@@ -107,7 +107,7 @@ window.bindMoneyBooks = function(ctx,reserve){
      old&&!change?'Unlock':'Save PIN',async(data,owner)=>{
        if(old&&await pinDigest(data.current,old.salt)!==old.hash)return 'Incorrect PIN.';
        if(!owner.isConnected)return;
-       const open=()=>{unlocked=true;resetTimer();draw();scrollTo(0,0)};
+       const open=()=>{unlocked=true;resetTimer();draw(change?tab:landing);scrollTo(0,0)};
        if(old&&!change){dismiss();open();return}
        if(data.next!==data.repeat)return 'The PINs don’t match.';
        const salt=crypto.randomUUID(), hash=await pinDigest(data.next,salt);
@@ -140,6 +140,7 @@ window.bindMoneyBooks = function(ctx,reserve){
        <p>Record money you’ve already moved. These entries don’t transfer funds or change account balances.</p>
        <div class="bk-line">${button('deposit','+ Deposit','','btn')}${balance()>0?button('withdraw','Withdraw','','btn outline'):''}</div>
      </section>
+     <button class="eb-door" data-book="earned">${earned.art}<span><b>Earned back</b><small>See when your purchases pay for themselves.</small></span><span aria-hidden="true">→</span></button>
      <h2>History</h2>
      ${[...funds()].reverse().sort((a,b)=>b.day.localeCompare(a.day)).map(r=>`<article>
        <div class="bk-line"><h3>${esc(r.note||(r.cents>0?'Deposit':'Withdrawal'))}</h3><b>${r.cents>0?'+':'−'}${fmt(Math.abs(r.cents))}</b></div>
@@ -165,10 +166,13 @@ window.bindMoneyBooks = function(ctx,reserve){
    });
    return {claimed,pending,pool};
  }
+ const earned=window.earnedBack.create({...ctx,rows,fmt,cents,positive,button,amount,text,select,date,dateLabel,
+   sheet,commit,confirmChange,draw,projection,receiptTotal});
+ const virtualTotal=()=>receiptTotal()+earned.total();
  function goalEditor(w){
    const form=sheet(w?'Edit wish':'Make a wish',text('name','What are you wishing for?',w?.name,true)+
      amount('target','Target price ('+ctx.cur()+')',w?w.target/100:'')+
-     '<output></output><p>Discounts count toward wishes in order. You can change the order later.</p>',
+     '<output></output><p>Discounts and value from use count toward wishes in order. You can change the order later.</p>',
      w?'Save changes':'Add to wishlist',data=>{
        if(!data.name.trim()||!positive(data.target))return 'Enter a name and target price.';
        const next={name:data.name.trim(),target:cents(data.target),id:w?.id||uid()};
@@ -179,7 +183,7 @@ window.bindMoneyBooks = function(ctx,reserve){
      form.querySelector('.bk-delete').onclick=()=>confirmChange('Remove wish?',w.name+' will leave the list. Its progress becomes available for other wishes.','Remove wish',
        {wishes:wishes().filter(x=>x!==w)},()=>draw());
    }
-   const available=Math.max(0,projection(receiptTotal()).pool);
+   const available=Math.max(0,projection(virtualTotal()).pool);
    if(!w&&available)form.querySelector('output').textContent=fmt(available)+' already available for this wish.';
  }
  function purchaseEditor(existing){
@@ -216,7 +220,7 @@ window.bindMoneyBooks = function(ctx,reserve){
    if(existing?.visitId)f.paid.readOnly=true;
    function preview(){
      const diff=cents(f.usual.value)-cents(f.paid.value);
-     const base=receiptTotal()-(existing?gap(existing):0);
+     const base=virtualTotal()-(existing?gap(existing):0);
      const first=projection(base).pending.find(w=>w.left);
      const remaining=first&&projection(base+diff).pending.find(w=>w.id===first.id).left;
      form.querySelector('output').textContent=diff>0&&positive(f.paid.value)?
@@ -270,11 +274,12 @@ window.bindMoneyBooks = function(ctx,reserve){
        <small>${fmt(paid+saved)} in books · ${fmt(paid)} paid</small>${items.map(receipt).join('')}</section>`;
    }).join('');
  }
- function draw(next=tab){
+ function draw(next=tab,notice){
    if(!unlocked||disposed)return;
    tab=next;
-   const total=receiptTotal(),{pending,claimed,pool}=projection(total);
    const wins=rows().filter(t=>gap(t)>0);
+   const discounts=wins.reduce((n,t)=>n+gap(t),0),back=earned.total();
+   const total=discounts+back,{pending,claimed,pool}=projection(total);
    const receipt=t=>`<article class="bk-ticket">
      <div class="bk-line"><small>${dateLabel(t.due)} · ${esc(t.cat||t.category||'Expense')}</small><b>+${fmt(gap(t))}</b></div>
      <h3>${esc(t.name)}</h3>
@@ -286,14 +291,15 @@ window.bindMoneyBooks = function(ctx,reserve){
    main.innerHTML=`<section class="bk private-book fade">
      <div class="bk-line"><div class="eyebrow">Private · Virtual only</div>${button('lock','Lock','','btn outline')}</div>
      <h1>Quiet savings.</h1>
-     <div class="bk-line bk-stat"><div><strong class="bk-num">${fmt(total)}</strong><small>${wins.length} discount${wins.length===1?'':'s'} · All time</small></div>${button('purchase','+ Purchase','','btn')}</div>
-     <div class="bk-tabs">${button('wishes','Wishlist','',tab==='wishes'?'current':'')}${button('receipts','Purchases','',tab==='receipts'?'current':'')}</div>
-     ${pool<0?`<p>Past rewards exceed current savings by ${fmt(-pool)}. New discounts cover that first.</p>`:''}
-     ${tab==='wishes'?`
+     <div class="bk-line bk-stat"><div><strong class="bk-num">${fmt(total)}</strong><small>${fmt(discounts)} discounts · ${fmt(back)} earned back</small></div>${tab==='earned'?button('logUse','+ Log use','','btn'):button('purchase','+ Purchase','','btn')}</div>
+     <div class="bk-tabs">${[['wishes','Wishlist'],['receipts','Purchases'],['earned','Earned back']].map(([key,label])=>
+       `<button data-book="${key}" class="${tab===key?'current':''}" aria-pressed="${tab===key}">${label}</button>`).join('')}</div>
+     ${pool<0?`<p>Past rewards exceed current savings by ${fmt(-pool)}. New progress covers that first.</p>`:''}
+     ${tab==='earned'?earned.page(notice):tab==='wishes'?`
        ${pending.length?pending.map(wishCard).join(''):`<div class="bk-hero bk-empty"><h2>What’s on your mind?</h2><p>Give your next great deal a destination.</p>${hills}</div>`}
        ${pool>0?`<p class="bk-free">${fmt(pool)} available for another wish</p>`:''}
        ${button('wish','+ Add wish','','btn outline bk-wide')}
-       <p>Discounts fill your wishlist from the top down. Progress is virtual. Check your actual balance before buying.</p>
+       <p>Discounts and value from use fill your wishlist from the top down. Progress is virtual. Check your actual balance before buying.</p>
        ${claimed.length?'<h2>Celebrated.</h2>'+claimed.map(w=>`<article><h3>${esc(w.name)}</h3><div class="bk-line">${fmt(w.target)} used ${button('restore','Reopen',w.id)}</div></article>`).join(''):''}
        `:history(wins,receipt)||'<p>Use + Purchase to record a new discount or compare an existing ledger entry.</p>'}
      ${button('pin','Change PIN')}
@@ -303,7 +309,8 @@ window.bindMoneyBooks = function(ctx,reserve){
    const el=e.target.closest('[data-book]');
    if(!el)return;
    const {book:op,id}=el.dataset;
-   if(reserve){
+   if(reserve&&!unlocked){
+     if(op==='earned')requestPin(false,'earned');
      if(op==='deposit'||op==='withdraw')fundEntry(op==='withdraw');
      if(op==='removeFund'){
        const r=funds().find(x=>x.id===id);
@@ -319,14 +326,15 @@ window.bindMoneyBooks = function(ctx,reserve){
    switch(op){
      case 'lock':lock();break;
      case 'pin':requestPin(true);break;
-     case 'wishes':case 'receipts':draw(op);break;
+     case 'wishes':case 'receipts':case 'earned':draw(op);break;
+     case 'addItem':case 'editItem':case 'logUse':case 'editUse':case 'repeatUse':earned.handle(op,id);break;
      case 'wish':goalEditor();break;
      case 'editWish':goalEditor(goal);break;
      case 'purchase':purchaseEditor();break;
      case 'editReceipt':purchaseEditor(receipt);break;
      case 'first':reorder([goal,...wishes().filter(w=>w!==goal)]);break;
      case 'claim':
-       if(projection(receiptTotal()).pending.find(w=>w.id===id)?.left!==0)return;
+       if(projection(virtualTotal()).pending.find(w=>w.id===id)?.left!==0)return;
        confirmChange('Celebrate this wish?',fmt(goal.target)+' of virtual progress will be used. Record the actual purchase separately in Money.','Celebrate',
          {wishes:wishes().map(w=>w===goal?{...w,claimed:true}:w)},()=>draw());
        break;

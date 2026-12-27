@@ -1,6 +1,17 @@
 # Gentle Summer · continuation guide
 
-## Spare Seats · feature branch
+## Earned back · current branch
+
+Continue from `feature/earned-back`, based on `feature/spare-seats` at `36e16fd`. Production remains unchanged. The inherited Spare Seats pilot still needs its own setup. The user submitted the Reddit access request. Keep imports disabled pending permission.
+
+Open Finance → Savings → Earned back. The shortcut reveals no amounts. The existing Ledger gesture opens the same private book on Wishlist. See [the examples](README.md#money-and-savings). The PIN hides the UI only. Notebook storage and JSON backups contain readable private figures. Keep data out of public pages, shared trip payloads and the ordinary dashboard.
+
+- `Marginalia/wwwroot/earned.js` owns the optional `db.earnedBack` object. Items have id, name, price and rate. Uses have id, itemId (empty for a one-off), tripId (optional empty string), day (local ISO), note, benefit, cost and count. Monetary fields are integer paise. `journal.js` validates incoming records. Existing notebooks need no migration.
+- Only the net use value, (benefit − running cost) × count, goes into Quiet savings. `savings.js` adds it to the existing comparison gaps before allocating progress. It never creates a transaction, deposit or change to net worth. No separate balance is written. The older `db.assets` payback display stays independent. Prefilling an item copies the price and name only. Trip links live on the private use record.
+- `finance-studio.css` reuses the book sheets, native enhanced pickers, paper, sun and dark theme. Keep controls compact. Avoid adding extra dock destinations. Active scripts come from `wwwroot/index.html`, independent of the old v1 client.
+- After `npm ci`, run `node build-public.mjs` then `node verify-earned.mjs` and `node verify-finance.mjs`. Preview builds have 59 files, or 60 with account support. The new suite covers both themes at seven widths, wrong PIN, actual price, trip links, repeats, edits, milestone, claims, shortfalls, backups, offline reload and failed writes. The other nine suites are in the README. Run cloud and seats sequentially since both build the same test directory.
+
+## Spare Seats · parent branch
 
 **`feature/spare-seats`** starts from v2.0.13 at `972a48c`. Production is unchanged. The release history below describes the previous app. Read [the pilot setup and Reddit request](cloud/SEATS.md) before connecting the public board.
 

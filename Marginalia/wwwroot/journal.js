@@ -21,6 +21,7 @@ function notebook(data){
        ![x.filmRating,x.theatreRating].every(v=>Number.isInteger(v)&&v>=1&&v<=5))throw Error('Invalid cinema review');
   }
   window.voucherWallet.validate(data.offerWallet);
+  window.earnedBack.validate(data.earnedBack);
   const seen=new Set();
   for(const record of [...data.trips,...data.plans,...data.txns]){
     if(record.localDocIds===undefined)continue;
