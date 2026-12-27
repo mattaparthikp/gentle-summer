@@ -165,6 +165,8 @@ try{
   await p.setInputFiles('#txnForm .doc-add input',{name:'private-receipt.png',mimeType:'image/png',buffer:receipt})
   await p.waitForSelector('.doc-open')
   await p.click('.m-save')
+  // The receipt is committed asynchronously before the sync indicator changes.
+  await p.locator('#txnForm').waitFor({state:'hidden'})
   await synced(p)
   const remote=await call(0,'notebook',{})
   assert.equal(remote.body.accounts[0].balance,675)

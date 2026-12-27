@@ -1,8 +1,16 @@
 # gentle summer
 
-**Accounts and sync** on `feature/private-vault`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
+## v2.0.14 · Earned back
 
-**Drifted** is the Gentle Summer travel journal on `feature/private-vault`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
+Open [Finance → Savings](https://gentlesummer.com/#/money/reserve) and choose **Earned back**. Set a six-digit PIN or use your existing Quiet savings PIN. An estimated benefit can count toward both the purchase that earned it and your next wish. The wishlist credits it once. [See the examples](#money-and-savings).
+
+On an installed PWA, open **Profile → Settings → Update app**. Save any drafts before reloading. Check that Settings shows **v2.0.14**. Keep the same browser profile and site address to retain local records.
+
+This release builds from `release/v2.0.14` on the v2.0.13 production baseline. The Spare Seats pilot and Public / Personal landing page remain on the development branches. No database change or Reddit connection is needed for Earned back.
+
+**Accounts and sync** on `release/v2.0.14`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
+
+**Drifted** is the Gentle Summer travel journal on `release/v2.0.14`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.
 
 The new client stores records in this browser, including when served by the .NET host. It preserves the same `marginalia.v1` document and IndexedDB photo store. The local SQLite API still exists separately.
 
@@ -14,7 +22,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `feature/private-vault` for Travel, Finance, Experiences, Vouchers and the Private vault preview. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `release/v2.0.14` for Travel, Finance, Experiences, Vouchers and the Private vault preview. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Profile → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -45,7 +53,7 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | Cinemas, restaurants and grocery | Partial entry and integration flows | Corresponding JS and CSS in the web root |
 | `#/accounts` | Seven account types, net balances, scheduled interest and EMI entries, repayments, due dates and account corrections | `finance-studio.js` and `finance-studio.css` |
 | `#/money`, `#/finance`, `#/money/YYYY-MM` | Illustrated daily balance, expenses, income, transfers, discounts, filters and monthly budgets | `money.js`, `finance-studio.css` and the account helpers in `journal.js` |
-| `#/money/reserve` | Real savings, recorded manually | `savings.js`, `finance-studio.css` |
+| `#/money/reserve` | Real savings and PIN access to Earned back | `savings.js`, `earned.js`, `finance-studio.css` |
 | Subscriptions, assets and Plate | Finance previews. Full subscription rules remain incomplete. | `app.js` → `financeView`, `finance.css` and screen styles |
 | `#/vault` | Device-only encrypted vault preview. Use test data pending review. | `private-space.js`, `vault/ui.js`, `vault/style.css` |
 
@@ -179,7 +187,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `feature/private-vault` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). This redesign builds from `release/v2.0.14` and leaves `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -187,8 +195,8 @@ The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy 
 
 ```sh
 git fetch origin
-git switch feature/private-vault
-git pull --ff-only origin feature/private-vault
+git switch release/v2.0.14
+git pull --ff-only origin release/v2.0.14
 git status --short
 git rev-parse HEAD
 # Set GS_SUPABASE_URL and GS_PUBLISHABLE_KEY per cloud/README.md.
@@ -197,12 +205,15 @@ node verify-cloud.mjs
 node build-public.mjs --release
 node verify-blog.mjs
 node verify-documents.mjs
-node verify-update.mjs
+git worktree add --detach ../previous-pages origin/gh-pages
+GS_PREVIOUS=../previous-pages node verify-update.mjs
+git worktree remove ../previous-pages
 node verify-vault.mjs
 node verify-travel.mjs
 node verify-experiences.mjs
 node verify-vouchers.mjs
 node verify-finance.mjs
+node verify-earned.mjs
 git worktree add --detach ../gentle-summer-release origin/gh-pages
 rsync -av --delete --exclude=.git --exclude=CNAME dist/ ../gentle-summer-release/
 git -C ../gentle-summer-release add -A
@@ -238,7 +249,15 @@ Tap **Budget** to set a monthly limit. Leave Category blank for the whole month.
 
 Comparisons saved in the private book, including older comparisons, keep their paid amount and discount out of the dashboard. Their usual price appears in spending, budgets and the ledger. Accounts always use the amount paid. Saving a visible comparison from the private editor moves it to that book.
 
-The private wishlist uses virtual progress. Discounts fill open wishes in order. Reordering redistributes that progress. Marking an item bought consumes its share of virtual progress. Enter any actual expense separately. Removing a wish releases progress. Removing a comparison restores the actual price in Money. Previous set-aside marks are retained as history and never create deposits.
+The private wishlist uses virtual progress. Discounts and value from use fill open wishes in order. Reordering redistributes that progress. Marking an item bought consumes its share of virtual progress. Enter any actual expense separately. Removing a wish releases progress. Removing a comparison restores the actual price in Money. Previous set-aside marks are retained as history and never create deposits.
+
+**Earned back** is the third tab of Quiet savings. The shortcut in Savings reveals no totals. A one-off saving works even if you have no idea what your car cost.
+
+- Tap **Log use**, enter the avoided expense and its value, and optionally attach a trip. Skipping a ₹200 cab adds ₹200. Enter ₹50 for fuel and the value becomes ₹150. A trip link lets you reopen the itinerary. Record actual fuel expenses in Ledger or Travel separately.
+- Tap **Add item** and enter the price paid and normal value of one use. You can also start with a copy of an expense, a celebrated wish or an older Kept purchase. Check the prefilled price. A wish supplies its target, which may differ from your receipt.
+- For a ₹4,000 mixer at ₹40 per use, log one use to see ₹3,960 left and 99 more uses at that rate. Use the count field to log several uses on one date. Each use keeps its own value and running cost. Changing the default leaves your history intact.
+- **Repeat** prepares one new use for today with the previous details. Review the trip and cost before saving. **Edit** can assign a one-off saving to an item later. The wishlist counts it once. Avoid entering the same benefit as both a purchase discount and a use.
+- When the recorded value reaches the purchase price, the card shows the date it paid for itself. Further uses count as extra value. Removing an item removes its uses after confirmation. Edits and removals recalculate the date and wishlist, including any shortfall on wishes already celebrated.
 
 Long-press **Ledger**, tap it three times or focus it and press Shift+Enter to open the private view. It uses a local PIN screen lock. Data in browser storage, exported JSON and the local development database remains readable. Protect your device and backups. There is no PIN recovery service.
 

@@ -1,5 +1,23 @@
 # Gentle Summer · continuation guide
 
+## Screenshot collections for every screen change
+
+The user wants a screenshot collection whenever a screen is added or updated. Capture the actual build with fictional data. Include the mobile entry point, empty and populated views, key interactions, forms, confirmations, relevant errors, dark mode and desktop layouts. Check each capture for clipping or stale states. Provide an inline preview, a browsable collection and the original images together in a ZIP. Keep captures outside the repository and out of production. This applies to future features too.
+
+For Earned back, build first, then set `TRAVEL_SHOTS` to a scratch directory when running `node verify-earned.mjs`. Use the corresponding screen suite for later features.
+
+## v2.0.14 · Earned back
+
+Start production work from `release/v2.0.14` at the latest documentation commit. This branch applies Earned back to the v2.0.13 production baseline at `972a48c`. Keep the existing Explore welcome page. `feature/earned-back` includes the unlaunched Spare Seats pilot and the alternative Public / Personal landing page. Use that branch for development of the pilot. Reddit access was requested and approval is pending.
+
+Open Finance → Savings → Earned back. The shortcut reveals no amounts. The existing Ledger gesture opens the same private book on Wishlist. See [the examples](README.md#money-and-savings). The PIN hides the UI only. Notebook storage and JSON backups contain readable private figures. Keep data out of public pages, shared trip payloads and the ordinary dashboard.
+
+- `Marginalia/wwwroot/earned.js` owns the optional `db.earnedBack` object. Items have id, name, price and rate. Uses have id, itemId (empty for a one-off), tripId (optional empty string), day (local ISO), note, benefit, cost and count. Monetary fields are integer paise. `journal.js` validates incoming records. Existing notebooks need no migration.
+- Only the net use value, (benefit − running cost) × count, goes into Quiet savings. `savings.js` adds it to the existing comparison gaps before allocating progress. It never creates a transaction, deposit or change to net worth. No separate balance is written. The older `db.assets` payback display stays independent. Prefilling an item copies the price and name only. Trip links live on the private use record.
+- `finance-studio.css` reuses the book sheets, native enhanced pickers, paper, sun and dark theme. Keep controls compact. Avoid adding extra dock destinations. Active scripts come from `wwwroot/index.html`, independent of the old v1 client.
+- There are 57 generated files with account support and 56 in a guest-only build. The existing Pages CNAME stays outside the build. Only earned.js, savings.js, journal.js, finance-studio.css, index.html and sw.js differ from the previous release. There are no schema changes.
+- Use the release procedure in [README](README.md#public-deployment). The cloud test waits for the receipt editor to close before reading sync status. Use disposable data for release checks. Never publish screenshots, user data or the test account bundle.
+
 ## v2.0.13 · Private vault preview
 
 Source `633bba6` on `feature/private-vault` builds 56 files with account support. Pages commit `db07071` contains the release with the compact cards illustration, themed restore controls and shared confirmation sheets. All nine automated suites passed, including upgrading from v2.0.12. All 56 HTTPS responses matched the build. Mobile Chromium verified profile navigation, the card illustration, restore picker and an offline reload on gentlesummer.com.
