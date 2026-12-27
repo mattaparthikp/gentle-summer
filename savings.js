@@ -8,7 +8,7 @@ window.bindMoneyBooks = function(ctx,reserve){
  const wishes=()=>db.wishes||[];
  const funds=()=>db.realSavings||[];
  const balance=()=>funds().reduce((n,r)=>n+r.cents,0);
- const rows=()=>ledgerRows().filter(x=>x.kind==='Expense'&&x.amount>0).reverse().sort((a,b)=>b.due.localeCompare(a.due));
+ const rows=()=>ledgerRows().filter(x=>x.kind==='Expense'&&(x.amount>0||x.deal?.scope==='ledger'&&x.amount===0)).reverse().sort((a,b)=>b.due.localeCompare(a.due));
  const gap=t=>cents(t.deal?.usual)-cents(t.amount);
  const receiptTotal=()=>rows().reduce((n,t)=>gap(t)>0?n+gap(t):n,0);
  const dateLabel=day=>new Date(fromIso(day)).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
@@ -187,7 +187,7 @@ window.bindMoneyBooks = function(ctx,reserve){
    if(!w&&available)form.querySelector('output').textContent=fmt(available)+' already available for this wish.';
  }
  function purchaseEditor(existing){
-   const available=rows().filter(r=>!r.deal&&r.id&&!r.tripId);
+   const available=rows().filter(r=>!r.deal&&r.id&&!r.tripId&&!r.meal);
    const form=sheet(existing?'Edit comparison':'Add purchase',
      (existing?`<p>${esc(existing.name)} · ${dateLabel(existing.due)}</p>`:
      (available.length?select('source','Purchase','<option value="">New expense</option>'+available.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${fmt(cents(x.amount))} · ${dateLabel(x.due)}</option>`).join('')):'')+
@@ -280,13 +280,14 @@ window.bindMoneyBooks = function(ctx,reserve){
    const wins=rows().filter(t=>gap(t)>0);
    const discounts=wins.reduce((n,t)=>n+gap(t),0),back=earned.total();
    const total=discounts+back,{pending,claimed,pool}=projection(total);
+   const inDining=t=>t.meal||(!t.amount&&window.dining.eligible(t));
    const receipt=t=>`<article class="bk-ticket">
      <div class="bk-line"><small>${dateLabel(t.due)} · ${esc(t.cat||t.category||'Expense')}</small><b>+${fmt(gap(t))}</b></div>
      <h3>${esc(t.name)}</h3>
      <p>${cash(t.deal.usual)} usual price · ${cash(t.amount)} paid · ${Math.round(gap(t)/cents(t.deal.usual)*1000)/10}% off</p>
      ${t.deal.method?`<p>${esc(t.deal.method)}</p>`:''}
      ${t.deal.aside?'<small>Previously marked set aside · Excluded from real savings</small>':''}
-     <div class="bk-line">${button('unlink','Remove comparison',t.id)}${t.tripId&&t.stopId?`<a href="#/travel/${encodeURIComponent(t.tripId)}/plan/${encodeURIComponent(t.stopId)}">Edit in Travel</a>`:button('editReceipt','Edit',t.id)}</div>
+     <div class="bk-line">${inDining(t)?`<a href="${window.dining.href(t)}">Review in Dining →</a>`:button('unlink','Remove comparison',t.id)}${inDining(t)?'':t.tripId&&t.stopId?`<a href="#/travel/${encodeURIComponent(t.tripId)}/plan/${encodeURIComponent(t.stopId)}">Edit in Travel</a>`:button('editReceipt','Edit',t.id)}</div>
    </article>`;
    main.innerHTML=`<section class="bk private-book fade">
      <div class="bk-line"><div class="eyebrow">Private · Virtual only</div>${button('lock','Lock','','btn outline')}</div>
