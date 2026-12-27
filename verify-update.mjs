@@ -13,7 +13,8 @@ function typesFor(file){
 let previous
 if(process.env.GS_PREVIOUS){
   const dir=process.env.GS_PREVIOUS
-  previous=new Map(readdirSync(dir).filter(f=>files.has(f)).map(f=>[f,readFileSync(dir+'/'+f)]))
+  // A guest preview can follow a release whose worker still precaches the account bundle.
+  previous=new Map(readdirSync(dir).filter(f=>files.has(f)||f==='account.js').map(f=>[f,readFileSync(dir+'/'+f)]))
 }
 const server=createServer((req,res)=>{
   const file=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'

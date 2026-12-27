@@ -269,6 +269,7 @@ window.mountMoney = function(ctx, route) {
 
        <button data-new="Expense" class="m-add" aria-label="Add transaction">${icon('plus')} Add</button>
       </div>
+      <a class="dn-fin" href="#/restaurants">${icon('food')}<span>Table diary</span>${tx.some(t=>t.meal)?fmt(tx.filter(t=>t.meal).reduce((n,t)=>n+t.discount,0))+' saved this month':'Log a meal'} ${icon('next')}</a>
       <div class="m-filters" hidden><input type="search" placeholder="Name, category or account" aria-label="Search this month">
        <select class="pk-native" aria-label="Filter by type"><option value="">All types</option><option>Expense</option><option>Income</option><option>Transfer</option></select></div>
       <div class="m-columns" aria-hidden="true"><span>Transaction</span><span>Category</span><span>Account</span><span>Date</span><span>Amount</span></div>
@@ -547,6 +548,7 @@ window.mountMoney = function(ctx, route) {
   function editor(row,kind=row?.kind||'Expense'){
     const old=row&&db.txns.find(t=>t.id===row.id);
     if(row&&!old)return;
+    if(old?.meal){location.hash=window.dining.href(old);return}
     if(old?.tripId&&old.stopId){
       const trip=db.trips.find(t=>t.id===old.tripId);
       if(trip&&db.plans?.some(p=>p.parent===trip.id&&p.id===old.stopId)){
@@ -596,10 +598,13 @@ window.mountMoney = function(ctx, route) {
             <label>How you saved<input name="method" placeholder="Coupon, sale…" maxlength="100" value="${esc(old?.deal?.method)}"></label></div>
           <output aria-live="polite"></output>
         </div>
+        ${old&&window.dining.eligible(old)?`<a href="${window.dining.href(old)}" class="dn-fin">${icon('food')} Review this meal in Dining ${icon('next')}</a>`:''}
         <div data-docs></div>${alert}<div class="m-actions">${remove}<button type="submit" class="m-save btn primary"></button></div>
       </form>`);
     const form=$('#txnForm'), f=form.elements, toggle=$('.m-compare');
     const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),old);
+    const review=form.querySelector('.dn-fin');
+    if(review)form.addEventListener('input',()=>review.hidden=true,{once:true});
     let compare=!!row?.discount,manual=!!old;
     const setVisible=(sel,visible)=>{
       const region=$(sel);

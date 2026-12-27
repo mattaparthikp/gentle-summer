@@ -707,7 +707,7 @@ window.mountTravel=function(ctx,id,tab){
     const items=p?[p]:plans;
     const paid=totals(items.filter(p=>p.txId)).paid;
     const form=show(p?'Delete entry?':'Delete trip?',`<p>${esc(p?p.name:tripName(trip))}${p?'':' and all its plans, journal entries and photos'} will be removed.
-      ${paid?'This reverses '+fmt(paid)+' in Finance and the linked accounts.':''} Linked cinema bookings and local attachments will also be removed.</p>
+      ${paid?'This reverses '+fmt(paid)+' in Finance and the linked accounts.':''} Linked dining reviews, cinema bookings and local attachments will also be removed.</p>
       <button class="tr-cancel" type="button">Cancel</button>`,'Confirm delete');
     $('.tr-cancel').onclick=()=>sheet.close();
     form.onsubmit=e=>{
@@ -805,11 +805,13 @@ window.mountTravel=function(ctx,id,tab){
     const payment=p.payment||(p.amount&&!p.txId?'estimate':'paid');
     const prior=p.txId&&db.txns.find(t=>t.id===p.txId);
     const comparison=prior?.deal||p.deal;
+    const dining=prior&&window.dining.eligible(prior)&&type==='food';
     let compare=!!comparison;
     const fields=(k)=>`data-types="${k}"`;
     const form=show(old?'Edit plan':'Add to trip',`
       <div class="tr-pair">${select('Type','kind',Object.entries(kinds).map(([k,v])=>opt(k,v,type)).join(''))}
       ${chooseDay('Day','day',p.day||0,true)}</div>
+      ${dining?`<a class="dn-fin" href="${window.dining.href(prior)}">${prior.meal?'View meal receipt':'Review this meal'} in Dining →</a>`:''}
       <div class="vw-assist" hidden></div>
       <div class="tr-fields">
       <div ${fields('ride')}>${select('Transport mode','transportMode','<option value="" selected disabled hidden>Choose mode</option>'+modeOptions)}</div>
@@ -867,6 +869,7 @@ window.mountTravel=function(ctx,id,tab){
       `,old?'Save changes':'Add plan',old?()=>confirmDelete(p):null);
     const f=form.elements;
     const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),p);
+    if(dining)form.addEventListener('input',()=>form.querySelector('.dn-fin').hidden=true,{once:true});
     for(const button of sheet.querySelectorAll('[data-locate]')){
       const name=button.dataset.locate;
       const query=()=>{
@@ -1019,6 +1022,9 @@ window.mountTravel=function(ctx,id,tab){
       next.toPin=readPin(d.toPin);
       if((d.pin&&!next.pin)||(d.toPin&&!next.toPin))return error('Use latitude, longitude or clear the map pin.');
       if(!+d.day&&kind==='movie'&&next.visitId)return error('Choose a day for this ticket.');
+      if(prior?.meal&&(!mine||kind!=='food')&&!await summerConfirm('Remove dining review?',
+        'This change removes the meal and its ratings from your Table diary.','Continue'))return;
+      if(!form.isConnected||!sheet.open)return;
       const saved=await saveDocs(next,()=>commit(()=>{
         if(old){removePost(p);db.plans[db.plans.indexOf(p)]=next}
         else db.plans.push(next);
@@ -1030,7 +1036,8 @@ window.mountTravel=function(ctx,id,tab){
               history:[{at:created,balance}],created});
           }
           const cat={movie:'Entertainment',food:'Food',hotel:'Travel',ride:'Transport'}[kind]||'Travel';
-          addTxn({id:next.txId,type:'out',accountId,amount,deal,at:fromIso(d.paidOn),cat,note:name,tripId:trip.id,stopId:next.id,created:prior?.created});
+          addTxn({id:next.txId,type:'out',accountId,amount,deal,at:fromIso(d.paidOn),cat,note:name,tripId:trip.id,stopId:next.id,created:prior?.created,
+            meal:kind==='food'?prior?.meal:undefined});
         }
         movie(next,trip);
         clearStaleLegs(trip);

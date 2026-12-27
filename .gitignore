@@ -46,6 +46,7 @@
 !/verify-travel.mjs
 !/verify-finance.mjs
 !/verify-earned.mjs
+!/verify-dining.mjs
 
 !/cloud/
 !/verify-cloud.mjs

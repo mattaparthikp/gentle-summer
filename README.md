@@ -2,7 +2,7 @@
 
 **[Live v2.0.15](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9b63d8a) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/7777a69) · [Production handoff](HANDOFF.md)
 
-Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. Continue from `feature/earned-back`, which includes both Spare Seats and Earned back.
+Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. The v2.0.15 production source is on `feature/earned-back`. This branch adds [Table diary](#table-diary) in preview.
 
 ## Worth its keep · Earned back
 
@@ -34,7 +34,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `feature/earned-back` for Travel, Finance, Experiences, Vouchers and the Private vault preview. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `feature/dining-diary` for Table diary, Travel, Finance, Experiences, Vouchers and the Private vault preview. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Profile → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -60,6 +60,7 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | [Watchlist](https://gentlesummer.com/#/watch/movie) | Five queues, catalogue lookup, posters, cinema bookings, priority, episode progress, ratings and Undo | `app.js` → `viewWatch`, `watch.css`, `watch-shelf.css`, `cin-book2.css` |
 | `#/vouchers` | Private wallet, app groups, category filters and expiry reminders | `voucher-wallet.js` and `voucher-wallet.css` |
 | `seats.html` and `#/seats/<city>` | Public and in-app community listings, filters and seller contact | `spare-seats.js`, `spare-seats.css`, `cloud/seats.sql` |
+| `#/restaurants` | Table diary, branch and dish rankings, meal discounts | `dining.js`, `dining.css` and `journal.js` |
 | `#/experiences` | Film and theatre ratings, ticket reviews and personal rankings | `experiences.js` and `experiences.css` |
 | `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `journal.js` and `travel-costs.js` |
 | Watched | Partial catalogue | `app.js` and related styles |
@@ -117,6 +118,17 @@ Travel and Experiences link to saved travel and movie offers. Expand the matchin
 Choose **Experiences** in the bottom bar. **Log a visit** records the film, theatre, date, separate one-to-five-star ratings and optional notes. **From your tickets** offers unreviewed cinema visits through today, including paid Travel tickets. Films and Theatres show average scores across visits. Expand a row to review each visit and tap a ticket to edit or delete a rating. Ratings never change payments. Removing a booking leaves the saved review in the diary.
 
 Reviews live in the private notebook and JSON exports. Signing in syncs them alongside the other records. Shared itineraries exclude ratings and notes. The install icon offers the system prompt where supported or platform instructions. Select your name or Profile at the top to reach Settings.
+
+### Table diary
+
+On `feature/dining-diary`, choose **Experiences → Dining** or open `#/restaurants`. The Plate shortcut opens the same view. The four views show visits, restaurants by branch, favourite dishes by place and discounts by provider. Search or choose a month to narrow all four. **Eat here again** offers dishes rated four stars or more at this branch. Last price is a reminder. Confirm the new bill each time.
+
+1. Log the restaurant, area, date, dish names, prices and ratings. Leave dish prices blank for a single total. A blank bill uses the dish sum. Enter a higher bill to include tax, tips or unlisted items.
+2. Pick an account or leave it unlinked. Enter rupees off, a percentage, or the actual payment. Choose District, Swiggy Dineout, EazyDiner, Zomato or type a source. Food voucher suggestions can calculate a capped discount. Confirm the amount on the receipt. Mark a voucher used separately in Vouchers.
+3. An ₹800 bill with 20% off posts one ₹640 Food expense. The ₹160 discount appears in Ledger and counts once toward virtual wishlist progress. Real savings stays unchanged. The discount is visible in your personal notebook. Existing masked purchases stay out of Dining.
+4. For a bill already in Finance, choose **Already in Finance** and review the existing payment. Travel owns trip payment edits. Choose **Remove review only** to keep the expense. **Delete meal & expense** also reverses the payment and removes the receipt. Attached files stay on the device.
+
+Run `node build-public.mjs` and `node verify-dining.mjs` for a local test. Point `DINING_SHOTS` at an existing directory to capture fictional examples.
 
 ### Travel
 
@@ -208,8 +220,8 @@ The production branch has a `CNAME` file containing `gentlesummer.com`. GoDaddy 
 
 ```sh
 git fetch origin
-git switch feature/earned-back
-git pull --ff-only origin feature/earned-back
+git switch feature/dining-diary
+# Check that the reviewed source commit has been pushed before release.
 git status --short
 git rev-parse HEAD
 # Set GS_SUPABASE_URL and GS_PUBLISHABLE_KEY per cloud/README.md.
@@ -227,6 +239,7 @@ node verify-experiences.mjs
 node verify-vouchers.mjs
 node verify-finance.mjs
 node verify-earned.mjs
+node verify-dining.mjs
 node verify-seats.mjs
 rsync -av --delete --exclude=.git --exclude=CNAME dist/ ../gentle-summer-release/
 git -C ../gentle-summer-release add -A

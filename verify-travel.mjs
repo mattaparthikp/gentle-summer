@@ -142,6 +142,11 @@ try{
   await p.waitForSelector('.tr-soon')
   for(const route of hidden){
     await goto(route)
+    if(['plate','restaurants'].includes(route)){
+      await p.waitForSelector('.dn-hero')
+      assert.equal(await p.innerText('#sectionNav [aria-current]'),'Dining')
+      continue
+    }
     await p.waitForSelector('.tr-soon')
     assert.match(await p.innerText('main'),/Coming soon/)
   }
