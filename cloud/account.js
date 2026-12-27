@@ -56,6 +56,22 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
       location.reload()
     }
   })
+  // Public feed and authenticated mutations have no access to the notebook.
+  const seats={
+    signedIn:!!user,
+    async call(action,city,payload={}){
+      const {data:{session}}=await auth.getSession()
+      if(leaving||session?.user.id!==user?.id)throw Error()
+      const headers={apikey:GS_KEY,'Content-Type':'application/json'}
+      if(session)headers.Authorization='Bearer '+session.access_token
+      const res=await fetch(GS_URL+'/rest/v1/rpc/gs_seats',{
+        method:'POST',cache:'no-store',headers,signal:AbortSignal.timeout(15000),
+        body:JSON.stringify({action,city_key:city,payload})
+      })
+      if(!res.ok)throw Error('Seat request failed')
+      return res.json()
+    }
+  }
   if(!user){
     const login=()=>{
       page('Profile',`${settingsLink}<p>Sign in to sync trips, photos, experiences and finances across your devices. Only itineraries you choose to share are visible to friends.</p>
@@ -81,7 +97,7 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
     chip.onclick=login
     if(sharedId)login()
     if(failed){login();message('Google sign-in did not finish. Try again.')}
-    return {store}
+    return {store,seats}
   }
 
   const name=user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Account'
@@ -262,5 +278,5 @@ window.startAccount=async function({guest,notebook,esc,read,replace}){
     document.addEventListener('visibilitychange',()=>{if(!document.hidden||record.dirty)sync()})
     setInterval(()=>{if(!document.hidden)sync()},60000)
   }
-  return {store,initial:notebook(record.data),save,ready,share:shared.preview}
+  return {store,seats,initial:notebook(record.data),save,ready,share:shared.preview}
 }

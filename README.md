@@ -1,5 +1,13 @@
 # gentle summer
 
+## Spare Seats · feature branch
+
+**`feature/spare-seats`** starts from v2.0.13 at `972a48c`. Production is unchanged. The release history below describes the previous app. Read [the pilot setup and Reddit request](cloud/SEATS.md) before connecting the public board.
+
+Open **Experiences → Spare Seats** or use `#/seats/hyderabad` and `#/seats/bengaluru`. The four dock destinations stay intact. Browse Movies, Theatres or Tonight and filter by date, price per seat, quantity, language, format, source or search. Last call means the next three hours. Times use India Standard Time. Listing details show an unverified seller contact or the original Reddit post. Public offers stay separate from personal records.
+
+Run `node verify-seats.mjs --demo` after `npm ci` for a disposable local demo. The signed-in community path requires the new database migration. The server-side Reddit adapter is disabled pending permission. There are no live Reddit or production account tests for this branch. Alerts, payment handling, purchase imports and a moderation dashboard are outside this pilot.
+
 **Accounts and sync** on `feature/private-vault`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
 
 **Drifted** is the Gentle Summer travel journal on `feature/private-vault`. `#/travel` opens a full-screen welcome on every launch. Choose Explore for Home, then use Trips to manage journeys, Friends to keep track of travel companions and Timeline inside each trip to record memories. The app includes **Finance** in the dock. Open it to manage transactions, accounts and savings. Open **Experiences** for the cinema diary and **Vouchers** for your saved offers. Other planned modules show Coming soon. The previous v2.0.0 release is preserved on `version-2.0` at `c7f2a9f`.

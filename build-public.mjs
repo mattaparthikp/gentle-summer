@@ -37,7 +37,7 @@ if(project||key){
   html=html.replace('<script src="journal.js">','<script src="account.js"></script>\n<script src="journal.js">')
 }
 const files=[...html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js))(\?[^"]*)?"/g)]
-assert.equal(files.length,project?23:22,'Review the web asset list before publishing')
+assert.equal(files.length,project?25:24,'Review the web asset list before publishing')
 // Ship the viewer and worker locally, including in the offline shell.
 const pdfRoot=join(root,'node_modules','pdfjs-dist')
 const pdfAssets={'pdf-reader.js':'legacy/build/pdf.min.mjs','pdf-worker.js':'legacy/build/pdf.worker.min.mjs','pdf-license.txt':'LICENSE'}

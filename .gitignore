@@ -54,3 +54,4 @@
 
 !/vault/
 !/verify-vault.mjs
+!/verify-seats.mjs

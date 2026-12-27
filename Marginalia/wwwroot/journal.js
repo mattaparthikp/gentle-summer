@@ -160,10 +160,11 @@ function navigation(category,view,id){
   }
   const local=$('#sectionNav');
   const travel=view==='travel'&&['all','trips','friends','past','saved','ideas','journal'].includes(id);
-  const links=travel?travelViews:['money','accounts','finance'].includes(view)?financeViews:[];
+  const cinema=view==='experiences'||view==='seats';
+  const links=cinema?[['experiences','My diary'],['seats','Spare Seats']]:travel?travelViews:['money','accounts','finance'].includes(view)?financeViews:[];
   local.hidden=!links.length;
   local.ariaLabel=category+' views';
-  const selected=travel?(id==='all'?0:id==='friends'?2:1):(view==='accounts'?1:id==='reserve'?2:0);
+  const selected=cinema?(view==='seats'?1:0):travel?(id==='all'?0:id==='friends'?2:1):(view==='accounts'?1:id==='reserve'?2:0);
   local.innerHTML=links.map(([path,label],i)=>`<a href="#/${path}" ${i===selected?'aria-current="page"':''}>${label}</a>`).join('');
 }
 function toast(message,detail,actions=[],duration=2300){
@@ -181,15 +182,16 @@ function toast(message,detail,actions=[],duration=2300){
     toast.timer=setTimeout(()=>notice.textContent='',duration);
   }
 }
-let leaveVault;
+let leaveVault,leaveSeats;
 function render(){
   leaveVault?.();leaveVault=null;
+  leaveSeats?.();leaveSeats=null;
   window.closeMoneyBooks?.();
   const [,view='travel',id,tab]=location.hash.split('/');
   const diary=view==='experiences';
   const vouchers=view==='vouchers'||view==='coupons';
   const finance=view==='money'||view==='accounts'||view==='finance';
-  const category=view==='vault'?'Vault':vouchers?'Vouchers':diary?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
+  const category=view==='vault'?'Vault':vouchers?'Vouchers':(diary||view==='seats')?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
   $('.mast small').textContent=category;
   document.title='Gentle Summer · '+category;
   const landing=view==='travel'&&!id;
@@ -204,6 +206,9 @@ function render(){
     leaveVault=window.mountVault({main,store,db,cash,save,uid});
   }else if(vouchers){
     window.voucherWallet.mount({main,db,uid,esc,cash,today,save,toast,updateBadge},id);
+  }else if(view==='seats'){
+    document.title='Spare Seats · Gentle Summer';
+    leaveSeats=window.mountSeats({main,esc,toast,api:cloud?.seats,city:id,listing:tab});
   }else if(diary){
     window.mountExperiences({main,db,uid,esc,today,save,render,toast},id);
   }else if(finance){
