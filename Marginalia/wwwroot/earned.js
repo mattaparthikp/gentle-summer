@@ -1,16 +1,19 @@
-// Private, estimated use value. Only the use log contributes to Quiet savings.
+// Private, estimated use value. Only positive net value per item contributes to Quiet savings.
 window.earnedBack=(()=>{
   'use strict';
   const value=u=>(u.benefit-u.cost)*u.count;
   const positive=n=>Number.isSafeInteger(n)&&n>0;
   const validDay=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&
     Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  const categories=['Fuel','Service','Repairs','Insurance','Electricity','Supplies','Other'];
   function validate(book){
     if(book===undefined)return;
     const invalid=()=>{throw Error('Invalid Earned back records')};
     if(!Array.isArray(book?.items)||!Array.isArray(book?.uses))invalid();
+    const expenses=book.costs===undefined?[]:book.costs;
+    if(!Array.isArray(expenses))invalid();
     const ids=new Set();
-    for(const row of [...book.items,...book.uses]){
+    for(const row of [...book.items,...book.uses,...expenses]){
       if(typeof row?.id!=='string'||!row.id||ids.has(row.id))invalid();
       ids.add(row.id);
     }
@@ -18,12 +21,20 @@ window.earnedBack=(()=>{
     for(const i of book.items){
       if(typeof i.name!=='string'||!i.name.trim()||!positive(i.price)||(i.rate!==null&&!positive(i.rate)))invalid();
     }
+    const sources=new Set();
     let sum=0;
+    for(const c of expenses){
+      if(!items.has(c.itemId)||!validDay(c.day)||!categories.includes(c.category)||typeof c.note!=='string'||
+         !positive(c.cents)||typeof c.txnId!=='string'||sources.has(c.txnId))invalid();
+      if(c.txnId)sources.add(c.txnId);
+      sum+=c.cents;
+      if(!positive(sum))invalid();
+    }
     for(const u of book.uses){
       if(!validDay(u.day)||typeof u.note!=='string'||!(items.has(u.itemId)||u.itemId===''&&u.note.trim())||
          typeof u.tripId!=='string'||!positive(u.count)||!positive(u.benefit)||!Number.isSafeInteger(u.cost)||
          u.cost<0||!positive(value(u)))invalid();
-      sum+=value(u);
+      sum+=u.benefit*u.count;
       if(!positive(sum))invalid();
     }
   }
@@ -52,22 +63,59 @@ window.earnedBack=(()=>{
       confirmChange,draw,projection,receiptTotal}=ctx;
     const items=()=>db.earnedBack?.items||[];
     const uses=()=>db.earnedBack?.uses||[];
-    const total=()=>uses().reduce((n,u)=>n+value(u),0);
-    const patch=(nextItems,nextUses)=>({earnedBack:{...db.earnedBack,items:nextItems,uses:nextUses}});
+    const costs=()=>db.earnedBack?.costs||[];
+    const patch=(nextItems,nextUses,nextCosts=costs())=>({earnedBack:{...db.earnedBack,items:nextItems,uses:nextUses,costs:nextCosts}});
+    // An operating deficit carries forward on this item alone. Other wishes keep
+    // the value from unrelated purchases, one-off savings and other items.
+    function total(log=uses(),expenses=costs()){
+      const net=new Map();
+      for(const u of log)net.set(u.itemId,(net.get(u.itemId)||0)+value(u));
+      for(const c of expenses)net.set(c.itemId,(net.get(c.itemId)||0)-c.cents);
+      let credit=0;
+      for(const n of net.values())credit+=Math.max(0,n);
+      return credit;
+    }
     const show=notice=>draw('earned',notice);
     const option=(id,name,chosen)=>`<option value="${esc(id)}" ${id===chosen?'selected':''}>${esc(name)}</option>`;
     const times=n=>n+(n===1?' use':' uses');
     const tripName=t=>t.title||t.place||t.name||'Trip';
     const itemById=id=>items().find(i=>i.id===id);
     const fieldPair=(a,b)=>`<div class="bk-pair">${a}${b}</div>`;
-    // First crossing is recalculated after edits, backdating and removals.
-    function stats(item,entries){
-      let earned=0,count=0,paidOn='';
+    const byDay=(a,b)=>a.day.localeCompare(b.day);
+    const entriesFor=id=>uses().filter(u=>u.itemId===id);
+    const costsFor=id=>costs().filter(c=>c.itemId===id);
+    // End-of-day totals avoid a transient crossing when the order of two
+    // entries on the same date changes. A later bill can reopen the target.
+    function stats(item,entries=entriesFor(item.id),expenses=costsFor(item.id)){
+      const daily=new Map();
+      const post=(day,n)=>daily.set(day,(daily.get(day)||0)+n);
+      let earned=0,count=0,paidOn='',gross=0,spent=0;
       for(const u of entries){
-        earned+=value(u);count+=u.count;
-        if(earned>=item.price&&!paidOn)paidOn=u.day;
+        gross+=u.benefit*u.count;
+        spent+=u.cost*u.count;
+        count+=u.count;
+        post(u.day,value(u));
       }
-      return {earned,count,paidOn,left:Math.max(0,item.price-earned)};
+      for(const c of expenses){
+        spent+=c.cents;
+        post(c.day,-c.cents);
+      }
+      for(const day of [...daily.keys()].sort()){
+        earned+=daily.get(day);
+        if(earned<item.price)paidOn='';
+        else if(!paidOn)paidOn=day;
+      }
+      return {earned,count,paidOn,gross,spent,left:Math.max(0,item.price-earned)};
+    }
+    function costRow(c,linked){
+      const name=itemById(c.itemId)?.name;
+      return `<li class="eb-row eb-expense"><div><b>${esc(c.category)}</b>${c.note?`<small>${esc(c.note)}</small>`:''}
+        <small>${esc([linked&&name,dateLabel(c.day),c.txnId&&'Ledger copy'].filter(Boolean).join(' · '))}</small></div>
+        <div><b>−${fmt(c.cents)}</b>${button('editCost','Edit',c.id)}</div></li>`;
+    }
+    function history(entries,expenses,linked=false){
+      return [...entries.map(u=>({day:u.day,html:historyRow(u,linked)})),...expenses.map(c=>({day:c.day,html:costRow(c,linked)}))]
+        .sort(byDay).reverse().map(r=>r.html).join('');
     }
     function historyRow(u,linked=false){
       const name=itemById(u.itemId)?.name;
@@ -78,38 +126,53 @@ window.earnedBack=(()=>{
         ${trip?`<a href="#/travel/${encodeURIComponent(trip.id)}">${esc(tripName(trip))} ↗</a>`:''}</div>
         <div><b>+${fmt(value(u))}</b><div class="eb-actions">${button('repeatUse','Repeat',u.id)}${button('editUse','Edit',u.id)}</div></div></li>`;
     }
-    function card(i,entries){
-      const {earned,count,paidOn,left}=stats(i,entries);
-      const percent=left?Math.min(99,Math.floor(earned/i.price*100)):100;
+    function card(i,entries,expenses,summary,single){
+      const {earned,count,paidOn,left,gross,spent}=summary;
+      const fraction=Math.max(0,Math.min(100,100*earned/i.price));
+      const percent=left?Math.min(99.99,Math.round(fraction*100)/100):100;
       const beyond=earned-i.price;
-      const pace=i.rate===null?(count?fmt(Math.round(earned/count))+' average per use':'Custom each time'):
+      const pace=i.rate===null?(count?fmt(Math.round(earned/count))+' avg. net per use':'Custom each time'):
         times(Math.ceil(left/i.rate))+' at '+fmt(i.rate)+' each';
       return `<article class="eb-card ${paidOn?'eb-paid':''}">
         <div class="bk-line"><h3>${esc(i.name)}</h3>${button('editItem','Edit item',i.id)}</div>
-        <div class="bk-line"><span><b>${fmt(earned)}</b> of ${fmt(i.price)}</span><b>${percent}%</b></div>
-        <div class="eb-track" role="progressbar" aria-label="${esc(i.name)} recovered" aria-valuenow="${percent}"><i style="width:${Math.min(100,100*earned/i.price)}%"></i></div>
-        ${left?`<p><b>${fmt(left)} to go</b> · ${pace}</p>`:
+        ${spent?`<dl class="eb-math">
+          <div><dt>Value of uses</dt><dd>${fmt(gross)}</dd></div>
+          <div><dt>Running costs</dt><dd>−${fmt(spent)}</dd></div>
+          <div><dt>Net value</dt><dd>${fmt(earned)}</dd></div>
+        </dl>`:''}
+        <div class="bk-line"><span>${spent?'Price paid '+fmt(i.price):`<b>${fmt(earned)}</b> of ${fmt(i.price)}`}</span><b>${percent}% recovered</b></div>
+        <div class="eb-track" role="progressbar" aria-label="${esc(i.name)} recovered" aria-valuenow="${percent}"><i style="width:${fraction}%"></i></div>
+        ${left?`<p><b>${fmt(left)} to go</b> · ${earned<0?fmt(-earned)+' in costs to cover first':pace}</p>`:
         `<p><b>✓ Paid for itself</b> · ${dateLabel(paidOn)}${beyond?' · '+fmt(beyond)+' extra':''}</p>`}
-        <div class="bk-line"><small>${times(count)}${count?' · '+fmt(Math.round(i.price/count))+' cost per use':' so far'}</small>
-        ${button('logUse','+ Log use',i.id,'btn outline')}</div>
-        ${count?`<details><summary>Use history</summary><ul>${entries.reverse().map(u=>historyRow(u)).join('')}</ul></details>`:''}
+        <small>${times(count)}${count?' · '+fmt(Math.round((i.price+spent)/count))+' cost per use':' so far'}</small>
+        <div class="eb-tools">${button('addCost','+ Log cost',i.id,'btn outline')}${button('logUse','+ Log use',i.id,'btn')}</div>
+        ${!single&&(count||expenses.length)?`<details><summary>${expenses.length?'Uses &amp; costs':'Use history'}</summary><ul>${history(entries,expenses)}</ul></details>`:''}
       </article>`;
     }
     function page(notice){
-      const log=[...uses()].sort((a,b)=>a.day.localeCompare(b.day));
-      const grouped=new Map(items().map(i=>[i.id,[]]));
-      for(const u of log)grouped.get(u.itemId)?.push(u);
-      const paid=items().filter(i=>stats(i,grouped.get(i.id)).paidOn).length;
+      const log=uses();
+      const grouped=new Map(items().map(i=>[i.id,{entries:[],expenses:[]}]));
+      for(const u of log)grouped.get(u.itemId)?.entries.push(u);
+      for(const c of costs())grouped.get(c.itemId)?.expenses.push(c);
+      const single=items().length===1&&log.every(u=>u.itemId);
+      let paid=0;
+      const cards=items().map(i=>{
+        const {entries,expenses}=grouped.get(i.id);
+        const summary=stats(i,entries,expenses);
+        if(summary.paidOn)paid++;
+        return card(i,entries,expenses,summary,single);
+      }).join('');
       const month=today().slice(0,7);
-      const monthly=log.reduce((n,u)=>u.day.startsWith(month)?n+value(u):n,0);
+      const monthly=log.reduce((n,u)=>u.day.startsWith(month)?n+value(u):n,0)-
+        costs().reduce((n,c)=>c.day.startsWith(month)?n+c.cents:n,0);
       return `<section class="eb-hero"><div>${art}<h2>Worth its keep.</h2>
-        <p>${log.length?`<b>${fmt(monthly)}</b> this month<br>${times(log.reduce((n,u)=>n+u.count,0))} in all${paid?' · '+paid+(paid===1?' item':' items')+' paid back':''}`:
+        <p>${log.length||costs().length?`<b>${fmt(monthly)}</b> net this month<br>${times(log.reduce((n,u)=>n+u.count,0))} in all${paid?' · '+paid+(paid===1?' item':' items')+' paid back':''}`:
           'Drove instead of taking a cab? Log the fare you skipped. Track a purchase to see when it pays for itself.'}</p></div>
         <small>Estimates count toward wishes only. Your cash stays the same.</small></section>
         ${notice?`<div class="eb-note" role="status">${esc(notice)}</div>`:''}
         <div class="bk-line"><h2>Things I own</h2>${button('addItem','+ Add item','','btn outline')}</div>
-        ${items().map(i=>card(i,grouped.get(i.id))).join('')||`<p class="eb-tip">A ${fmt(400000)} mixer earns its keep in 100 uses worth ${fmt(4000)} each. Add yours to start counting.</p>`}
-        ${log.length?`<section class="eb-log"><h2>All uses</h2><ul>${log.reverse().map(u=>historyRow(u,true)).join('')}</ul></section>`:''}`;
+        ${cards||`<p class="eb-tip">A ${fmt(400000)} mixer earns its keep in 100 uses worth ${fmt(4000)} each. Add yours to start counting.</p>`}
+        ${log.length||costs().length?`<section class="eb-log"><h2>${single?'History':costs().length?'All uses &amp; costs':'All uses'}</h2><ul>${history(log,costs(),!single)}</ul></section>`:''}`;
     }
 
     function removeAction(form,label,title,detail,change){
@@ -144,8 +207,7 @@ window.earnedBack=(()=>{
           });
         });
       const fields=form.elements;
-      const entries=item?uses().filter(u=>u.itemId===item.id):[];
-      const earned=entries.reduce((s,u)=>s+value(u),0);
+      const earned=item?stats(item).earned:0;
       let custom=item?.rate===null;
       function preview(){
         const left=cents(fields.price.value)-earned;
@@ -171,8 +233,84 @@ window.earnedBack=(()=>{
         preview();
       };
       form.addEventListener('input',preview);preview();
-      if(item)removeAction(form,'Remove item','Remove this item?',item.name+' and '+times(entries.reduce((s,u)=>s+u.count,0))+
-        ' will be removed. Virtual progress will fall by '+fmt(earned)+'.',patch(items().filter(i=>i!==item),uses().filter(u=>u.itemId!==item.id)));
+      if(item)removeAction(form,'Remove item','Remove this item?',item.name+' and all its uses and costs will be removed. Virtual progress will fall by '+fmt(Math.max(0,earned))+'.',
+        patch(items().filter(i=>i!==item),uses().filter(u=>u.itemId!==item.id),costs().filter(c=>c.itemId!==item.id)));
+    }
+
+    function costEditor(item,existing){
+      const copied=new Set(costs().map(c=>c.txnId));
+      const sources=existing?[]:rows().filter(t=>typeof t.id==='string'&&t.id&&!copied.has(t.id)&&
+        validDay(t.due)&&t.due<=today()&&ctx.positive(t.amount));
+      const previous=costsFor(item.id).filter(c=>c!==existing);
+      const entries=entriesFor(item.id);
+      const inline=entries.reduce((n,u)=>n+u.cost*u.count,0);
+      const old=stats(item,entries);
+      const id=existing?.id||uid();
+      const form=sheet(existing?'Edit cost':'Log a cost',
+        `<div class="eb-caption">${esc(item.name)} · ${fmt(old.earned)} net</div>`+
+        (sources.length?select('source','Copy a Ledger expense · optional','<option value="">Enter manually</option>'+sources.map(t=>
+          option(t.id,`${dateLabel(t.due)} · ${t.name||t.category||'Expense'} · ${fmt(cents(t.amount))}`)).join('')):'')+
+        select('category','What was it for?',categories.map(k=>option(k,k,existing?.category||'Service')).join(''))+
+        fieldPair(amount('expense','Cost ('+cur()+')',existing?existing.cents/100:''),date(existing?.day))+
+        text('note','Note · optional',existing?.note)+
+        '<output class="eb-preview eb-cost-preview" aria-live="polite"></output>'+
+        '<div class="eb-check" hidden><label><input type="checkbox" name="distinct"><span></span></label></div>'+
+        '<p class="eb-hint"></p>',existing?'Save changes':'Save cost',data=>{
+          const c=record(data);
+          if(!validDay(c.day)||c.day>today())return 'Choose today or an earlier date.';
+          if(!positive(c.cents))return 'Enter a positive cost.';
+          if(warning(c)&&!data.distinct)return 'Confirm this cost is separate before saving.';
+          const list=existing?costs().map(x=>x===existing?c:x):[...costs(),c];
+          const next=patch(items(),uses(),list);
+          try{validate(next.earnedBack)}catch{return 'Check the amount or whether this expense was already used.'}
+          return commit(next,()=>reveal(item));
+        });
+      const f=form.elements;
+      const check=form.querySelector('.eb-check');
+      function record(data){
+        return {id,itemId:item.id,category:data.category,note:data.note.trim(),day:data.day,
+          cents:cents(data.expense),txnId:existing?.txnId||data.source||''};
+      }
+      function warning(c){
+        if(existing&&existing.day===c.day&&existing.cents===c.cents&&existing.category===c.category)return '';
+        if(previous.some(x=>x.day===c.day&&x.cents===c.cents))return 'Another cost has this date and amount. This is a separate bill.';
+        if(inline&&(c.category==='Fuel'||entries.some(u=>u.cost&&u.day===c.day)))return 'Uses already include '+fmt(inline)+' in costs. This bill is separate.';
+        return '';
+      }
+      function preview(){
+        const c=record(Object.fromEntries(new FormData(form)));
+        const next=stats(item,entries,[...previous,c]);
+        const tip=warning(c);
+        check.hidden=!tip;
+        check.querySelector('span').textContent=tip;
+        form.querySelector('.eb-hint').textContent=c.txnId?'Copied once from Ledger. Changes here stay with this item.':
+          'Only include costs you haven’t counted per use. This changes payback and Quiet savings only. Record cash spending in Ledger.';
+        const change=Math.max(0,next.earned)-Math.max(0,old.earned);
+        form.querySelector('output').textContent=positive(c.cents)?[
+          fmt(next.earned)+' net after costs',
+          next.left?fmt(next.left)+' left to recover':next.earned===item.price?'Paid for itself':fmt(next.earned-item.price)+' beyond break-even',
+          change?(change<0?'−':'+')+fmt(Math.abs(change))+' in Quiet savings':'Quiet savings unchanged'
+        ].join('\n'):'';
+      }
+      if(f.source)f.source.onchange=()=>{
+        const t=sources.find(r=>r.id===f.source.value);
+        f.expense.value=t?.amount||'';
+        f.day.value=t?.due||today();
+        f.note.value=(t?.name||'').slice(0,100);
+        f.distinct.checked=false;
+        preview();
+      };
+      form.addEventListener('input',e=>{
+        if(e.target!==f.distinct)f.distinct.checked=false;
+        preview();
+      });
+      preview();
+      if(existing)removeAction(form,'Remove cost','Remove this cost?',fmt(existing.cents)+' will be removed from '+item.name+'’s costs. Ledger stays unchanged.',
+        patch(items(),uses(),costs().filter(c=>c!==existing)));
+    }
+    function reveal(item){
+      show();
+      ctx.main.querySelectorAll('.eb-card')[items().indexOf(item)]?.scrollIntoView({block:'center'});
     }
 
     function useEditor(item,existing,repeat){
@@ -187,7 +325,7 @@ window.earnedBack=(()=>{
           `<label>Running cost (${cur()})<input name="cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional" value="${amounts?.cost?amounts.cost/100:''}"></label>`)+
         fieldPair(date(existing?.day),`<label>Uses<input name="count" type="number" min="1" step="1" inputmode="numeric" required value="${existing?.count||1}"></label>`)+
         (trips.length?select('tripId','Trip · optional',option('','No trip')+trips.map(t=>option(t.id,tripName(t),preset?.tripId)).join('')):'')+
-        '<output class="eb-preview" aria-live="polite"></output><p>Enter fuel or other costs per use. We’ll subtract them. Record actual spending separately in Ledger.</p>',
+        '<output class="eb-preview" aria-live="polite"></output><p class="eb-use-hint"></p>',
         existing?'Save changes':'Log use',data=>{
           const u=record(data);
           if(!u.itemId&&!u.note)return 'Give this saving a name.';
@@ -208,9 +346,9 @@ window.earnedBack=(()=>{
       }
       function previewText(u){
         const current=itemById(u.itemId);
-        const delta=value(u)-(existing?value(existing):0);
+        const delta=total([...uses().filter(x=>x!==existing),u])-total();
         const after=projection(before+delta);
-        const parts=[existing?'Updated value '+fmt(value(u)):'+'+fmt(value(u))+' in quiet savings'];
+        const parts=[existing?'Updated value '+fmt(value(u)):delta?'+'+fmt(delta)+' in quiet savings':fmt(value(u))+' toward running costs'];
         if(current){
           const entries=uses().filter(x=>x.itemId===current.id);
           const old=stats(current,entries);
@@ -227,6 +365,10 @@ window.earnedBack=(()=>{
       function syncLabel(){
         const linked=!!f.itemId?.value;
         const variable=itemById(f.itemId?.value)?.rate===null;
+        const bills=linked&&costsFor(f.itemId.value).reduce((n,c)=>n+c.cents,0);
+        form.querySelector('.eb-use-hint').textContent=bills?
+          fmt(bills)+' already logged separately. Leave running cost blank for anything included there.':
+          'Enter costs per use or log bills separately on the item. Count each cost only once.';
         f.benefit.parentNode.firstChild.textContent=(variable&&+f.count.value===1?'Value this time':'Value per use')+' ('+cur()+')';
         f.benefit.placeholder=variable?'Enter amount':'';
         f.note.required=!linked;
@@ -247,10 +389,18 @@ window.earnedBack=(()=>{
         syncLabel();preview();
       };
       syncLabel();form.addEventListener('input',preview);preview();
-      if(existing)removeAction(form,'Remove use','Remove this use?',fmt(value(existing))+' will be taken out of virtual progress.',
-        patch(items(),uses().filter(u=>u!==existing)));
+      if(existing){
+        const remaining=uses().filter(u=>u!==existing);
+        removeAction(form,'Remove use','Remove this use?',fmt(total()-total(remaining))+' will be taken out of virtual progress.',patch(items(),remaining));
+      }
     }
     function handle(op,id){
+      if(op==='addCost')return costEditor(itemById(id));
+      if(op==='editCost'){
+        const c=costs().find(x=>x.id===id);
+        if(c)return costEditor(itemById(c.itemId),c);
+        return;
+      }
       if(op==='addItem'||op==='editItem')return itemEditor(itemById(id));
       if(op==='logUse')return useEditor(itemById(id));
       const u=uses().find(x=>x.id===id);

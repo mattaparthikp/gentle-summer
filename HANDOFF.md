@@ -1,5 +1,9 @@
 # Gentle Summer · continuation guide
 
+## Earned back changes since v2.0.18
+
+The branch adds custom values per use and operating costs. Production remains at v2.0.18 until a release. See [the user guide](README.md#money-and-savings) and [the implementation notes](#earned-back--current-branch). Keep the existing screen lock and separate real and virtual balances.
+
 ## Key-free maps · v2.0.18
 
 - The owner wants no billing or payment risk. Do not enable paid APIs or require a Maps key. The app uses ordinary Google Maps links for external navigation and the existing static PWA for everything else. See [usage and service limits](README.md#maps-and-place-search). No infrastructure change was needed.
@@ -64,9 +68,10 @@ Earned back first shipped separately in v2.0.14 and remains in the combined v2.0
 Open Finance → Savings → Earned back. The shortcut reveals no amounts. The existing Ledger gesture opens the same private book on Wishlist. See [the examples](README.md#money-and-savings). The PIN hides the UI only. Notebook storage and JSON backups contain readable private figures. Keep data out of public pages, shared trip payloads and the ordinary dashboard.
 
 - `Marginalia/wwwroot/earned.js` owns the optional `db.earnedBack` object. Items have id, name, price and rate. A positive rate means Fixed per use. An explicit null means Custom each time. New and repeated custom uses start with empty value and cost fields. Switching modes preserves the entire use log. For custom items, the card shows the historical net average until break-even. Uses have id, itemId (empty for a one-off), tripId (optional empty string), day (local ISO), note, benefit, cost and count. Monetary fields are integer paise. `journal.js` validates incoming records. Existing notebooks need no migration.
-- Only the net use value, (benefit − running cost) × count, goes into Quiet savings. `savings.js` adds it to the existing comparison gaps before allocating progress. It never creates a transaction, deposit or change to net worth. No separate balance is written. The older `db.assets` payback display stays independent. Prefilling an item copies the price and name only. Trip links live on the private use record.
+- The optional `db.earnedBack.costs` array holds id, itemId, local ISO day, category, cents, note and txnId. The latter is an empty string for manual costs or a unique Ledger source ID for a one-time copy. Edits never post to Ledger. Deleting an item also removes its uses and costs. The use editor reminds people about existing bills. Possible duplicates can require a separate-cost confirmation.
+- For each item, sum (benefit − per-use cost) × count and subtract item costs. The signed result drives the card. The payback date is the start of the current uninterrupted run of days at or above the target. The monthly figure is signed activity. Quiet savings gets each item’s positive net contribution plus unlinked uses. `savings.js` adds it to the existing comparison gaps before allocating progress. It never creates a transaction, deposit or change to net worth. No separate balance is written. The older `db.assets` payback display stays independent. Prefilling an item copies the price and name only. Trip links live on the private use record.
 - `finance-studio.css` reuses the book sheets, native enhanced pickers, paper, sun and dark theme. Keep controls compact. Avoid adding extra dock destinations. Active scripts come from `wwwroot/index.html`, independent of the old v1 client.
-- After `npm ci`, run `node build-public.mjs` then `node verify-earned.mjs` and `node verify-finance.mjs`. The Earned back suite covers fixed and custom values, switching modes, both themes at seven widths, wrong PIN, actual price, trip links, repeats, edits, milestone, claims, shortfalls, backups, offline reload and failed writes. The other nine suites are in the README. Run cloud and seats sequentially since both build the same test directory.
+- After `npm ci`, run `node build-public.mjs` then `node verify-earned.mjs` and `node verify-finance.mjs`. The Earned back suite covers net recovery, deficits, reopening and recovering after repairs, Ledger copies, fixed and custom values, switching modes, both themes at seven widths, wrong PIN, actual price, trip links, repeats, edits, milestone, claims, shortfalls, backups, offline reload and failed writes. The other nine suites are in the README. Run cloud and seats sequentially since both build the same test directory.
 
 ## Spare Seats · community listings
 

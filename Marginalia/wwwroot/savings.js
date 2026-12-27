@@ -337,7 +337,7 @@ window.bindMoneyBooks = function(ctx,reserve){
      case 'lock':lock();break;
      case 'pin':requestPin(true);break;
      case 'wishes':case 'receipts':case 'earned':draw(op);break;
-     case 'addItem':case 'editItem':case 'logUse':case 'editUse':case 'repeatUse':earned.handle(op,id);break;
+     case 'addCost':case 'editCost':case 'addItem':case 'editItem':case 'logUse':case 'editUse':case 'repeatUse':earned.handle(op,id);break;
      case 'wish':goalEditor();break;
      case 'editWish':goalEditor(goal);break;
      case 'purchase':purchaseEditor();break;
