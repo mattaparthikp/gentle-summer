@@ -1,5 +1,11 @@
 # Gentle Summer · continuation guide
 
+## Screenshot collections for every screen change
+
+The user wants a screenshot collection whenever a screen is added or updated. Capture the actual build with fictional data. Include the mobile entry point, empty and populated views, key interactions, forms, confirmations, relevant errors, dark mode and desktop layouts. Check each capture for clipping or stale states. Provide an inline preview, a browsable collection and the original images together in a ZIP. Keep captures outside the repository and out of production. This applies to future features too.
+
+For Earned back, build first, then set `TRAVEL_SHOTS` to a scratch directory when running `node verify-earned.mjs`. Use the corresponding screen suite for later features.
+
 ## Earned back · current branch
 
 Continue from `feature/earned-back`, based on `feature/spare-seats` at `36e16fd`. Production remains unchanged. The inherited Spare Seats pilot still needs its own setup. The user submitted the Reddit access request. Keep imports disabled pending permission.
