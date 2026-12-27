@@ -144,51 +144,36 @@ window.addEventListener('message',function start(event){
     b.innerHTML=icon(hidden?'eye':'hide');
     b.ariaLabel=(hidden?'Show ':'Hide ')+b.closest('label').firstChild.textContent;
   });
-  // The same garden gate opens onto the sea when the vault is unlocked.
-  function garden(open){
-    return `<svg class="garden" viewBox="0 0 228 132" aria-hidden="true">
-      <g fill="var(--dune)">
-        <path d="M66 91Q85 72 108 66L176 64Q205 42 230 44V132H66Z"/>
-        <path d="M33 107Q62 83 106 81V121Z" fill="var(--ridge)"/>
+  // The sealed envelope opens to reveal a postcard after unlock.
+  function letter(open){
+    return `<svg class="letter" viewBox="0 0 228 132" aria-hidden="true">
+      <ellipse cx="143" cy="116" rx="75" ry="4" fill="#784128" opacity=".12"/>
+      <g transform="rotate(-9 137 75)" stroke="#50352b" stroke-width="1.35">
+       ${open?`<path fill="#ce7a42" d="M80 111V46l52-34q4-3 8 0l52 34v65Z"/>
+       <path fill="#fff8e7" d="M88 31h96v69H88Z"/>
+       <circle cx="142" cy="57" r="16" fill="var(--orb)" stroke="none"/>
+       <path stroke="none" fill="var(--ridge)" d="M90 74l22-22 26 15 28-21 16 14v38H90Z"/>
+       <path stroke="none" fill="var(--leaf)" d="M89 63q28-3 54 9 23-11 40-11v35H89Z"/>
+       <path d="M103 45q4 0 6 3 2-5 6-5m3-4 3 2 4-3"/>
+       <path fill="#ffe6be" d="M80 46l56 39 56-39v65H80Z"/>
+       <path fill="#fff2d9" d="M80 111l51-39q5-4 10 0l51 39Z"/>`:`<path fill="#ffe6be" d="M80 46h112v65H80Z"/>
+       <path fill="#ffefd4" d="M80 111l51-39q5-4 10 0l51 39Z"/>
+       <path fill="#fff7e6" d="M80 46l52 39q4 3 8 0l52-39Z"/>
+       <path d="M86 106l23-17m57 0 20 17" stroke="#d89f73" stroke-width="1"/>
+       <circle cx="136" cy="78" r="15" fill="#cc5124"/>
+       <circle cx="136" cy="78" r="11.7" fill="#dd5e2b" stroke="#963818"/>
+       <path d="M130 79a6 6 0 1 1 12 0q-6-3-12 0m-2 4q4-4 8-2t8-1" fill="#ffd297" stroke="#ffd297"/>`}
       </g>
-      <g class="day" stroke="var(--line)" stroke-width="1.45">
-        <path d="M64 40q6 0 10 5 2-7 10-8m-3-10q5 0 7 3 2-4 7-5"/>
+      <g stroke="var(--leaf)" fill="var(--leaf)" stroke-width="1.25">
+       <path fill="none" d="M52 119Q102 90 95 27M94 64q11-12 19-20M84 84 67 69"/>
+       <path d="M95 39q-12-12 3-26 4 16-3 26M92 63Q69 54 72 34q18 11 20 29M91 72q14-21 30-18-10 16-30 18M80 88Q60 83 55 61q18 7 25 27M71 102q16-15 33-11-13 14-33 11M65 109Q48 107 42 88q15 5 23 21M102 55q1-17 18-25-2 14-18 25"/>
       </g>
-      <g class="night" fill="#ffe6b6">
-        <path d="M70 30q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6M89 16q0 4 3 4-3 0-3 4 0-4-3-4 3 0 3-4"/>
-        <circle cx="84" cy="45" r="1"/><circle cx="198" cy="19" r="1.4"/>
-      </g>
-      <path fill="var(--ridge)" d="M167 85Q204 61 229 66V132H135Z"/>
-      <g stroke="var(--line)" stroke-width="1.2">
-        <path fill="var(--edge)" d="M103 96V46a33 33 0 0 1 33-33h7a33 33 0 0 1 33 33v50Z"/>
-        <path fill="var(--stone)" d="M103 96V46a33 33 0 0 1 66 0v50Z"/>
-        <path d="M103 48h9m48 0h9m-61-20 8 5m40 0 8-5m-28-15v9" opacity=".5"/>
-      </g>
-      ${open?`<path fill="var(--sky)" d="M112 95V46a24 24 0 0 1 48 0v49Z"/>
-      <circle cx="136" cy="60" r="16" fill="var(--orb)"/>
-      <path stroke="#fff0d4" stroke-width="1.2" d="M115 54h12m17-4h11m-8 3h4"/>
-      <path fill="var(--sea)" d="M112 69h48v26h-48z"/>
-      <path stroke="var(--glint)" stroke-width="1.6" d="M125 70h22m-18 3h12m-7 3h10m-16 3h10m-6 4h8m-4 4h5"/>
-      <path fill="var(--tree)" opacity=".8" d="M112 63q6 0 15 6h-15m48-11q-5 4-15 9h15Z"/>`:
-      `<path fill="var(--door)" d="M112 95V46a24 24 0 0 1 48 0v49Z"/>
-      <path stroke="#562f26" stroke-width="1.2" opacity=".65" d="M118 95V46a18 18 0 0 1 36 0v49M136 28v67"/>
-      <circle cx="136" cy="62" r="11" fill="#ffcd80" stroke="#5a3625" stroke-width="1.2"/>
-      <path fill="#422c25" d="M135 62a3.2 3.2 0 1 1 2 0l1.2 6h-4.4Z"/>`}
-      <path stroke="var(--line)" stroke-width="1.35" d="M112 95V46a24 24 0 0 1 48 0v49"/>
-      <path fill="var(--land)" d="M0 132Q49 98 112 95T230 89v44Z"/>
-      <path stroke="var(--line)" stroke-width="1.1" d="M9 127Q54 98 112 95T230 89"/>
-      <path fill="var(--path)" stroke="var(--line)" stroke-width="1" d="M127 95c-40 17 54 17-48 39h68c45-26-44-24-4-39Z"/>
-      <path stroke="var(--line)" opacity=".58" d="M59 114q19-8 42-10m-24 10 15-4m78-7q26-6 56-3m-30 4 24-1"/>
-      <g fill="var(--tree)" stroke="var(--tree)" stroke-width="1.4">
-        <path d="M191 97V62m0-26c-2 5-12 52 0 52s1-49 0-52Zm15 56V70m0-17c-2 6-8 32 0 32s1-29 0-32Z"/>
-        <path d="M85 101V83m0-23c-2 5-9 34 0 34s1-31 0-34Z"/>
-      </g>
-      <path fill="var(--ridge)" d="M161 133Q193 113 229 111v22Z"/>
+      <path fill="var(--spark)" d="M163 13q0 10 8 10-8 0-8 10 0-10-8-10 8 0 8-10M202 53q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6"/>
     </svg>`;
   }
   function vaultHeading(status,button=''){
     return `<section class="vault-heading">
-      ${garden(!!items)}
+      ${letter(!!items)}
       <div><h1>Private vault</h1><p>${guest?'Guest':'This browser'} · ${status}</p>${button}</div>
     </section>`;
   }

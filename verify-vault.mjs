@@ -97,7 +97,7 @@ try{
     await p.setViewportSize({width,height:844})
     if(width===320)await snap('home-small')
     assert.ok(await ui.locator('.vault-heading').evaluate(heading=>{
-      const scene=heading.querySelector('.garden').getBoundingClientRect()
+      const scene=heading.querySelector('.letter').getBoundingClientRect()
       const area=heading.getBoundingClientRect()
       return scene.top>=area.top-1 && scene.right<=area.right+1 &&
         heading.querySelector('.add').getBoundingClientRect().right<scene.left
