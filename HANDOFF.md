@@ -1,5 +1,13 @@
 # Gentle Summer · continuation guide
 
+## Production checkpoint · v2.0.14
+
+[Gentle Summer](https://gentlesummer.com/#/money/reserve) serves [Pages commit 2a3d791](https://github.com/mattaparthikp/gentle-summer/commit/2a3d791) built from [5f471a6](https://github.com/mattaparthikp/gentle-summer/commit/5f471a6) on `release/v2.0.14`. Check out that release branch for a production fix. The existing domain, account configuration, storage keys and Explore landing page stay in place. The release adds Earned back to Finance → Savings. To update an installed copy, save drafts, choose Profile → Settings → Update app, reload when offered and confirm v2.0.14.
+
+All ten release suites passed, including the PWA upgrade from v2.0.13. The first cloud run read a stale fixture before the receipt editor finished. Waiting for the editor to close fixed the test and the rerun passed. All 57 deployed HTTPS files matched the build. On the live domain, mobile Chromium with a disposable guest notebook verified PIN setup and unlock, a ₹4,000 mixer at ₹40 per use, offline reload, a ₹200 cab saving, ₹240 combined wishlist credit, ₹0 Real savings and no ledger postings. Physical phone and live signed-in account flows remain untested for this release.
+
+Continue combined development on `feature/earned-back`. Its welcome screen and Spare Seats are ahead of production. Check the pilot setup below before a future release. The asset counts for this branch differ from the 57-file production build.
+
 ## Screenshot collections for every screen change
 
 The user wants a screenshot collection whenever a screen is added or updated. Capture the actual build with fictional data. Include the mobile entry point, empty and populated views, key interactions, forms, confirmations, relevant errors, dark mode and desktop layouts. Check each capture for clipping or stale states. Provide an inline preview, a browsable collection and the original images together in a ZIP. Keep captures outside the repository and out of production. This applies to future features too.
@@ -8,7 +16,7 @@ For Earned back, build first, then set `TRAVEL_SHOTS` to a scratch directory whe
 
 ## Earned back · current branch
 
-Continue from `feature/earned-back`, based on `feature/spare-seats` at `36e16fd`. Production remains unchanged. The inherited Spare Seats pilot still needs its own setup. The user submitted the Reddit access request. Keep imports disabled pending permission.
+Continue from `feature/earned-back`, based on `feature/spare-seats` at `36e16fd`. Only Earned back was released. The inherited Spare Seats pilot still needs its own setup. The user submitted the Reddit access request. Keep imports disabled pending permission.
 
 Open Finance → Savings → Earned back. The shortcut reveals no amounts. The existing Ledger gesture opens the same private book on Wishlist. See [the examples](README.md#money-and-savings). The PIN hides the UI only. Notebook storage and JSON backups contain readable private figures. Keep data out of public pages, shared trip payloads and the ordinary dashboard.
 
@@ -19,7 +27,7 @@ Open Finance → Savings → Earned back. The shortcut reveals no amounts. The e
 
 ## Spare Seats · parent branch
 
-**`feature/spare-seats`** starts from v2.0.13 at `972a48c`. Production is unchanged. The release history below describes the previous app. Read [the pilot setup and Reddit request](cloud/SEATS.md) before connecting the public board.
+**`feature/spare-seats`** starts from v2.0.13 at `972a48c`. This pilot remains unreleased. The pilot is separate from the live Earned back release. Read [the pilot setup and Reddit request](cloud/SEATS.md) before connecting the public board.
 
 The Drifted welcome screen offers **Public** and **Personal**. Public opens `blog.html` with a Spare Seats tab for `seats.html`. Both pages run without the notebook or account bundle. The public board fetches offers anonymously. Posting and reporting move into the account-enabled app. Personal opens Travel Home with the full dock. The wordmark on Travel Home and on either public page returns to the welcome screen. This is a navigation choice, not a device lock. The built PWA includes both public pages. A raw .NET preview lacks the generated pages.
 
