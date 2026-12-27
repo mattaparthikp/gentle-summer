@@ -50,6 +50,8 @@ try{
   await snap('entry')
   await tap('#sectionNav [href="#/restaurants"]')
   await p.waitForSelector('.dn-empty')
+  assert.equal(await p.innerText('.dn-hero h1'),'Savour')
+  assert.equal(await p.title(),'Savour · Gentle Summer')
   await snap('empty')
   const base={accounts:[{id:'a',type:'bank',name:'Everyday',balance:10000},{id:'b',name:'Rewards',type:'card',balance:0}],
     offerWallet:[{id:'district',app:'District',code:'TABLE20',type:'percent',value:20,minimum:500,limit:300,tags:['food'],description:'',notes:'Dining only',used:'',expiry:'2027-01-01'}]}
@@ -111,6 +113,7 @@ try{
   await goto('money')
   await p.waitForSelector('.m-results .row')
   assert.match(await p.innerText('.flow-rows'),/₹410/)
+  assert.equal(await p.innerText('.dn-fin span'),'Savour')
   await snap('ledger')
   await tap('.row:has-text("Saved ₹160")')
   await tap('[data-edit]')

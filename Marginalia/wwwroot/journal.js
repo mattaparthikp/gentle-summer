@@ -248,7 +248,7 @@ function render(){
     document.title='Spare Seats · Gentle Summer';
     leaveSeats=window.mountSeats({main,esc,toast,api:cloud?.seats,city:id,listing:tab});
   }else if(window.dining.route(view)){
-    document.title='Table diary · Gentle Summer';
+    document.title='Savour · Gentle Summer';
     window.dining.mount({main,db,uid,esc,cash,today,addTxn,applyTxn,removeTxn,accOpts,accById,save,render,toast},id,tab);
   }else if(diary){
     window.mountExperiences({main,db,uid,esc,today,save,render,toast},id);

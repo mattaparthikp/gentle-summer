@@ -2,7 +2,7 @@
 
 **[Live v2.0.15](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9b63d8a) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/7777a69) · [Production handoff](HANDOFF.md)
 
-Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. The v2.0.15 production source is on `feature/earned-back`. This branch adds [Table diary](#table-diary) in preview.
+Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. The v2.0.15 production source is on `feature/earned-back`. This branch adds [Savour](#savour) in preview.
 
 ## Worth its keep · Earned back
 
@@ -34,7 +34,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `feature/dining-diary` for Table diary, Travel, Finance, Experiences, Vouchers and the Private vault preview. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `feature/dining-diary` for Savour, Travel, Finance, Experiences, Vouchers and the Private vault preview. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Profile → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -60,7 +60,7 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | [Watchlist](https://gentlesummer.com/#/watch/movie) | Five queues, catalogue lookup, posters, cinema bookings, priority, episode progress, ratings and Undo | `app.js` → `viewWatch`, `watch.css`, `watch-shelf.css`, `cin-book2.css` |
 | `#/vouchers` | Private wallet, app groups, category filters and expiry reminders | `voucher-wallet.js` and `voucher-wallet.css` |
 | `seats.html` and `#/seats/<city>` | Public and in-app community listings, filters and seller contact | `spare-seats.js`, `spare-seats.css`, `cloud/seats.sql` |
-| `#/restaurants` | Table diary, branch and dish rankings, meal discounts | `dining.js`, `dining.css` and `journal.js` |
+| `#/restaurants` | Savour, branch and dish rankings, meal discounts | `dining.js`, `dining.css` and `journal.js` |
 | `#/experiences` | Film and theatre ratings, ticket reviews and personal rankings | `experiences.js` and `experiences.css` |
 | `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `journal.js` and `travel-costs.js` |
 | Watched | Partial catalogue | `app.js` and related styles |
@@ -119,7 +119,7 @@ Choose **Experiences** in the bottom bar. **Log a visit** records the film, thea
 
 Reviews live in the private notebook and JSON exports. Signing in syncs them alongside the other records. Shared itineraries exclude ratings and notes. The install icon offers the system prompt where supported or platform instructions. Select your name or Profile at the top to reach Settings.
 
-### Table diary
+### Savour
 
 On `feature/dining-diary`, choose **Experiences → Dining** or open `#/restaurants`. The Plate shortcut opens the same view. The four views show visits, restaurants by branch, favourite dishes by place and discounts by provider. Search or choose a month to narrow all four. **Eat here again** offers dishes rated four stars or more at this branch. Last price is a reminder. Confirm the new bill each time.
 

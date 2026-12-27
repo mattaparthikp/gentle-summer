@@ -1023,7 +1023,7 @@ window.mountTravel=function(ctx,id,tab){
       if((d.pin&&!next.pin)||(d.toPin&&!next.toPin))return error('Use latitude, longitude or clear the map pin.');
       if(!+d.day&&kind==='movie'&&next.visitId)return error('Choose a day for this ticket.');
       if(prior?.meal&&(!mine||kind!=='food')&&!await summerConfirm('Remove dining review?',
-        'This change removes the meal and its ratings from your Table diary.','Continue'))return;
+        'This change removes the meal and its ratings from Savour.','Continue'))return;
       if(!form.isConnected||!sheet.open)return;
       const saved=await saveDocs(next,()=>commit(()=>{
         if(old){removePost(p);db.plans[db.plans.indexOf(p)]=next}

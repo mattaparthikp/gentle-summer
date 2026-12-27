@@ -28,39 +28,103 @@ function validate(t){
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const star=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.3 7L12 18l-6.3 3.5 1.3-7-5-5 7-1Z"/></svg>`;
 const score=n=>n?`<b class="dn-star">${star}${+n.toFixed(1)}</b>`:'';
-const scene=`<svg class="dn-scene" aria-hidden="true" viewBox="0 0 370 184">
-  <defs>
-   <linearGradient id="dn-sky" x2="0" y2="1"><stop stop-color="#f2955b"/><stop offset="1" stop-color="#ffe6a2"/></linearGradient>
-   <pattern id="dn-cloth" width="14" height="14" patternUnits="userSpaceOnUse"><path fill="#ffebc8" d="M0 0h14v14H0z"/><path stroke="#d75738" opacity=".36" stroke-width="7" d="M4 0v14M0 4h14"/></pattern>
-  </defs>
-  <path fill="#19483c" d="M0 0h370v184H0z"/>
-  <path fill="#11392f" d="M0 0h210v184H0z"/>
-  <path fill="url(#dn-sky)" d="M192 0h178v141H192z"/>
-  <circle fill="#fff3ba" cx="286" cy="76" r="29"/>
-  <path fill="#e98250" d="M192 106l24-14 12 3 36-9 21 9 29-14 56-8v56H192z"/>
-  <path fill="#bb603e" d="M193 86h23v13h17V78h3v21h9V88h20v24h34V95h18V62h24v32h29v35H193z"/>
-  <path fill="#784338" d="M192 101h22V90h14v14h28V97h11v10h22V96h9v7h41V82h31v47H192z"/>
-  ${repeat(11,i=>`<path fill="#ffcb76" d="M${205+i*15} 110h4v6h-4z"/>`)}
-  <path stroke="#16382e" stroke-width="6" d="M195 0v144M240 0v128M315 0v126M187 123h183"/>
-  <path fill="#0c2a23" d="M184 36h186v12H184z" opacity=".26"/>
-  ${repeat(9,i=>`<path fill="${i%2?'#fff1cc':'#e25839'}" d="M${182+i*22} 0h22l-7 33q-11 14-22 0z"/><path fill="#5b2e1e" opacity=".18" d="M${175+i*22} 29h22v4q-11 14-22 0z"/>`)}
-  <path stroke="#20372e" stroke-width="1.7" d="M223 0v54"/><circle cx="223" cy="64" r="7" fill="#fff2ad"/>
-  <path fill="#23483c" d="M206 62q16-29 34 0Z"/><path d="M206 62h34" stroke="#fbb05e" stroke-width="2"/>
-  <path fill="#1d5344" d="M370 39q-29 4-25 37-26-8-22 22-20 1-15 32h62z"/>
-  ${repeat(12,i=>`<ellipse cx="${323+i*4}" cy="${116-i*6}" transform="rotate(${i%2?45:-45} ${323+i*4} ${116-i*6})" rx="6" ry="16" fill="${['#618555','#367059','#123a33'][i%3]}"/>`)}
-  <path fill="#0c2a25" d="M178 122h192v62H178z"/>
-  <ellipse fill="url(#dn-cloth)" cx="295" cy="181" rx="119" ry="44"/>
-  <ellipse fill="#7a3f33" opacity=".35" cx="278" cy="163" rx="62" ry="10"/>
-  <ellipse fill="#fff3cc" cx="276" cy="157" rx="55" ry="11"/>
-  <ellipse fill="#be5230" cx="276" cy="134" rx="46" ry="11"/>
-  <path fill="#ffbf51" d="M235 135q3-9 13-8 7-9 17-5 9-11 19-1 15-4 20 7 9-3 13 7z"/>
-  ${repeat(16,i=>`<ellipse cx="${248+(i*17)%58}" cy="${126+(i*7)%11}" rx="3.4" ry="1.7" fill="${['#fff4c2','#549451','#cc572f'][i%3]}"/>`)}
-  <path fill="#d56434" d="M230 134q46 12 92 0-9 29-46 29t-46-29"/>
-  <path fill="#a83820" d="M230 134q8 28 46 29 12 0 20-4-45 0-46-21Z"/>
-  <path d="M233 139q44 11 86 0" stroke="#ffda89" stroke-width="2"/>
-  <g class="dn-steam" stroke="#fff7cb" stroke-width="2.6" fill="none"><path d="M264 112c8-8-7-10 0-19m13 15c9-10-9-12 0-25m12 28c7-7-5-10 1-17"/></g>
-  <path fill="#fff0c3" d="M332 121h22l-2 29q-9 5-18 0z"/><path fill="#ef883c" d="M334 126h18l-2 22h-14z"/>
-  <path stroke="#fffcde" stroke-width="3" d="M343 136l6-27 9-3"/><circle cx="335" cy="119" r="7" fill="#e3e780" stroke="#88ad65" stroke-width="2"/>
+// Breakfast from above. All artwork stays in the offline shell.
+const scene=`<svg class="dn-scene" aria-hidden="true" viewBox="0 0 240 200">
+ <defs>
+  <linearGradient id="dn-steel" x2=".76" y2=".64">
+   <stop stop-color="#696963"/><stop offset=".16" stop-color="#fffce7"/><stop offset=".34" stop-color="#a0b4a8"/>
+   <stop offset=".51" stop-color="#516561"/><stop offset=".69" stop-color="#ebdfbd"/><stop offset=".84" stop-color="#fffce7"/><stop offset="1" stop-color="#878781"/>
+  </linearGradient>
+  <linearGradient id="dn-crisp" x2="0" y2="1">
+   <stop stop-color="#f3a03c"/><stop offset=".14" stop-color="#ffe39b"/><stop offset=".32" stop-color="#ffc14b"/>
+   <stop offset=".58" stop-color="#ea8425"/><stop offset=".83" stop-color="#b84b19"/><stop offset="1" stop-color="#853618"/>
+  </linearGradient>
+  <pattern id="dn-toast" width="45" height="23" patternUnits="userSpaceOnUse">
+   <path fill="#a23b12" opacity=".27" d="m4 5 4-3 14 1-4 3-8-1-1 2Zm19 8 11-2 8 3-2 2-12-2-5 2ZM0 18l7-4 7 2-6 2Z"/>
+   ${repeat(34,i=>`<ellipse cx="${(i*23+i*i*3)%45}" cy="${(i*11+i*i)%23}" rx="${.45+i%5*.28}" ry=".65" fill="${i%3?'#903416':'#ffe9a5'}" opacity=".52"/>`)}
+  </pattern>
+  <pattern id="dn-weave" width="16" height="16" patternUnits="userSpaceOnUse">
+   <rect width="16" height="16" fill="#bc4730"/>
+   <path d="M4 0v16M0 4h16" stroke="#ff9a65" opacity=".6" stroke-width="7"/>
+   <path d="M10 0v16M0 10h16" stroke="#ffe2b2" opacity=".62" stroke-width=".8"/>
+  </pattern>
+  <g id="dn-leaf">
+   <path fill="#205739" d="M0 0Q2-8 16-5 12 5 0 0"/>
+   <path fill="#689339" d="M0 0Q2-8 16-5Z"/>
+  </g>
+  <g id="dn-sprig">
+   <path d="M0 0q28-15 65-4" stroke="#5e7437" stroke-width="1.6" fill="none"/>
+   ${repeat(4,i=>`<g transform="translate(${i*12+12} ${[-5,-7,-9,-8][i]}) rotate(${i*10-10})"><use href="#dn-leaf" transform="rotate(-42) scale(1.5)"/><use href="#dn-leaf" transform="rotate(62) scale(1.35)"/></g>`)}
+   <use href="#dn-leaf" transform="translate(59 -6) rotate(26) scale(1.4)"/>
+  </g>
+  <clipPath id="dn-thali"><circle r="78"/></clipPath>
+  <path id="dn-roll" d="M-96-16Q-59-17-28-14L23-15 57-13 95-15Q105-8 102 14L98 26 91 30 72 29 57 31 31 29-11 31-96 31Z"/>
+ </defs>
+ <g transform="rotate(19 175 90)">
+  <path fill="url(#dn-weave)" d="M115-80h106v360H115z"/>
+  <path fill="none" stroke="#ffdea4" stroke-width="3" d="M122-80v360M212-80v360"/>
+  <path stroke="#ffe7c4" d="M127-80v360M207-80v360"/>
+ </g>
+ <use href="#dn-sprig" transform="translate(91 -6) rotate(146) scale(.85)"/>
+ <use href="#dn-sprig" transform="translate(88 183) rotate(157) scale(.79)"/>
+ <circle cx="130" cy="112" r="89" fill="#63190b" opacity=".22"/>
+ <circle cx="124" cy="104" r="88" fill="#52311f" opacity=".46"/>
+ <g transform="translate(121 99) rotate(-32)">
+  <circle r="88" fill="url(#dn-steel)" stroke="#fffce6" stroke-width="1.4"/>
+  <circle r="83" stroke="#535b49" fill="none" stroke-width="1.1"/>
+  <circle r="81" fill="url(#dn-steel)" transform="rotate(180)"/>
+  <g clip-path="url(#dn-thali)" transform="rotate(47)">
+   <path d="M-78-78H78V78H-78Z" fill="#407940"/>
+   <path fill="#2d6136" d="M-78 0H78V78H-78Z"/>
+   ${repeat(19,i=>`<path transform="translate(${i*12-119} 0)" fill="${i%2?'#bed450':'#122d22'}" opacity=".21" d="M0 0q39-45 49-88L7-2Q30 18 60 83Q38 24 0 0"/>`)}
+   <path fill="#b1c95d" d="M-78-3Q-29 0 78 2Q-44 1-78 3Z"/>
+  </g>
+  <!-- The three chutney bowls -->
+  ${['#efead0','#d54422','#ec8a22'].map((colour,i)=>`<g transform="translate(${[-47,-6,38][i]} ${[-34,-53,-43][i]})">
+   <circle cx="-2" cy="6" r="22" fill="#07261d" opacity=".5"/>
+   <circle r="21" fill="url(#dn-steel)" stroke="#fffbe1"/>
+   <circle r="17.8" fill="${colour}" stroke="#68432c"/>
+   <path fill="#78341c" opacity=".28" d="M-17 3a17.4 17.4 0 0 1 34-7Q6-20-10-9Z"/>
+   <path d="M-13 9q11 12 24 2" stroke="#fff5bc" stroke-width="2" opacity=".57" fill="none"/>
+   <g transform="rotate(${i*55})">
+    <path fill="#812813" d="M-9-7Q-8 6 10 5Q-14 9-9-7"/>
+    <use href="#dn-leaf" transform="translate(-4 -2) rotate(9) scale(.82)"/>
+    <use href="#dn-leaf" transform="translate(-4 -2) rotate(-44) scale(.59)"/>
+    ${repeat(13,j=>`<circle r="${j%3?.9:1.25}" cx="${(j*13)%20-10}" cy="${(j*j*7)%21-8}" fill="${j%4?'#4c2719':'#ffbe54'}"/>`)}
+   </g>
+  </g>`).join('')}
+  <!-- Rolled dosa with a crisp, uneven hem and a little potato filling -->
+  <use href="#dn-roll" fill="#311816" transform="translate(-2 7)" opacity=".5"/>
+  <use href="#dn-roll" fill="url(#dn-crisp)"/>
+  <use href="#dn-roll" fill="url(#dn-toast)"/>
+  <path d="M-95-13Q-63-16-27-12L41-13 94-13M-87-9q46 3 78 1" stroke="#ffedba" stroke-width="2.5" fill="none"/>
+  <path d="m-92 24 10-1 6 2 46-1 3 1 69-2 6 1 43-4 5-2" stroke="#ffbd45" stroke-width="2" fill="none"/>
+  <path d="M80-14q14 12 2 39M-68-13q10 7 4 32" stroke="#ffe29c" opacity=".42" stroke-width="2" fill="none"/>
+  <ellipse cx="-95" cy="8" rx="12" ry="23" fill="#702c15" stroke="#ffd275" stroke-width="3"/>
+  <path fill="#e67b1e" d="M-104 8q6-10 17-11l2 15-4 13-7 4-5-4z"/>
+  <path fill="#ffcd48" d="m-105 6 8-5 7 6-4 6 7 4-3 7-9-1-7-8z"/>
+  <use href="#dn-leaf" transform="translate(-103 12) rotate(44) scale(.75)"/>
+  <path d="M-101 6h.5m8 14h.5m-6-12h.5" stroke="#6c4317" stroke-width="2.6" stroke-linecap="round"/>
+  <g transform="translate(0 53)">
+   <path d="M-29 2Q-3-22 29-3Q17 16-13 11Z" fill="#2f3c1a" opacity=".6"/>
+   <path fill="#f2a544" d="m-30-3 10-6 17-5 12 3 7-1 11 6-6 7-19 6-12-3-9 3Z"/>
+   <ellipse rx="22" ry="8" cy="-3" fill="#bf4516"/><ellipse rx="16" ry="5" cy="-3" fill="#f18c19"/>
+   <ellipse rx="24" ry="9" cy="-3" fill="url(#dn-toast)"/>
+   <use href="#dn-leaf" transform="translate(-2 -3) rotate(32)"/><use href="#dn-leaf" transform="translate(-2 -3) rotate(-18)"/>
+  </g>
+ </g>
+ <!-- Filter coffee in a brass dabara -->
+ <g transform="translate(207 163) scale(.94)">
+  <circle cx="5" cy="7" r="32" fill="#481b12" opacity=".36"/>
+  <circle r="32" fill="#bd6b28" stroke="#ffedb2" stroke-width="2"/>
+  <circle r="29" fill="#ffd988"/><circle r="26" fill="#bd7137"/>
+  <circle cx="2" cy="3" r="23" fill="#783c18"/>
+  <circle r="22" fill="url(#dn-steel)"/>
+  <circle r="19" fill="#7c351b" stroke="#fff3c9"/>
+  <path fill="#d88947" d="M-18-1a18 18 0 1 1 35 6Q7 21-6 12C12 13 12-12-4-4Q-14 2-18-1"/>
+  <path fill="#ffce85" d="M-16-2q6-22 26-12 6 4 6 13-6-12-17-7Z"/>
+  ${repeat(23,i=>`<circle cx="${Math.round(13*Math.cos(i*.29))}" cy="${Math.round(13*Math.sin(i*.29))}" r="${.55+i%4*.45}" fill="${i%3?'#ffda92':'#813617'}"/>`)}
+ </g>
 </svg>`;
 function stamp(seed){
  const mug=/coffee|tea\b|latte|chai|café|cafe/i.test(seed);
@@ -88,7 +152,7 @@ function mount(ctx,action,token){
  const root=document.createElement('section');
  root.className='xp dn';
  main.replaceChildren(root);
- root.innerHTML=`<header class="xp-hero dn-hero">${scene}<div><h1>Table diary</h1><p>Where to go. What to order.</p><button data-log>＋ Log a meal</button></div></header>
+ root.innerHTML=`<header class="xp-hero dn-hero">${scene}<div><h1>Savour</h1><p>Plates worth repeating.</p><button data-log>＋ Log a meal</button></div></header>
   <div class="dn-stats"></div>
   <nav aria-label="Dining views">${['Visits','Places','Dishes','Savings'].map(v=>`<button data-tab="${v}">${v}</button>`).join('')}</nav>
   <div class="dn-tools"><input type="search" placeholder="Restaurant, dish or app" aria-label="Search meals"><select aria-label="Period"><option value="">All time</option></select></div>

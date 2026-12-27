@@ -1,10 +1,10 @@
 # Gentle Summer · continuation guide
 
-## Local preview · Table diary
+## Local preview · Savour
 
 Continue Dining work on `feature/dining-diary`, based on `6a0eb94`. Production remains v2.0.15. The checkout and deployment history below refer to production. This preview uses the existing private notebook with no new backend migration. Do not publish guest-only or test builds.
 
-- Read [Table diary](README.md#table-diary). `journal.js` routes `#/restaurants`, `#/plate` and `#/dining` to `dining.js`. Both Ledger and Quiet savings link back to `#/restaurants/visit/<id>`. Keep comparisons with private scope hidden.
+- Read [Savour](README.md#savour). `journal.js` routes `#/restaurants`, `#/plate` and `#/dining` to `dining.js`. Both Ledger and Quiet savings link back to `#/restaurants/visit/<id>`. Keep comparisons with private scope hidden.
 - Each reviewed Food expense has optional `txn.meal` with `area`, `rating`, `review` and `dishes[]`. Dish prices are integer paise per line. Ratings are 0 for unrated or 1–5. The restaurant name, day, amount in rupees, payment account, comparison and any local receipt IDs use existing transaction fields. Derive totals from those fields. Never add a second discount or deposit. Travel retains review metadata on edits to personal paid meal plans. Shared itineraries should never include review metadata.
 - After `npm ci` and `npx playwright install chromium`, build and run `verify-dining.mjs`. Test a normal meal, link from existing expenses, change accounts, remove only a review, edit a paid trip meal and check a failed write. The new test runs both themes at seven widths across four views. Use `DINING_SHOTS` for the screenshot gallery. The build contains 61 preview files or 62 with accounts. The production checkpoint below lists the previous counts.
 - Tested on simulated mobile and desktop Chromium, plus the local upgrade path from v2.0.15. Physical-device checks and live signed-in dining tests remain outstanding.

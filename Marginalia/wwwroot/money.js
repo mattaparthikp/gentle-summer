@@ -269,7 +269,7 @@ window.mountMoney = function(ctx, route) {
 
        <button data-new="Expense" class="m-add" aria-label="Add transaction">${icon('plus')} Add</button>
       </div>
-      <a class="dn-fin" href="#/restaurants">${icon('food')}<span>Table diary</span>${tx.some(t=>t.meal)?fmt(tx.filter(t=>t.meal).reduce((n,t)=>n+t.discount,0))+' saved this month':'Log a meal'} ${icon('next')}</a>
+      <a class="dn-fin" href="#/restaurants">${icon('food')}<span>Savour</span>${tx.some(t=>t.meal)?fmt(tx.filter(t=>t.meal).reduce((n,t)=>n+t.discount,0))+' saved this month':'Log a meal'} ${icon('next')}</a>
       <div class="m-filters" hidden><input type="search" placeholder="Name, category or account" aria-label="Search this month">
        <select class="pk-native" aria-label="Filter by type"><option value="">All types</option><option>Expense</option><option>Income</option><option>Transfer</option></select></div>
       <div class="m-columns" aria-hidden="true"><span>Transaction</span><span>Category</span><span>Account</span><span>Date</span><span>Amount</span></div>
