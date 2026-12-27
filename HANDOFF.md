@@ -1,8 +1,10 @@
 # Gentle Summer · continuation guide
 
-## Private vault preview
+## v2.0.13 · Private vault preview
 
-Local branch `feature/private-vault` builds 56 files with account support. Production remains v2.0.12. Do not use real credentials during testing. Arrange an independent security review and test on actual installed Android and iOS PWAs before relying on this for secrets.
+Source `633bba6` on `feature/private-vault` builds 56 files with account support. Pages commit `db07071` contains the release with the compact cards illustration, themed restore controls and shared confirmation sheets. All nine automated suites passed, including upgrading from v2.0.12. All 56 HTTPS responses matched the build. Mobile Chromium verified profile navigation, the card illustration, restore picker and an offline reload on gentlesummer.com.
+
+Do not use real credentials during testing. Arrange an independent security review and test on actual installed Android and iOS PWAs before relying on this for secrets.
 
 - `build-public.mjs` packages the vault UI, styling and local font as a sandboxed srcdoc inside `private-space.js`. The opaque frame has hash-pinned script and style, no network access under its CSP, and no form destinations. Keep private data inside the frame. The host application, release chain, browser, device and extensions must still be trusted. This design cannot protect against a malicious replacement client, phishing, screenshots, clipboard managers or a compromised device.
 - `vault/ui.js` uses Web Crypto with PBKDF2-HMAC-SHA-256 (600,000 iterations, 16-byte random salt) and a non-extractable AES-256-GCM key. Each save uses a random 12-byte IV. Version 1 authenticates a fixed domain and encrypts the whole item list. Backup restore validates by authenticated decryption first. No recovery key. Changing the passphrase re-encrypts locally with a new salt. It cannot revoke older exported copies.

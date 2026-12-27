@@ -14,7 +14,7 @@ The application is called **gentle summer**. The solution, .NET namespace and lo
 
 | If you want to… | Start here |
 | --- | --- |
-| Continue development | Use `feature/private-vault` for Travel, Finance, Experiences and Vouchers. Build the static client below for phone and offline testing. Commit source files only. |
+| Continue development | Use `feature/private-vault` for Travel, Finance, Experiences, Vouchers and the Private vault preview. Build the static client below for phone and offline testing. Commit source files only. |
 | Try the public client | [Open gentle summer](https://gentlesummer.com/). Guest data stays in the current browser profile on that origin. |
 | Record a travel expense | Choose Trip costs → Expense or enter a cost on a plan. Select who paid and who shares it. |
 | Back up an installation | Profile → Settings → Export JSON. This includes private photos, notes and account data. Store the file securely outside the repository. |
@@ -50,6 +50,8 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | `#/vault` | Device-only encrypted vault preview. Use test data pending review. | `private-space.js`, `vault/ui.js`, `vault/style.css` |
 
 ### Private vault preview
+
+Introduced in [v2.0.13](https://gentlesummer.com/#/vault). Installed v2.0.12 users can select **Profile → Settings → Update app**. The compact cards show a lock while the vault is closed and a checkmark when unlocked.
 
 Open **Profile → Private vault** or **Finance → Accounts → Private vault** on the built HTTPS client or localhost. Use test records until independent security review. The raw .NET development page does not embed the isolated vault.
 
