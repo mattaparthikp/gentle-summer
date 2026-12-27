@@ -1,22 +1,24 @@
 # gentle summer
 
-**[Live v2.0.14](https://gentlesummer.com/#/money/reserve)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/5f471a6) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/2a3d791) · [Production handoff](https://github.com/mattaparthikp/gentle-summer/blob/release/v2.0.14/HANDOFF.md)
+**[Live v2.0.15](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9b63d8a) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/7777a69) · [Production handoff](HANDOFF.md)
 
-On the live site choose **Explore → Finance → Savings → Earned back**. Installed users can check **Profile → Settings → Update app**. Production runs the Earned back changes on the v2.0.13 baseline. This branch also contains the unreleased Public / Personal welcome page and Spare Seats pilot. Use `release/v2.0.14` for production fixes.
+Choose **Public → Spare Seats** for the community ticket board or **Personal** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. Continue from `feature/earned-back`, which includes both Spare Seats and Earned back.
 
 ## Worth its keep · Earned back
 
 On `feature/earned-back`, open **Personal → Finance → Savings → Earned back**. Unlock Quiet savings or set a six-digit PIN. Track the value you get from things you already own. Your estimates help fill the private wishlist while Real savings stays separate. See [Money and savings](#money-and-savings) for examples.
 
-## Spare Seats · parent branch
+## Spare Seats · community listings
 
-**`feature/spare-seats`** starts from v2.0.13 at `972a48c`. The pilot remains outside production. Read [the pilot setup and Reddit request](cloud/SEATS.md) before connecting the public board.
+**[Hyderabad](https://gentlesummer.com/seats.html#/seats/hyderabad) · [Bengaluru](https://gentlesummer.com/seats.html#/seats/bengaluru)**. Browse without an account. Choose **List tickets** to continue into the app and sign in. A verified account can post up to five offers per rolling 24 hours and close its own offers. Sellers supply a public Reddit username. The username is self-declared. Payments happen outside the app.
 
-The Drifted welcome screen offers **Public** and **Personal**. Public opens `blog.html` with a Spare Seats tab for `seats.html`. Both pages run without the notebook or account bundle. The public board fetches offers anonymously. Posting and reporting move into the account-enabled app. Personal opens Travel Home with the full dock. The wordmark on Travel Home and on either public page returns to the welcome screen. This is a navigation choice, not a device lock. The built PWA includes both public pages. A raw .NET preview lacks the generated pages.
+**Reddit imports remain off.** The access request was submitted. A seller linking to a Reddit profile is a community listing. An empty board is expected when nobody has listed tickets. See [board operations and approval status](cloud/SEATS.md).
+
+The Drifted welcome screen offers **Public** and **Personal**. Public opens `blog.html` with a Spare Seats tab for `seats.html`. Both pages run without the notebook or account bundle. The public board fetches offers anonymously. Posting and reporting move into the account-enabled app. Personal opens Travel Home with the full dock. The wordmark on Travel Home and on either public page returns to the welcome screen. These links provide navigation only. Anyone with access to the device can open Personal. The built PWA includes both public pages. A raw .NET preview lacks the generated pages.
 
 Open **Experiences → Spare Seats** or use `#/seats/hyderabad` and `#/seats/bengaluru`. The four dock destinations stay intact. Browse Movies, Theatres or Tonight and filter by date, price per seat, quantity, language, format, source or search. Last call means the next three hours. Times use India Standard Time. Listing details show an unverified seller contact or the original Reddit post. Public offers stay separate from personal records.
 
-Run `node verify-seats.mjs --demo` after `npm ci` for a disposable local demo. The signed-in community path requires the new database migration. The server-side Reddit adapter is disabled pending permission. There are no live Reddit or production account tests for this branch. Alerts, payment handling, purchase imports and a moderation dashboard are outside this pilot.
+Run `node verify-seats.mjs --demo` after `npm ci` for a disposable local demo. The production database migration is installed. Use fictional listings locally. Alerts, payment handling, purchase imports and a moderation dashboard remain outside this release.
 
 **Accounts and sync** on `feature/earned-back`. See [setup and verification](cloud/README.md). The Supabase migration is installed. Sign-in checks Google provider availability on each attempt. Guest records stay local. Export JSON and save local documents separately before clearing site data.
 
@@ -43,7 +45,7 @@ Use `https://gentlesummer.com` consistently. The old GitHub Pages address, local
 
 ### Module reference
 
-This branch includes Travel, Ledger, Net worth, Real savings, Experiences and Vouchers. All remaining rows describe preserved v1 implementations.
+This branch includes the public blog, Spare Seats, Travel, Ledger, Net worth, Real savings, Earned back, Experiences, Vouchers and the Private vault preview. All remaining rows describe preserved v1 implementations.
 
 The first six screens in the planned 25-screen reconstruction are Today, Tasks, Notes with Notebooks, Calendar, Watchlist and Net worth. App savings is an additional feature. Several other routes are previews. A route rendering successfully does not mean its business rules are complete.
 
@@ -57,6 +59,7 @@ The first six screens in the planned 25-screen reconstruction are Today, Tasks, 
 | [`#/calendar`](https://gentlesummer.com/#/calendar) | Monday–Sunday schedule, next five tasks, overlapping meetings, reminder pins and half-hour bookings | `app.js` → `viewCalendar`, `calendar.css` |
 | [Watchlist](https://gentlesummer.com/#/watch/movie) | Five queues, catalogue lookup, posters, cinema bookings, priority, episode progress, ratings and Undo | `app.js` → `viewWatch`, `watch.css`, `watch-shelf.css`, `cin-book2.css` |
 | `#/vouchers` | Private wallet, app groups, category filters and expiry reminders | `voucher-wallet.js` and `voucher-wallet.css` |
+| `seats.html` and `#/seats/<city>` | Public and in-app community listings, filters and seller contact | `spare-seats.js`, `spare-seats.css`, `cloud/seats.sql` |
 | `#/experiences` | Film and theatre ratings, ticket reviews and personal rankings | `experiences.js` and `experiences.css` |
 | `#/travel` | Trip list, stays, transport, places, day timeline, account payments and photo journal | `drift.js`, `drift.css`, `travel.js`, `travel-art.js`, `travel*.css`, `journal.js` and `travel-costs.js` |
 | Watched | Partial catalogue | `app.js` and related styles |
@@ -197,7 +200,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The deployed v2.0.14 source lives on `release/v2.0.14`. The following instructions are for a future release of the combined pilot after setup and approval. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The v2.0.15 release was built from `9b63d8a` on `feature/earned-back`. See the [board runbook](cloud/SEATS.md) before making any database changes. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -211,11 +214,13 @@ git status --short
 git rev-parse HEAD
 # Set GS_SUPABASE_URL and GS_PUBLISHABLE_KEY per cloud/README.md.
 npm ci
+npx playwright install chromium
 node verify-cloud.mjs
+git worktree add --detach ../gentle-summer-release origin/gh-pages
 node build-public.mjs --release
 node verify-blog.mjs
 node verify-documents.mjs
-node verify-update.mjs
+GS_PREVIOUS=../gentle-summer-release node verify-update.mjs
 node verify-vault.mjs
 node verify-travel.mjs
 node verify-experiences.mjs
@@ -223,7 +228,6 @@ node verify-vouchers.mjs
 node verify-finance.mjs
 node verify-earned.mjs
 node verify-seats.mjs
-git worktree add --detach ../gentle-summer-release origin/gh-pages
 rsync -av --delete --exclude=.git --exclude=CNAME dist/ ../gentle-summer-release/
 git -C ../gentle-summer-release add -A
 git -C ../gentle-summer-release diff --cached --stat
@@ -305,7 +309,8 @@ Fork this repository on GitHub, then replace YOUR-USERNAME with your GitHub user
 git clone https://github.com/YOUR-USERNAME/gentle-summer.git
 cd gentle-summer
 git remote add upstream https://github.com/mattaparthikp/gentle-summer.git
-git switch -c feature/my-change
+git fetch upstream feature/earned-back
+git switch --no-track -c feature/my-change upstream/feature/earned-back
 ```
 
 After editing, review the changes and push your branch to your fork.
@@ -317,7 +322,7 @@ git commit -m "Describe the change"
 git push -u origin feature/my-change
 ```
 
-Add new files by name before committing. Open a pull request against `mattaparthikp/gentle-summer` on `main`. Collaborators with write access can clone the original repository and skip the fork and upstream steps.
+Add new files by name before committing. Open a pull request against `mattaparthikp/gentle-summer` on `feature/earned-back` for v2. Collaborators cloning the canonical repository directly can use `origin` instead of `upstream` in the fetch and switch commands.
 
 ## App savings
 

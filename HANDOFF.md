@@ -1,22 +1,37 @@
 # Gentle Summer · continuation guide
 
-## Production checkpoint · v2.0.14
+## Production checkpoint · v2.0.15
 
-[Gentle Summer](https://gentlesummer.com/#/money/reserve) serves [Pages commit 2a3d791](https://github.com/mattaparthikp/gentle-summer/commit/2a3d791) built from [5f471a6](https://github.com/mattaparthikp/gentle-summer/commit/5f471a6) on `release/v2.0.14`. Check out that release branch for a production fix. The existing domain, account configuration, storage keys and Explore landing page stay in place. The release adds Earned back to Finance → Savings. To update an installed copy, save drafts, choose Profile → Settings → Update app, reload when offered and confirm v2.0.14.
+**[Live v2.0.15](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9b63d8a) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/7777a69)
 
-All ten release suites passed, including the PWA upgrade from v2.0.13. The first cloud run read a stale fixture before the receipt editor finished. Waiting for the editor to close fixed the test and the rerun passed. All 57 deployed HTTPS files matched the build. On the live domain, mobile Chromium with a disposable guest notebook verified PIN setup and unlock, a ₹4,000 mixer at ₹40 per use, offline reload, a ₹200 cab saving, ₹240 combined wishlist credit, ₹0 Real savings and no ledger postings. Physical phone and live signed-in account flows remain untested for this release.
+**Start on `feature/earned-back`** for changes and fixes. This is the combined source for the live Public and Personal welcome screen, Spare Seats and Earned back. `main` is older. `feature/spare-seats` is an ancestor and `release/v2.0.14` was the isolated Earned back release. `gh-pages` contains generated assets only. The earlier release notes and prompts below are historical. Follow the [current release procedure](README.md#public-deployment).
 
-Continue combined development on `feature/earned-back`. Its welcome screen and Spare Seats are ahead of production. Check the pilot setup below before a future release. The asset counts for this branch differ from the 57-file production build.
+On another machine with Node 26, start here.
+
+```sh
+git clone --branch feature/earned-back https://github.com/mattaparthikp/gentle-summer.git
+cd gentle-summer
+git log -1 --oneline
+npm ci
+npx playwright install chromium
+node verify-seats.mjs
+```
+
+**Production checks.** GitHub Pages reported a successful build. All 60 published files matched `dist` byte for byte. Both public browse calls returned HTTP 200 with empty arrays at release. Mobile Chromium on the live domain verified the Public → Blog → Spare Seats path, filters, city switching, sign-in prompt, in-app board, Personal → Travel and an offline Earned back reload with a disposable guest. The ₹40 mixer use and ₹200 avoided fare still credited ₹240 toward a wish while leaving Real savings and the ledger untouched. Installed users can save drafts, open Profile → Settings → Update app and reload when prompted.
+
+**Test boundary.** All 11 suites passed locally, including the worker upgrade from v2.0.14, PostgreSQL role checks, posting, closing, reporting, synthetic Reddit data and 14 board layouts. Real signed-in writes, physical Android/iOS installs and Reddit OAuth remain untested. No test offers were published. Run `verify-cloud.mjs` and `verify-seats.mjs` sequentially. Both use `dist-cloud-test`, which must never ship.
+
+**Remaining operations.** The production Supabase project already has `cloud/seats.sql`. Do not rerun it. The board filters past shows on read. There is no scheduled deletion job. Get explicit owner approval for retention and cascading report deletion before scheduling one. Keep the Reddit importer off pending approval. Before inviting sellers, arrange moderation, support and privacy/removal guidance and test with two controlled accounts on staging. See [board operations](cloud/SEATS.md).
 
 ## Screenshot collections for every screen change
 
 The user wants a screenshot collection whenever a screen is added or updated. Capture the actual build with fictional data. Include the mobile entry point, empty and populated views, key interactions, forms, confirmations, relevant errors, dark mode and desktop layouts. Check each capture for clipping or stale states. Provide an inline preview, a browsable collection and the original images together in a ZIP. Keep captures outside the repository and out of production. This applies to future features too.
 
-For Earned back, build first, then set `TRAVEL_SHOTS` to a scratch directory when running `node verify-earned.mjs`. Use the corresponding screen suite for later features.
+For Spare Seats, set `SEAT_SHOTS` to an existing scratch directory and run `node verify-seats.mjs`. Label local examples separately from live guest captures. For Earned back, build first, then set `TRAVEL_SHOTS` to a scratch directory when running `node verify-earned.mjs`. Use the corresponding screen suite for later features.
 
 ## Earned back · current branch
 
-Continue from `feature/earned-back`, based on `feature/spare-seats` at `36e16fd`. Only Earned back was released. The inherited Spare Seats pilot still needs its own setup. The user submitted the Reddit access request. Keep imports disabled pending permission.
+Earned back first shipped separately in v2.0.14 and remains in the combined v2.0.15 release.
 
 Open Finance → Savings → Earned back. The shortcut reveals no amounts. The existing Ledger gesture opens the same private book on Wishlist. See [the examples](README.md#money-and-savings). The PIN hides the UI only. Notebook storage and JSON backups contain readable private figures. Keep data out of public pages, shared trip payloads and the ordinary dashboard.
 
@@ -25,17 +40,25 @@ Open Finance → Savings → Earned back. The shortcut reveals no amounts. The e
 - `finance-studio.css` reuses the book sheets, native enhanced pickers, paper, sun and dark theme. Keep controls compact. Avoid adding extra dock destinations. Active scripts come from `wwwroot/index.html`, independent of the old v1 client.
 - After `npm ci`, run `node build-public.mjs` then `node verify-earned.mjs` and `node verify-finance.mjs`. Preview builds have 59 files, or 60 with account support. The new suite covers both themes at seven widths, wrong PIN, actual price, trip links, repeats, edits, milestone, claims, shortfalls, backups, offline reload and failed writes. The other nine suites are in the README. Run cloud and seats sequentially since both build the same test directory.
 
-## Spare Seats · parent branch
+## Spare Seats · community listings
 
-**`feature/spare-seats`** starts from v2.0.13 at `972a48c`. This pilot remains unreleased. The pilot is separate from the live Earned back release. Read [the pilot setup and Reddit request](cloud/SEATS.md) before connecting the public board.
+**[Hyderabad](https://gentlesummer.com/seats.html#/seats/hyderabad) · [Bengaluru](https://gentlesummer.com/seats.html#/seats/bengaluru)**. Browse without an account. Choose **List tickets** to continue into the app and sign in. A verified account can post up to five offers per rolling 24 hours and close its own offers. Sellers supply a public Reddit username. The username is self-declared. Payments happen outside the app.
 
-The Drifted welcome screen offers **Public** and **Personal**. Public opens `blog.html` with a Spare Seats tab for `seats.html`. Both pages run without the notebook or account bundle. The public board fetches offers anonymously. Posting and reporting move into the account-enabled app. Personal opens Travel Home with the full dock. The wordmark on Travel Home and on either public page returns to the welcome screen. This is a navigation choice, not a device lock. The built PWA includes both public pages. A raw .NET preview lacks the generated pages.
+**Reddit imports remain off.** The access request was submitted. A seller linking to a Reddit profile is a community listing. An empty board is expected when nobody has listed tickets. See [board operations and approval status](cloud/SEATS.md).
+
+The Drifted welcome screen offers **Public** and **Personal**. Public opens `blog.html` with a Spare Seats tab for `seats.html`. Both pages run without the notebook or account bundle. The public board fetches offers anonymously. Posting and reporting move into the account-enabled app. Personal opens Travel Home with the full dock. The wordmark on Travel Home and on either public page returns to the welcome screen. These links provide navigation only. Anyone with access to the device can open Personal. The built PWA includes both public pages. A raw .NET preview lacks the generated pages.
 
 Open **Experiences → Spare Seats** or use `#/seats/hyderabad` and `#/seats/bengaluru`. The four dock destinations stay intact. Browse Movies, Theatres or Tonight and filter by date, price per seat, quantity, language, format, source or search. Last call means the next three hours. Times use India Standard Time. Listing details show an unverified seller contact or the original Reddit post. Public offers stay separate from personal records.
 
-Run `node verify-seats.mjs --demo` after `npm ci` for a disposable local demo. The signed-in community path requires the new database migration. The server-side Reddit adapter is disabled pending permission. There are no live Reddit or production account tests for this branch. Alerts, payment handling, purchase imports and a moderation dashboard are outside this pilot.
+Run `node verify-seats.mjs --demo` after `npm ci` for a disposable local demo. The production database migration is installed. Use fictional listings locally. Alerts, payment handling, purchase imports and a moderation dashboard remain outside this release.
 
-The active board lives in `Marginalia/wwwroot/spare-seats.js` and `spare-seats.css`. The router in `journal.js` mounts it with a narrowly scoped client from `cloud/account.js`. The server migration and importer are in `cloud/`. Keep the same masthead, typography, themed controls, dialogs and bottom navigation. Public builds with account support include 59 files. Run `node verify-seats.mjs` in addition to the nine v2.0.13 suites. The cloud test now waits for the receipt editor to close before reading sync state.
+The active board lives in `Marginalia/wwwroot/spare-seats.js` and `spare-seats.css`. The router in `journal.js` mounts it with a narrowly scoped client from `cloud/account.js`. The server migration and importer are in `cloud/`. Keep the same masthead, typography, themed controls, dialogs and bottom navigation. The public shell is generated by `build-public.mjs`. The board remembers `gs.seatCity` locally and clears results offline. Keep public offers out of `marginalia.v1` and out of the service worker cache.
+
+---
+
+## Historical releases and earlier development notes
+
+Use the checkpoint at the top for current branch, testing and publishing instructions.
 
 ## v2.0.13 · Private vault preview
 

@@ -1,6 +1,11 @@
-# Spare Seats · pilot setup
+# Spare Seats · production operations
 
-This feature branch has no live Reddit feed or production database changes. The community board can launch independently. Use `#/seats/hyderabad` or `#/seats/bengaluru` from the app root. Experiences → Spare Seats opens the last city selected on this device. Share links append the offer UUID.
+**Community listings are live in v2.0.15.** [Hyderabad](https://gentlesummer.com/seats.html#/seats/hyderabad) · [Bengaluru](https://gentlesummer.com/seats.html#/seats/bengaluru). Public opens `blog.html`, then `seats.html`. Inside Personal, Experiences → Spare Seats opens the last city selected on this device. Share links append the offer UUID. Public browsing omits account credentials. Posting and reporting require sign-in through the app.
+
+- Production already has `seats.sql` from `9b63d8a`. It created `seats.offers`, `seats.reports` and the board and refresh functions. Do not rerun the migration. Keep `seats` outside the exposed schemas. Only the service role can invoke `gs_seats_refresh`.
+- At deployment both city feeds returned HTTP 200 and zero offers. On the public board, **0 offers** with an update time indicates a successful read. **Listings unavailable** means the request failed. Check connectivity and the `gs_seats` browse response before changing configuration. The UI refreshes every minute while visible and clears listings offline.
+- **No scheduled deletion.** The browse query returns open offers with a future showtime. Closed, reviewed and expired records can remain stored. The proposed cleanup below permanently removes eligible records and their reports via cascade. It has not been approved or installed.
+- **No live Reddit feed.** The owner submitted the access request. Leave the importer unscheduled and disabled until approval and a review of the terms. The Reddit contact on a community offer is self-declared. No purchase or payment happens here.
 
 ## Run locally
 
@@ -8,10 +13,10 @@ From the source root, use Node 26, `npm ci` and `npx playwright install chromium
 
 `node verify-seats.mjs` runs PostgreSQL isolation and browser checks with mocked accounts and synthetic Reddit posts. Set `SEAT_SHOTS` to an existing directory for screenshots. `--sql` runs the data and parser tests alone. Run `verify-cloud.mjs` separately because both tests build `dist-cloud-test`. Never publish that directory. An unconfigured `node build-public.mjs` preview shows an unavailable state and ships no listing data.
 
-## Community activation
+## Setup for a fresh environment and rollout checks
 
-1. Review [seats.sql](seats.sql) on a staging project with the [existing account setup](README.md). Apply it once using the Supabase SQL editor. Keep the `seats` schema outside the exposed schemas. Leave the original notebook migration alone. The board stores no private notebook data. All public data and contact handles are supplied by sellers or approved sources. A seller's Reddit handle is self-declared and unverified.
-2. Enable Supabase Cron. Schedule the following database housekeeping job once, independently of the importer. It handles stale records even during an outage. The browse query excludes started shows immediately. Community records stay for at least 24 hours for posting limits. Adjust the schedule and retention to the approved terms before enabling any external source.
+1. On a new project only, review [seats.sql](seats.sql) on a staging project with the [existing account setup](README.md). Apply it once using the Supabase SQL editor. Keep the `seats` schema outside the exposed schemas. Leave the original notebook migration alone. The board stores no private notebook data. All public data and contact handles are supplied by sellers or approved sources. A seller's Reddit handle is self-declared and unverified.
+2. **Proposed retention policy only.** Obtain explicit owner approval before enabling Supabase Cron or scheduling this job. Review any reports that need preserving. The proposal checks every five minutes. It deletes closed, quarantined or past-show community offers once they are at least 24 hours old. It would also delete stale Reddit records if imports were enabled. Review any future external retention terms separately.
 
 ```sql
 select cron.schedule('spare-seats-expiry','*/5 * * * *',$job$
@@ -21,7 +26,7 @@ select cron.schedule('spare-seats-expiry','*/5 * * * *',$job$
 $job$);
 ```
 
-3. With two test accounts check guest reads, sign-in, creating and closing an offer, reporting and cross-owner denial. Publish a privacy notice, support contact, acceptable-use and removal process before inviting sellers. Confirm applicable resale and transfer rules. Require sellers to list transferable seats only. No checkout, proof of ownership, automatic buying or payment protection is included.
+3. On staging with two test accounts check guest reads, sign-in, creating and closing an offer, reporting and cross-owner denial. Publish a privacy notice, support contact, acceptable-use and removal process before inviting sellers. Confirm applicable resale and transfer rules. Require sellers to list transferable seats only. No checkout, proof of ownership, automatic buying or payment protection is included.
 4. Assign a moderator. Two distinct signed-in reports quarantine a listing. Use the SQL editor to review flagged offers. Set a community listing's status to `removed` or clear reports and reopen it after review. A Reddit snapshot retains review status for the same active source ID. For permanent source removal, stop or filter that source in the importer too.
 
 ```sql
@@ -30,9 +35,11 @@ from seats.reports r join seats.offers o on o.id=r.offer
 order by r.reported desc;
 ```
 
-5. Build from the reviewed feature branch with the existing public Supabase settings. Use the [release steps](../README.md#public-deployment) with this branch substituted for the older source. Publish only `dist` after testing. The community board needs no Reddit API credential. Guest users can read. Verified users can post up to five offers per 24 hours, close their own listings and report others. Community prices are whole rupees per seat. Sellers use a public Reddit handle so that contact happens outside the app.
+5. Use [the release steps](../README.md#public-deployment) from `feature/earned-back` with the existing public Supabase settings. Publish only `dist` after testing. The community board needs no Reddit API credential. Guest users can read. Verified users can post up to five offers per 24 hours, close their own listings and report others. Community prices are whole rupees per seat. Sellers use a public Reddit handle so that contact happens outside the app.
 
-## Reddit approval request
+## Reddit approval request · submitted
+
+Keep this template for follow-up. Avoid duplicate requests.
 
 Start with the [Responsible Builder Policy](https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy) and [contact Reddit about off-platform access](https://www.reddit.com/message/compose/?to=%2Fr%2FDevvit). Describe the business model accurately and include the published privacy and removal contact. Suggested wording follows.
 
