@@ -1,8 +1,8 @@
 # gentle summer
 
-**[Live v2.0.18](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9e16581) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/ba8764d) · [Production handoff](HANDOFF.md)
+**[Live v2.0.19](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/86a05c2) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/d02658c) · [Production handoff](HANDOFF.md)
 
-In this branch, choose **The Town Square → Spare Seats** for the community ticket board or **My Notebook** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. Open [Savour](https://gentlesummer.com/#/restaurants) under Experiences → Dining. See the [meal and payment guide](#savour). The production source is on `feature/dining-diary`.
+Choose **The Town Square → Spare Seats** for the community ticket board or **My Notebook** for Travel, Finance, Experiences and Vouchers. Installed users can check **Profile → Settings → Update app**. Open [Savour](https://gentlesummer.com/#/restaurants) under Experiences → Dining. See the [meal and payment guide](#savour). The production source is on `feature/dining-diary`.
 
 ## Worth its keep · Earned back
 
@@ -233,7 +233,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/). Check that two separate browser profiles have independent entries and that reloading retains edits. Only the generated `dist` contents belong on the hosting branch. Never use the repository root, the project directory or a local database as the public web root.
 
-GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The v2.0.18 release was built from `9e16581` on `feature/dining-diary`. See the [board runbook](cloud/SEATS.md) before making any database changes. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
+GitHub Pages serves the root of `gh-pages` at [gentlesummer.com](https://gentlesummer.com/). The v2.0.19 release was built from `86a05c2` on `feature/dining-diary`. See the [board runbook](cloud/SEATS.md) before making any database changes. Keep `main` unchanged. Only the generated client belongs on `gh-pages`. Publishing the source branch alone leaves the live site unchanged. Use a clean source checkout and a separate release worktree. The following commands assume the canonical repository is `origin` and the release branch already exists.
 
 Every production push needs a new version, including a rollback. The release build reads the previous version from the fetched `origin/gh-pages` and increments the patch number, with a major increment to `v2.0.0` after `f2bbb3a`. Rebuilding against the same Pages parent produces the same number. The version travels with the cached HTML, so Profile → Settings shows the running version even offline. Plain `node build-public.mjs` produces a preview label and the .NET client shows Dev.
 
@@ -308,7 +308,7 @@ The private wishlist uses virtual progress. Discounts and value from use fill op
 - **Repeat** prepares one new use for today. For custom items it copies the note and trip and leaves both amounts blank. For fixed items it copies the previous details. Review the trip and cost before saving. **Edit** can assign a one-off saving to an item later. The wishlist counts it once. Avoid entering the same benefit as both a purchase discount and a use.
 - When the net value reaches the purchase price, the card shows the date it paid for itself. Further uses count as extra value. Removing an item removes its use history and cost links after confirmation. Ledger expenses stay intact. Edits and removals recalculate the date and wishlist, including any shortfall on wishes already celebrated.
 
-**Operating costs**. In the branch build, choose **+ Log cost** on a tracked item to record a bill for petrol, service, repairs, insurance, electricity or supplies.
+**Operating costs**. Choose **+ Log cost** on a tracked item to record a bill for petrol, service, repairs, insurance, electricity or supplies.
 
 - Choose **Pay from**, enter the amount, date and Ledger name, then tap **Save expense**. A ₹5,000 petrol bill records one ₹5,000 expense, reduces the selected bank balance or increases card debt, updates daily and monthly figures and counts against the budget. Fuel defaults to Transport. Open **Category & receipt** to change the category or attach a local receipt. Choosing **No account** still records spending. The app only updates your records.
 - If you already entered the bill, choose **Link** in the Ledger list. The amount and account come from the existing transaction. Older costs labelled **Unposted** remain estimates until you explicitly link or post them.

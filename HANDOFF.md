@@ -1,8 +1,8 @@
 # Gentle Summer · continuation guide
 
-## Earned back changes since v2.0.18
+## Earned back and welcome screen · v2.0.19
 
-This branch adds custom values per use, Ledger-backed operating costs and the Drifted entry names The Town Square and My Notebook. The production homepage still says Public and Personal. Production remains at v2.0.18 until a release. See [the user guide](README.md#money-and-savings) and [the implementation notes](#earned-back--current-branch). Keep the existing screen lock and separate real and virtual balances.
+The live app supports custom values per use, Ledger-backed operating costs and the Drifted entry names The Town Square and My Notebook. See [the user guide](README.md#money-and-savings) and [the implementation notes](#earned-back--current-branch). Keep the existing screen lock and separate real and virtual balances.
 
 ## Key-free maps · v2.0.18
 
@@ -28,11 +28,11 @@ This branch adds custom values per use, Ledger-backed operating costs and the Dr
 - After `npm ci` and `npx playwright install chromium`, build and run `node verify-dining.mjs`. Coverage includes delivery, repeat orders, payment changes, voucher caps, PIN and wishlist progress, Travel edits, review removal, offline persistence and storage failures. Nine views at seven widths in both themes give 126 layout checks. Set `DINING_SHOTS` to an existing empty folder to collect 33 examples.
 - The build contains 63 preview files or 64 with accounts. Publish only the account-enabled release build.
 
-## Production checkpoint · v2.0.18
+## Production checkpoint · v2.0.19
 
-**[Live v2.0.18](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/9e16581) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/ba8764d)
+**[Live v2.0.19](https://gentlesummer.com/)** · [Release source](https://github.com/mattaparthikp/gentle-summer/commit/86a05c2) · [Pages deployment](https://github.com/mattaparthikp/gentle-summer/commit/d02658c)
 
-**Start on `feature/dining-diary`** for changes and fixes. This is the combined source for the live Public and Personal welcome screen, Spare Seats, Earned back and Savour. `main` is older. `feature/spare-seats` is an ancestor and `release/v2.0.14` was the isolated Earned back release. `gh-pages` contains generated assets only. The earlier release notes and prompts below are historical. Follow the [current release procedure](README.md#public-deployment).
+**Start on `feature/dining-diary`** for changes and fixes. This is the combined source for the live Town Square and My Notebook welcome screen, Spare Seats, Earned back and Savour. `main` is older. `feature/spare-seats` is an ancestor and `release/v2.0.14` was the isolated Earned back release. `gh-pages` contains generated assets only. The earlier release notes and prompts below are historical. Follow the [current release procedure](README.md#public-deployment).
 
 On another machine with Node 26, start here.
 
@@ -47,7 +47,9 @@ node verify-dining.mjs
 node verify-seats.mjs
 ```
 
-**Production checks.** All 64 files matched v2.0.18. Mobile Chromium in a fresh guest session displayed the Hyderabad map and calculated a three-stop drive. Saved estimates survived offline reload. The local upgrade suite passed from v2.0.17. Physical device installs and signed-in writes were not tested.
+**Production checks.** All 64 deployed files matched the v2.0.19 build. A fresh guest profile in mobile Chromium opened The Town Square, Spare Seats and My Notebook. The welcome screen fit eight viewport sizes. After going offline, the test logged a ₹5,000 fuel expense against a simulated ₹50,000 bank balance and verified a single Transport transaction, ₹45,000 balance, daily chart, budget, ₹25,000 net payback and persistence after reload. All 13 local suites passed, including the upgrade from v2.0.18. Physical installs and signed-in production writes were not tested.
+
+**Previous release checks.** All 64 files matched v2.0.18. Mobile Chromium in a fresh guest session displayed the Hyderabad map and calculated a three-stop drive. Saved estimates survived offline reload. The local upgrade suite passed from v2.0.17. Physical device installs and signed-in writes were not tested.
 
 **Previous release checks.** All 62 deployed files matched the v2.0.17 build. Mobile Chromium opened Savour in both themes and checked seven widths. A fresh guest session saved a Swiggy order for an ₹80 dosa with ₹50 menu price, ₹60 paid and ₹5 toward wishes. The offline receipt retained both differences, ₹30 before discounts and ₹10 after. Installed users can save drafts and choose Profile → Settings → Update app.
 
