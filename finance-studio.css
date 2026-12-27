@@ -184,3 +184,35 @@ body #mobileDock a{min-width:0;flex:1;max-width:140px;min-height:46px}
  .eb-note{animation:eb-arrive .32s ease-out}
  @keyframes eb-arrive{from{transform:translateY(4px);opacity:.3}}
 }
+
+.book-modal .eb-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;border-radius:var(--card);background:var(--paper);margin:4px 0}
+.eb-mode button{min-height:40px;color:var(--ink);font-size:13px;font-weight:590;border-radius:var(--control);padding:4px}
+.eb-mode button[aria-pressed=true]{background:var(--pine);color:var(--sheet)}
+.book-modal .eb-single{grid-template-columns:minmax(0,1fr)}
+.book-modal .eb-hint{margin:0 0 4px;line-height:1.4}
+
+.eb-tools,.eb-math{display:grid;gap:8px;margin-top:12px}
+.eb-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bk .eb-tools .btn{padding:0 4px}
+.bk .eb-tools .outline{background:var(--paper);color:var(--ink)}
+.eb-math{grid-template-columns:repeat(3,minmax(0,1fr));padding:11px 0;margin:4px 0 12px;border-block:1px solid var(--rule)}
+.eb-math div:last-child{text-align:right}
+.eb-math dt,.eb-caption{font-size:12px;color:var(--muted)}
+.eb-math dd{font-size:15px;letter-spacing:-.02em;font-weight:610;margin:3px 0 0;font-variant-numeric:tabular-nums}
+.eb-math div:nth-child(2) dd,.eb-expense div:last-child b{color:var(--loss)}
+.eb-math div:last-child dd{color:var(--pine)}
+.eb-cost-preview{background:var(--paper);color:var(--ink);line-height:1.5}
+.eb-cost-preview::first-line{font-weight:650}
+.book-modal .eb-check label{display:flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer;color:var(--ink);font-size:13px}
+.book-modal .eb-check input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--pine);appearance:auto}
+@media(max-width:360px){
+ .eb-math{grid-template-columns:1fr;gap:4px}
+ .eb-math div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+}
+
+.book-modal .eb-more summary{font-size:13px;font-weight:600;color:var(--sun);padding:9px 0}
+.eb-more .local-docs{margin-top:10px}
+.book-modal .eb-more .doc-add{flex-direction:row}
+.book-modal .eb-more .doc-add input{min-height:0}
+.eb-more input[name=ledgerCategory]{margin-top:4px}
+.book-modal .bk-delete:has(+.eb-erase){color:var(--ink)}
