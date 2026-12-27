@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Spare Seats · Gentle Summer</title>
+<link rel="icon" href="icon-192.png">
+<meta name="seat-feed" content="https://orbqgpylhjfwdtwatniw.supabase.co/rest/v1/rpc/gs_seats" data-key="sb_publishable_4frYcoA1HCEVqzT_JHL5TQ_5RBqQ6Ok">
+<link rel="stylesheet" href="drift.css?v=2677ca723bc4">
+<link rel="stylesheet" href="travel.css?v=14bd3ef762b3">
+<link rel="stylesheet" href="summer-controls.css?v=8a6869f484b5">
+<link rel="stylesheet" href="spare-seats.css?v=ce0ba3d0f217">
+<style>
+body:has(.ss) .mast,body:has(.ss) #sectionNav,.ss{max-width:620px}
+.mast>a:last-child{color:var(--sun);font-weight:600;min-height:44px;margin:0}
+.ss{padding-bottom:max(env(safe-area-inset-bottom),24px)}
+</style>
+<script>try{if(localStorage.getItem('marginalia.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script></head><body><header class="mast">
+  <a href="./#/travel" aria-label="Gentle Summer home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="15" r="10" fill="#d85a24" stroke="none"/><path d="M0 21Q8 14 18 20T32 19V32H0Z" fill="var(--paper)" stroke="none"/><path d="M2 22Q10 16 18 21T31 20M5 26Q11 22 18 26" stroke-width="1.6"/></svg>
+    <span>gentle summer.<small>Public</small></span>
+  </a>
+<a href="./#/travel/all">Personal →</a></header><nav id="sectionNav" aria-label="Public">
+    <a href="blog.html" >Blog</a>
+    <a href="seats.html" aria-current="page">Spare Seats</a></nav>
+<main></main><div id="notice" role="status"></div>
+<script src="summer-controls.js?v=154edf14462c"></script>
+<script src="spare-seats.js?v=67ff4eaa15d2"></script>
+<script>// This page loads no account bundle or personal notebook.
+const api=document.querySelector('meta[name=seat-feed]');
+const main=document.querySelector('main');
+const notice=document.querySelector('#notice');
+function esc(value){
+  const el=document.createElement('span');
+  el.textContent=value??'';
+  return el.innerHTML.replaceAll('"','&quot;').replaceAll("'",'&#39;');
+}
+function toast(message){
+  notice.textContent=message;
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>notice.textContent='',2600);
+}
+const feed=api&&{
+  async call(action,city){
+    if(action!=='browse')throw Error('Read only');
+    const res=await fetch(api.content,{
+      method:'POST',cache:'no-store',credentials:'omit',
+      headers:{apikey:api.dataset.key,'Content-Type':'application/json'},
+      body:JSON.stringify({action,city_key:city,payload:{}}),signal:AbortSignal.timeout(15000)
+    });
+    if(!res.ok)throw Error('Feed unavailable');
+    return res.json();
+  }
+};
+let leave;
+function show(){
+  leave?.();
+  const [,section,city,listing]=location.hash.split('/');
+  leave=window.mountSeats({main,esc,toast,api:feed,city,listing:section==='seats'?listing:null,
+    openPersonal:(city,offer)=>location.assign('./#/seats/'+city+'/'+(offer||'new'))});
+}
+addEventListener('hashchange',show);
+show();
+</script></body></html>

@@ -1,0 +1,59 @@
+.ss,body:has(.ss,.xp) #sectionNav,body:has(.ss) .mast{max-width:820px;margin:auto}
+body:has(.ss,.xp) #sectionNav{margin-bottom:14px}
+.ss{padding:0 var(--pad) calc(var(--nav) + 30px);color:var(--dark)}
+.ss-hero{position:relative;isolation:isolate;overflow:hidden;background:#212335;color:#fff9ef;border-radius:var(--card);min-height:clamp(138px,39vw,206px);display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:14px 5%}
+.ss-art{position:absolute;right:0;bottom:0;height:100%;width:auto;stroke:none;z-index:-2}
+.ss-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#212335 19%,#212335fa 31%,transparent 63%);z-index:-1}
+.ss-hero h1{font-weight:580;font-size:clamp(22px,6.3vw,32px);letter-spacing:-.035em}
+.ss-hero p{font-size:clamp(12px,3.3vw,15px);color:#fff0d8;margin:4px 0 15px}
+.ss-hero button{background:#fff8e9;color:#292536;border-radius:var(--control);min-height:40px;padding:0 13px;font-weight:640}
+.ss-tools,.ss-city,.ss-info,.ss-list h2{display:flex;align-items:center;justify-content:space-between}
+.ss-tools{margin:8px 0}
+.ss-city{gap:2px;color:var(--sun)}
+.ss-city .pick-trigger{width:auto;margin:0;padding:0 4px;font-size:16px;font-weight:620;gap:10px}
+.ss-tools>button{min-height:42px;font-weight:560;font-size:14px}
+.ss-tools svg{width:17px;height:17px}
+.ss nav{display:grid;grid-template-columns:repeat(3,1fr);padding:3px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:var(--card)}
+.ss nav button{min-height:38px;color:var(--muted);font-weight:560;border-radius:var(--control)}
+.ss nav [aria-pressed=true]{color:var(--sun);background:var(--sheet);font-weight:650;box-shadow:0 1px 4px #3f271213}
+.ss-info{color:var(--muted);font-size:12px;margin:2px 0}
+.ss-info button{width:40px;height:40px;margin-right:-8px}
+.ss-info svg{width:16px}
+.ss-list{display:grid;gap:20px;align-items:start}
+.ss-list section{min-width:0;display:grid;gap:8px}
+.ss-list h2,.ss-sheet h3{font-size:17px;font-weight:640;gap:10px}
+.ss-list h2 small{font-size:12px;font-weight:480;letter-spacing:0;white-space:nowrap}
+.ss-ticket{display:grid;width:100%;min-width:0;grid-template-columns:66px minmax(0,1fr) 61px;text-align:left;gap:11px;background:var(--sheet);border-radius:var(--card);padding:13px;box-shadow:0 2px 6px #4e331008;position:relative}
+.ss-ticket:before,.ss-ticket:after{content:'';position:absolute;left:74px;width:10px;height:10px;top:-5px;border-radius:50%;background:var(--paper)}
+.ss-ticket:after{top:auto;bottom:-5px}
+.ss-ticket strong{font-size:14px;font-weight:600;line-height:1.24;display:block}
+.ss-ticket small{font-size:12px;line-height:1.25;margin-top:3px}
+.ss-time,.ss-price{display:flex;flex-direction:column;font-size:12px;color:var(--muted);line-height:1.4;justify-content:center}
+.ss-time{border-right:1px dashed color-mix(in srgb,var(--ink) 30%,transparent);align-self:stretch}
+.ss-time b{font-weight:620;color:var(--dark);font-size:13px}
+.ss-time em{font-size:11px;color:var(--sun);font-weight:600;font-style:normal}
+.ss-price{text-align:right}
+.ss-price b{color:var(--sun);font-size:16px;font-weight:650}
+.ss-empty{text-align:center;padding:32px 12px;border-top:1px dashed var(--rule)}
+.ss-empty h2{display:block;margin-bottom:6px}
+.ss-empty p{color:var(--muted)}
+.ss-empty button{min-height:44px;color:var(--sun);font-weight:600}
+.ss-sheet{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.ss-sheet p{margin:8px 0 12px}
+.ss-sheet dl{display:grid;grid-template-columns:1fr auto;padding:14px 0;gap:6px;border-block:1px dashed var(--rule)}
+.ss-sheet dd{text-align:right;font-weight:610}
+.ss-sheet>.tr-primary{width:100%}
+.ss-sheet [data-remove]{min-height:40px;width:100%;color:var(--sun)}
+.ss-sheet footer{padding-bottom:0}
+.ss-sheet [role=alert]{color:var(--sun)}
+@media(max-width:560px){
+ .ss-art{right:-12%}
+ .ss-hero:before{background:linear-gradient(90deg,#212335 20%,#212335ed 38%,transparent 67%)}
+}
+@media(max-width:370px){
+ .ss-ticket{grid-template-columns:61px minmax(0,1fr) 52px;padding:10px;gap:8px}
+ .ss-ticket:before,.ss-ticket:after{left:66px}
+ .ss-time b{font-size:12px}
+ .ss-price b{font-size:14px}
+}
+@media(min-width:770px){.ss-list{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-list section:only-child{grid-column:1/-1}}

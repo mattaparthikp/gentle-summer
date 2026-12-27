@@ -75,6 +75,37 @@ install.onclick=async()=>{
   help.onclose=()=>help.remove();
   help.showModal();
 };
+function welcome(){
+  document.body.classList.add('landing');
+  document.title='Gentle Summer · Drifted';
+  $('.mast a').href='#/travel';
+  $('.mast a').ariaLabel='Gentle Summer home';
+  main.innerHTML=`<section class="welcome">
+    <div><h1>Drifted</h1><p>Every journey starts with a<br>plan and ends with a story.</p></div>
+    <nav aria-label="Choose a space">
+      <a href="blog.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18 8-9 0-18Z"/></svg>
+        <span>Public<small>Blog &amp; Spare Seats</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a href="#/travel/all">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18M3 8h4M3 12h4M3 16h4m5-13v8l2.5-2 2.5 2V3"/></svg>
+        <span>Personal<small>Trips, finances, diary &amp; vouchers</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+    </nav></section>`;
+}
+// A public visitor can reach the blog and tickets without opening a notebook.
+// Start the offline shell immediately and let OAuth callbacks continue normally.
+setupUpdates();
+if(!location.hash||location.hash==='#/')history.replaceState(null,'',location.pathname+location.search+'#/travel');
+const query=new URLSearchParams(location.search);
+if(location.hash==='#/travel'&&!query.has('code')&&!query.has('error')){
+  welcome();
+  await new Promise(resolve=>addEventListener('hashchange',resolve,{once:true}));
+  $('.welcome a:last-child small').textContent='Opening your notebook…';
+  main.focus({preventScroll:true});
+}
 if(!window.startAccount)$('#gs-account').dataset.settings='';
 let db,cloud,store=guest;
 try{
@@ -87,7 +118,8 @@ try{
   db=cloud?.initial||notebook(JSON.parse(localStorage.getItem(store)??'{}'));
   document.documentElement.dataset.theme=localStorage.getItem(themeKey)||'light';
 }catch{
-  main.textContent='Unable to read this notebook. Check browser storage and reopen Drifted.';
+  document.body.classList.remove('landing');
+  main.innerHTML='<section class="tr-soon">Unable to read this notebook. Check browser storage and reopen Drifted.<br><a href="./">Back to welcome</a></section>';
   return;
 }
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:db.settings.currency||'INR',minimumFractionDigits:Number.isInteger(n)?0:2}).format(n);
@@ -161,10 +193,11 @@ function navigation(category,view,id){
   }
   const local=$('#sectionNav');
   const travel=view==='travel'&&['all','trips','friends','past','saved','ideas','journal'].includes(id);
-  const links=travel?travelViews:['money','accounts','finance'].includes(view)?financeViews:[];
+  const cinema=view==='experiences'||view==='seats';
+  const links=cinema?[['experiences','My diary'],['seats','Spare Seats']]:travel?travelViews:['money','accounts','finance'].includes(view)?financeViews:[];
   local.hidden=!links.length;
   local.ariaLabel=category+' views';
-  const selected=travel?(id==='all'?0:id==='friends'?2:1):(view==='accounts'?1:id==='reserve'?2:0);
+  const selected=cinema?(view==='seats'?1:0):travel?(id==='all'?0:id==='friends'?2:1):(view==='accounts'?1:id==='reserve'?2:0);
   local.innerHTML=links.map(([path,label],i)=>`<a href="#/${path}" ${i===selected?'aria-current="page"':''}>${label}</a>`).join('');
 }
 function toast(message,detail,actions=[],duration=2300){
@@ -182,15 +215,16 @@ function toast(message,detail,actions=[],duration=2300){
     toast.timer=setTimeout(()=>notice.textContent='',duration);
   }
 }
-let leaveVault;
+let leaveVault,leaveSeats;
 function render(){
   leaveVault?.();leaveVault=null;
+  leaveSeats?.();leaveSeats=null;
   window.closeMoneyBooks?.();
   const [,view='travel',id,tab]=location.hash.split('/');
   const diary=view==='experiences';
   const vouchers=view==='vouchers'||view==='coupons';
   const finance=view==='money'||view==='accounts'||view==='finance';
-  const category=view==='vault'?'Vault':vouchers?'Vouchers':diary?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
+  const category=view==='vault'?'Vault':vouchers?'Vouchers':(diary||view==='seats')?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
   $('.mast small').textContent=category;
   document.title='Gentle Summer · '+category;
   const landing=view==='travel'&&!id;
@@ -199,21 +233,26 @@ function render(){
   document.body.classList.toggle('in-finance',finance);
   $('.mast a').href='#/'+(sectionsNav.find(([,label])=>label===category)?.[0]||'travel/all');
   $('.mast a').ariaLabel=category+' home';
+  if(view==='travel'&&id==='all'){
+    $('.mast a').href='#/travel';
+    $('.mast a').ariaLabel='Gentle Summer home';
+  }
   navigation(category,view,id);
   $('meta[name=theme-color]').content=landing?'#aaa8aa':getComputedStyle(document.body).backgroundColor;
   if(view==='vault'){
     leaveVault=window.mountVault({main,store,db,cash,save,uid});
   }else if(vouchers){
     window.voucherWallet.mount({main,db,uid,esc,cash,today,save,toast,updateBadge},id);
+  }else if(view==='seats'){
+    document.title='Spare Seats · Gentle Summer';
+    leaveSeats=window.mountSeats({main,esc,toast,api:cloud?.seats,city:id,listing:tab});
   }else if(diary){
     window.mountExperiences({main,db,uid,esc,today,save,render,toast},id);
   }else if(finance){
     const snapshot=db;
     window.mountFinance({main,db,uid,esc,cash,today,addTxn,applyTxn,removeTxn,save,render,accOpts,accById,toast,isCurrent:()=>snapshot===db},view,id);
   }else if(landing){
-    main.innerHTML=`<section class="welcome"><div><h1>Drifted</h1>
-      <p>Every journey starts with a<br>plan and ends with a story.</p></div>
-      <a href="#/travel/all">Explore</a></section>`;
+    welcome();
   }else if(view==='travel'){
     window.mountTravel({main,db,share:cloud?.share,esc,cash,uid,addTxn,removeTxn,accById,accOpts,today,save,render,toast,
       spines:8,fromIso:v=>new Date(v+'T00:00').getTime()},id,tab);
@@ -274,7 +313,6 @@ addEventListener('storage',event=>{
   if(cloud?.save||event.key!==store||!event.newValue)return;
   try{db=notebook(JSON.parse(event.newValue));render()}catch{toast('Unable to sync this tab.')}
 });
-if(!location.hash||location.hash==='#/')history.replaceState(null,'','#/travel');
 render();
 cloud?.ready?.();
 // Only the tab that requested an update reloads. Other tabs may contain drafts.
@@ -380,5 +418,4 @@ function setupUpdates(){
     }
   };
 }
-setupUpdates();
 })();

@@ -2,7 +2,7 @@
 .welcome{
  position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100dvh;
  display:flex;flex-direction:column;justify-content:space-between;gap:38px;
- padding:max(33.1dvh,env(safe-area-inset-top)) max(5.15vw,env(safe-area-inset-left),env(safe-area-inset-right)) max(4.55dvh,calc(env(safe-area-inset-bottom) + 10px));
+ padding:max(min(33.1dvh,calc(100dvh - 320px)),calc(var(--mast) + 12px)) max(5.15vw,env(safe-area-inset-left),env(safe-area-inset-right)) max(4.55dvh,calc(env(safe-area-inset-bottom) + 10px));
  background:linear-gradient(#aaa8aa,#aaa7a9 35%,#939fa9);color:white
 }
 .welcome:before{
@@ -12,13 +12,48 @@
 }
 .welcome h1{font-size:clamp(46px,13.9vw,78px);letter-spacing:-.04em;line-height:1.16;font-weight:450}
 .welcome p{font-size:clamp(15px,4.05vw,20px);line-height:1.32;margin-top:7px;letter-spacing:-.015em;font-weight:400}
-.welcome a{background:black;color:white;width:100%;border-radius:var(--control);font-size:clamp(16px,4.2vw,19px);min-height:clamp(52px,6.85dvh,64px);font-weight:480}
+.landing .mast small,.landing #gs-account{display:none}
+.landing .mast #homeInstall{color:white}
+.landing #notice:not(:empty){top:var(--mast);bottom:auto}
+.welcome:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(165deg,#201f2a57 0%,#201f2a39 43%,transparent 70%)}
+.welcome h1,.welcome p,.landing .mast a{text-shadow:0 1px 5px #3025213b}
+.welcome nav{display:grid;gap:10px;width:min(100%,380px)}
+.welcome nav a{
+ display:grid;grid-template-columns:auto 1fr auto;gap:13px;min-height:67px;
+ padding:10px 17px;border-radius:var(--card);
+ text-align:left;font-size:17px;line-height:1.25;font-weight:620;box-shadow:0 2px 9px #16141412
+}
+.welcome nav small{font-size:13px;font-weight:450;margin-top:2px;color:inherit;opacity:.8}
+.welcome nav svg:first-child{width:23px;height:23px}
+.welcome nav a:last-child{background:#1f1d1c;color:#fffaf4}
+.welcome nav a:last-child svg:first-child{color:#ffbe93}
+.welcome nav a:first-child{background:#fffaf4;color:#231f1d}
+.welcome nav a:first-child svg:first-child{color:#b94820}
+.welcome nav a:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 3px #231f1d}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .welcome nav a:hover{transform:translateY(-2px)}
+}
+@media(min-width:760px){
+ .welcome nav{width:min(100%,620px);grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .welcome nav a{min-height:76px}
+}
+@media(max-width:365px){
+ .welcome nav a{padding-inline:12px;gap:9px}
+ .welcome nav small{font-size:12px}
+}
 @media(min-aspect-ratio:3/4){
  .welcome{padding-inline:max(7vw,calc(50vw - 460px));background:#a5a5aa}
  .welcome:before{background-size:cover;background-position:center 33%;transform:none;mask-image:none}
- .welcome a{max-width:360px}
 }
-@media(max-height:470px){.welcome{padding-top:max(16dvh,env(safe-area-inset-top));gap:24px}}
+@media(max-height:470px){
+ .welcome{padding-top:calc(var(--mast) + 4px);gap:12px}
+ .welcome nav{gap:7px}
+ .welcome nav a{min-height:54px;padding:7px 10px;gap:8px;font-size:15px}
+ .welcome nav small{font-size:12px}
+}
+@media(max-height:470px) and (min-width:540px){
+ .welcome nav{width:min(100%,620px);grid-template-columns:1fr 1.15fr}
+}
 .tr-home h1{margin-bottom:clamp(24px,3.1svh,38px);font-weight:400}
 .postcards{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr))}
 .tr-ticket,.spread{
@@ -108,4 +143,3 @@
 .stories p{font-size:12px}
 .welcome h1{font-size:clamp(42px,11.6vw,68px)}
 .welcome p{font-size:14px}
-.welcome a{min-height:49px;font-size:15px}

@@ -7,9 +7,11 @@
 <meta property="og:type" content="website">
 
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="drift.css?v=9bdfc359bfd0">
+<link rel="stylesheet" href="drift.css?v=2677ca723bc4">
 <style>body{font-size:14px;line-height:1.45}
-.mast,main{max-width:620px;margin:auto}
+.mast,main,#sectionNav{max-width:620px;margin:auto}
+#sectionNav{gap:0;font-size:13px}
+#sectionNav a{color:var(--muted)}
 main{padding:0 var(--pad) max(env(safe-area-inset-bottom),24px)}
 .mast>a:last-child,nav a,footer a{font-size:13px;color:var(--sun);min-height:44px;font-weight:600}
 .mast>a:last-child{margin-left:auto}
@@ -48,12 +50,14 @@ footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
 .no-posts h2{font-size:19px;font-weight:580;color:var(--dark);margin-bottom:6px}
 .no-posts a{min-height:44px;color:var(--sun);font-weight:600}
 </style>
-</head><body><header class="mast">
-  <a href="blog.html" aria-label="Blog home">
+<script>try{if(localStorage.getItem('marginalia.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script></head><body><header class="mast">
+  <a href="./#/travel" aria-label="Gentle Summer home">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="15" r="10" fill="#d85a24" stroke="none"/><path d="M0 21Q8 14 18 20T32 19V32H0Z" fill="var(--paper)" stroke="none"/><path d="M2 22Q10 16 18 21T31 20M5 26Q11 22 18 26" stroke-width="1.6"/></svg>
-    <span>gentle summer.<small>Blog</small></span>
+    <span>gentle summer.<small>Public</small></span>
   </a>
-<a href="./#/travel/all">Travel →</a></header><main>
+<a href="./#/travel/all">Personal →</a></header><nav id="sectionNav" aria-label="Public">
+    <a href="blog.html" aria-current="page">Blog</a>
+    <a href="seats.html" >Spare Seats</a></nav><main>
 <h1>Offers for bus tickets</h1>
     <nav class="topics" aria-label="Offer categories"><a href="blog.html" >All</a><a href="offers-bus.html" aria-current="page">Bus tickets</a><a href="offers-hotels.html" >Hotels</a><a href="offers-movies.html" >Movies</a><a href="offers-dining.html" >Dining</a><a href="offers-activities.html" >Activities</a></nav>
     <div class="stories"><a class="story" href="blog-zingbus.html"><svg class="landscape" viewBox="0 0 640 214" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -91,7 +95,6 @@ footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
     <p>Sign up on zingbus, a bus booking app, with our referral code. You get a 30% discount coupon, and we get one too.</p><div class="byline"><span>Read post →</span><time datetime="2026-12-24">24 Dec 2026</time></div></div></a></div>
 </main>
 <script>
-try{if(localStorage.getItem('marginalia.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}
 const button=document.querySelector('.ticket button')
 if(button){
   button.hidden=false
