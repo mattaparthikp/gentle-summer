@@ -199,7 +199,7 @@ window.earnedBack=(()=>{
     function itemEditor(item){
       // Prefill once. Later edits to the ledger or wishlist cannot silently rewrite a target.
       const sources=item?[]:[
-        ...(db.wishes||[]).filter(w=>w.claimed).map(w=>({name:w.name,price:w.target,source:'Wish'})),
+        ...(db.wishes||[]).filter(w=>w.claimed&&!w.purchaseId).map(w=>({name:w.name,price:w.target,source:'Wish'})),
         ...db.assets.filter(a=>a.name&&ctx.positive(a.cost)).map(a=>({name:a.name,price:cents(a.cost),source:'Kept'})),
         ...rows().map(t=>({name:t.name||'Purchase',price:cents(t.amount),source:dateLabel(t.due)}))
       ];
@@ -453,9 +453,9 @@ window.earnedBack=(()=>{
           else if(next.left)parts.push(current.name+' · '+fmt(next.left)+' left');
           else parts.push(fmt(next.earned-current.price)+' beyond break-even');
         }
-        const first=projection(before).pending.find(w=>w.left);
-        const wish=delta<0?after.pending.find(w=>w.left):after.pending.find(w=>w.id===first?.id);
-        if(wish&&delta)parts.push(wish.name+(wish.left?' · '+fmt(wish.left)+' to go':' is ready!'));
+        const first=projection(before).queue.find(w=>w.left);
+        const wish=delta<0?after.queue.find(w=>w.left):after.queue.find(w=>w.id===first?.id);
+        if(wish&&delta)parts.push(wish.name+(wish.left?' · '+fmt(wish.left)+' to go':wish.claimed?' is covered!':' is ready!'));
         return parts.join('\n');
       }
       function syncLabel(){

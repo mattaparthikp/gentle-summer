@@ -13,6 +13,12 @@
     {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
     {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ],
+  "share_target": {
+    "action": "./receive-message",
+    "method": "POST",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {"text": "text", "title": "title"}
+  },
   "shortcuts": [
     {"name":"Trips","url":"./#/travel/all"},
     {"name":"Friends","url":"./#/travel/friends"},

@@ -96,6 +96,7 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
   }]));
   const logged=new Set(db.experiences.map(x=>x.visitId));
   const now=today();
+  const upcoming=db.visits.filter(v=>v.due>now&&v.name&&cinemas.has(v.parent)).sort((a,b)=>a.due.localeCompare(b.due));
   const pending=[...visits.values()].filter(v=>!logged.has(v.visitId)&&v.day<=now).sort((a,b)=>b.day.localeCompare(a.day));
   const reviews=db.experiences.map(x=>{
     const v=visits.get(x.visitId);
@@ -129,6 +130,9 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
       <p>${count(films.length,'film')} · ${count(theatres.length,'theatre')}</p>
       <button data-log>+ Log a visit</button></div></div>
     ${window.voucherWallet.link({db,today},'movies')}
+    ${upcoming.length?`<section class="xp-pending"><h2>Coming up</h2>
+      ${upcoming.map(v=>`<div class="gs-show">${poster(v.name)}<span><strong>${esc(v.name)}</strong>
+        <small>${esc([cinemas.get(v.parent),date(v.due),v.time,v.seat].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</section>`:''}
     ${pending.length?`<section class="xp-pending"><h2>From your tickets</h2>
       ${pending.map((v,i)=>`<button data-rate="${i}">${poster(v.film)}<span><strong>${esc(v.film)}</strong>
         <small>${esc(v.theatre)}${v.day?' · '+date(v.day):''}</small></span><b>Rate →</b></button>`).join('')}</section>`:''}

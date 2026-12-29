@@ -162,16 +162,76 @@ window.bindMoneyBooks = function(ctx,reserve){
      return commit({realSavings:[...funds(),{id:uid(),note:data.note.trim(),day:data.day,cents:value}]},reservePage);
    });
  }
- // Spent rewards stay consumed. The rest flows through open wishes in priority order.
+ // An expense is the source of truth for paid amount. A deleted payment
+ // returns its wish to the queue, and restoring the payment restores the link.
  function projection(total){
-   const claimed=wishes().filter(w=>w.claimed);
-   let pool=total-claimed.reduce((n,w)=>n+w.target,0);
-   const pending=wishes().filter(w=>!w.claimed).map(w=>{
+   const expenses=new Map(rows().map(t=>[t.id,t]));
+   const purchased=w=>w.claimed&&(!w.purchaseId||expenses.has(w.purchaseId));
+   let pool=total;
+   const claimed=wishes().filter(purchased).sort((a,b)=>(a.boughtAt||0)-(b.boughtAt||0)).map(w=>{
+     const payment=expenses.get(w.purchaseId);
+     const paid=payment?cents(payment.amount):w.target;
+     const got=Math.min(paid,Math.max(0,pool));
+     pool-=paid;
+     return {...w,payment,paid,got,left:paid-got};
+   });
+   const pending=wishes().filter(w=>!purchased(w)).map(w=>{
      const got=Math.min(w.target,Math.max(0,pool));
      pool-=got;
      return {...w,got,left:w.target-got};
    });
-   return {claimed,pending,pool};
+   return {claimed,pending,pool,queue:[...claimed,...pending]};
+ }
+ function buy(w){
+   const linked=new Set(wishes().map(x=>x.purchaseId));
+   for(const c of db.earnedBack?.costs||[])linked.add(c.txnId);
+   const options=rows().filter(t=>t.id&&!linked.has(t.id)&&t.amount>0&&t.due<=today()&&
+     !t.tripId&&!t.meal&&!t.foodOrder&&!t.visitId&&!t.ticket);
+   const form=sheet('I bought it',`<h3>${esc(w.name)}</h3><small>Original target · ${fmt(w.target)}</small>`+
+     (options.length?select('source','Payment','<option value="">Record a new expense</option>'+options.map(t=>
+       `<option value="${esc(t.id)}">Link · ${esc(t.name||t.category)} · ${fmt(cents(t.amount))} · ${dateLabel(t.due)}</option>`).join('')):'')+
+     '<fieldset><div class="bk-pair">'+amount('paid','Actually paid ('+ctx.cur()+')',w.target/100)+date()+'</div>'+
+     select('account','Paid from',accOpts(db.settings.lastAcc||'',()=>true,'No account'))+
+     text('category','Category','Shopping')+'</fieldset><output aria-live="polite"></output>'+
+     '<p>Future discounts and earned value cover purchases in order, then flow to your wishlist. Real savings stay separate.</p>',
+     'Move to Purchases',data=>{
+       const existing=options.find(t=>t.id===data.source);
+       if(data.source&&!existing)return 'Choose a valid expense.';
+       if(!existing&&!positive(data.paid))return 'Enter the price you paid.';
+       const purchaseId=existing?.id||uid();
+       const next=wishes().map(x=>x===w?{...w,claimed:true,purchaseId,boughtAt:Date.now()}:x);
+       return commit({wishes:next},()=>{draw('receipts');scrollTo(0,0)},existing?null:()=>{
+         addTxn({id:purchaseId,type:'out',note:w.name,amount:cents(data.paid)/100,cat:data.category.trim()||'Shopping',
+           accountId:data.account,at:fromIso(data.day)});
+         db.settings.lastAcc=data.account;
+       });
+     });
+   const f=form.elements,group=form.querySelector('fieldset');
+   const total=virtualTotal();
+   const free=total-projection(total).claimed.reduce((n,x)=>n+x.paid,0);
+   function preview(){
+     const linked=options.find(t=>t.id===f.source?.value);
+     group.hidden=group.disabled=!!linked;
+     const paid=cents(linked?.amount??f.paid.value);
+     const available=Math.max(0,free);
+     form.querySelector('output').textContent=paid>0?
+       (linked?'Already paid · no new charge. ':'New expense · '+fmt(paid)+'. ')+fmt(Math.min(available,paid))+' covered'+
+       (paid>available?' · '+fmt(paid-available)+' to go':' in full'):'';
+   }
+   form.addEventListener('input',preview);preview();
+ }
+ function boughtCard(w,receiving){
+   const t=w.payment;
+   return `<article class="bk-bought">
+     <div class="bk-line"><small>${t?'Bought · '+dateLabel(t.due):'Celebrated'}</small>${button('restore','Reopen',w.id)}</div>
+     <h3>${esc(w.name)}</h3>
+     <p>${t?fmt(w.paid)+' paid · '+fmt(w.target)+' original wish':fmt(w.target)+' used'}</p>
+     <div class="wish-path" role="progressbar" aria-label="Purchase covered" aria-valuenow="${Math.floor(100*w.got/(w.paid||1))}" style="--done:${100*w.got/(w.paid||1)}%"></div>
+     <div class="bk-line"><b>${w.left?fmt(w.got)+' covered · '+fmt(w.left)+' to go':'Fully covered'}</b>
+       ${t?button('editReceipt',t.deal?'Edit discount':'Paid less?',t.id):''}</div>
+     ${receiving?`<div class="bk-line"><small>Next savings go here</small>${button('logUse','+ Add saving')}</div>`:''}
+     ${t?.deal?`<div class="bk-line"><small>${fmt(gap(t))} saved · ${fmt(cents(t.deal.usual))} usual</small>${button('unlink','Remove comparison',t.id)}</div>`:''}
+   </article>`;
  }
  const earned=window.earnedBack.create({...ctx,rows,fmt,cents,positive,button,amount,text,select,date,dateLabel,
    sheet,commit,confirmChange,draw,projection,receiptTotal});
@@ -199,15 +259,15 @@ window.bindMoneyBooks = function(ctx,reserve){
      (existing?`<p>${esc(existing.name)} · ${dateLabel(existing.due)}</p>`:
      (available.length?select('source','Purchase','<option value="">New expense</option>'+available.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${fmt(cents(x.amount))} · ${dateLabel(x.due)}</option>`).join('')):'')+
      '<fieldset>'+text('name','Purchase name','',true)+text('category','Category · optional')+'<div class="bk-pair">'+date()+select('account','Paid from',accOpts('',()=>true,'No account'))+'</div></fieldset>')+
-     '<div class="bk-pair">'+amount('usual','Usual price ('+ctx.cur()+')',existing?.deal.usual)+amount('paid','Actually paid ('+ctx.cur()+')',existing?.amount)+'</div>'+
-     text('method','How you saved · optional',existing?.deal.method)+
-     '<output aria-live="polite"></output><p>'+(existing?.deal.scope==='ledger'?'Saving here moves this comparison into the private book. ':'')+'The ledger shows the usual price. Only the paid amount comes out of the selected account.</p>',
+     '<div class="bk-pair">'+amount('usual','Usual price ('+ctx.cur()+')',existing?.deal?.usual)+amount('paid','Actually paid ('+ctx.cur()+')',existing?.amount)+'</div>'+
+     text('method','How you saved · optional',existing?.deal?.method)+
+     '<output aria-live="polite"></output><p>'+(existing?.deal?.scope==='ledger'?'Saving here moves this comparison into the private book. ':'')+'The ledger shows the usual price. Only the paid amount comes out of the selected account.</p>',
      existing?'Save changes':'Save purchase',data=>{
        const paid=cents(data.paid),usual=cents(data.usual);
        if(!positive(data.paid)||!positive(data.usual)||usual<=paid)return 'Usual price must be higher than what you paid.';
        const id=existing?.id||data.source;
        if(!id&&!data.name.trim())return 'Enter the purchase name.';
-       const deal={usual:usual/100,method:data.method.trim(),aside:!!existing?.deal.aside};
+       const deal={usual:usual/100,method:data.method.trim(),aside:!!existing?.deal?.aside};
        const previous={txns:db.txns,accounts:db.accounts};
        db.accounts=db.accounts.map(a=>({...a}));
        db.txns=[...db.txns];
@@ -220,24 +280,25 @@ window.bindMoneyBooks = function(ctx,reserve){
          addTxn({note:data.name.trim(),amount:paid/100,at:fromIso(data.day),cat:data.category.trim(),accountId:data.account,type:'out',deal});
        }
        if(save()===false){Object.assign(db,previous);return 'Could not save. Check device storage.'}
-       dismiss();draw('wishes');scrollTo(0,0);
+       dismiss();draw(wishes().some(w=>id&&w.purchaseId===id)?'receipts':'wishes');scrollTo(0,0);
      });
    const f=form.elements;
    // A linked cinema visit has its own payment record. Keep its posted amount intact.
-   if(existing?.visitId)f.paid.readOnly=true;
+   const fixedPrice=t=>!!t&&(!!t.visitId||wishes().some(w=>w.purchaseId===t.id));
+   f.paid.readOnly=fixedPrice(existing);
    function preview(){
      const diff=cents(f.usual.value)-cents(f.paid.value);
      const base=virtualTotal()-(existing?gap(existing):0);
-     const first=projection(base).pending.find(w=>w.left);
-     const remaining=first&&projection(base+diff).pending.find(w=>w.id===first.id).left;
+     const first=projection(base).queue.find(w=>w.left);
+     const remaining=first&&projection(base+diff).queue.find(w=>w.id===first.id).left;
      form.querySelector('output').textContent=diff>0&&positive(f.paid.value)?
-       fmt(diff)+' in virtual savings'+(first&&first.left>remaining?' · '+first.name+(remaining?' has '+fmt(remaining)+' to go':' is ready!'):''):'';
+       fmt(diff)+' in virtual savings'+(first&&first.left>remaining?' · '+first.name+(remaining?' has '+fmt(remaining)+' to go':first.claimed?' is covered!':' is ready!'):''):'';
    }
    if(f.source)f.source.onchange=()=>{
      const row=available.find(t=>t.id===f.source.value);
      const group=form.querySelector('fieldset');
      group.hidden=group.disabled=!!row;
-     f.paid.value=row?.amount??'';f.paid.readOnly=!!row?.visitId;f.usual.value='';
+     f.paid.value=row?.amount??'';f.paid.readOnly=fixedPrice(row);f.usual.value='';
      preview();
    };
    form.addEventListener('input',preview);preview();
@@ -254,6 +315,28 @@ window.bindMoneyBooks = function(ctx,reserve){
     ${Array.from({length:17},(_,i)=>`<path opacity=".45" d="M${i*5} ${96-i*.9}l9 -6M${243+i*7} ${79+i*.8}l14 7"/>`).join('')}
    </g>
  </svg>`;
+ // A small cut-paper sunrise. The balloon travels with the first wish.
+ const ascent=(progress=0)=>`<svg class="bk-ascent" viewBox="0 0 360 116" aria-hidden="true" stroke="none">
+   <rect width="360" height="116" fill="var(--sky)"/>
+   <circle cx="278" cy="56" r="34" fill="var(--sunrise)"/>
+   <path fill="var(--cloud)" d="M3 42h87q-3-6-18-6-14-21-31-2-10-5-17 3Q7 37 3 42M192 24h51q-2-3-12-4-8-12-21 0-12 0-18 4M307 48h53V33q-12-2-20 9-8-3-13 2-12 0-20 4"/>
+   <path fill="var(--far)" d="M0 85Q36 52 72 65T138 79Q189 41 226 60T279 73Q331 46 360 58V116H0Z"/>
+   <path fill="var(--mid)" d="M0 62Q26 60 72 82T160 91Q186 86 220 77T285 84L360 78V116H0Z"/>
+   <path fill="var(--lake)" d="M57 91H330L248 116H90Z"/>
+   <path stroke="var(--cloud)" fill="none" stroke-linecap="round" d="M159 96h32m-5 5h37m-76 7h28m36-14h13m-18 14h11"/>
+   <path fill="var(--near)" d="M0 78Q42 76 67 90T166 116H0ZM206 116Q254 107 277 94T360 64V116Z"/>
+   <g fill="var(--near)"><path d="M0 0l-4 12 2-1-5 10 3-1-5 10h18L4 20l3 1-5-10 2 1Z" transform="translate(25 54)"/>
+     <path d="M46 67l-4 10h2l-5 10h14l-5-10h2ZM325 52l-5 13h2l-6 13h18l-6-13h2ZM343 36l-6 18h3l-8 19h22l-8-19h3Z"/></g>
+   <path stroke="var(--near)" stroke-width="1.4" fill="none" stroke-linecap="round" d="M32 17q5-2 8 3 2-6 8-6m8 11q3-2 6 2 2-5 6-4"/>
+   <g transform="translate(${94+progress*1.56} ${22-progress*.15})">
+    <path d="M-6 46l3 10m9-10L3 56" stroke="#804432" stroke-width="1.3"/>
+    <path fill="#81472e" d="M-5 53h10l-1 6h-8Z"/>
+    <path fill="#d96040" d="M-6 48C-12 40-23 32-23 21a23 21 0 0 1 46 0c0 11-11 19-17 27Z"/>
+    <path fill="#ffe8b8" d="M-4 48C-32 5-1-13 11 9 20 24 9 38 4 48Z"/>
+    <path fill="#eb8152" d="M-2 48Q-11 6 0 0Q11 6 2 48Z"/>
+    <path fill="#954d36" d="M-8 45h16l-2 4H-6Z"/>
+   </g>
+ </svg>`;
  function wishCard(w,i){
    const progress=w.got/w.target*100;
    const percent=progress>0&&progress<.1?Math.max(.01,Math.round(progress*100)/100):
@@ -264,8 +347,9 @@ window.bindMoneyBooks = function(ctx,reserve){
      <div class="bk-line"><span>${fmt(w.got)} of ${fmt(w.target)}</span><b>${progress>0&&progress<.01?'&lt;0.01':percent}%</b></div>
      <div class="wish-path" role="progressbar" aria-label="Wishlist progress" aria-valuenow="${percent}" style="--done:${percent}%"></div>
      <div class="bk-line"><b>${w.left?fmt(w.left)+' to go':'You made it.'}</b>
-      ${!w.left?button('claim','I bought it',w.id,'btn'):i?button('first','Move to front',w.id):''}</div>
-     ${i===0?hills:''}
+      ${button('claim','I bought it',w.id,'btn')}</div>
+     ${i?button('first','Move to front',w.id):''}
+     ${i===0?ascent(progress):''}
    </article>`;
  }
  function history(wins,receipt){
@@ -294,6 +378,9 @@ window.bindMoneyBooks = function(ctx,reserve){
      'Your edge '+fmt(fromOrders),discounts>fromOrders?'Other discounts '+fmt(discounts-fromOrders):'',back?'Earned back '+fmt(back):''
    ].filter(Boolean).join(' · '):fmt(discounts)+' discounts · '+fmt(back)+' earned back';
    const total=discounts+back,{pending,claimed,pool}=projection(total);
+   const receiving=claimed.find(w=>w.left);
+   const boughtIds=new Set(claimed.map(w=>w.purchaseId).filter(Boolean));
+   const otherWins=wins.filter(t=>!boughtIds.has(t.id));
    const inDining=t=>t.meal||t.foodOrder||(!t.amount&&window.dining.eligible(t));
    const receipt=t=>`<article class="bk-ticket">
      <div class="bk-line"><small>${dateLabel(t.due)} · ${esc(t.cat||t.category||'Expense')}</small><b>+${fmt(gap(t))}</b></div>
@@ -310,14 +397,15 @@ window.bindMoneyBooks = function(ctx,reserve){
      <div class="bk-line bk-stat"><div><strong class="bk-num">${fmt(total)}</strong><small>${breakdown}</small></div>${tab==='earned'?button('logUse','+ Log use','','btn'):button('purchase','+ Purchase','','btn')}</div>
      <div class="bk-tabs">${[['wishes','Wishlist'],['receipts','Purchases'],['earned','Earned back']].map(([key,label])=>
        `<button data-book="${key}" class="${tab===key?'current':''}" aria-pressed="${tab===key}">${label}</button>`).join('')}</div>
-     ${pool<0?`<p>Past rewards exceed current savings by ${fmt(-pool)}. New progress covers that first.</p>`:''}
+     ${pool<0?`<p>${fmt(-pool)} left to cover on purchases. New savings go here first.</p>`:''}
      ${tab==='earned'?earned.page(notice):tab==='wishes'?`
-       ${pending.length?pending.map(wishCard).join(''):`<div class="bk-hero bk-empty"><h2>What’s on your mind?</h2><p>Give your next great deal a destination.</p>${hills}</div>`}
+       ${pending.length?pending.map(wishCard).join(''):`<div class="bk-hero bk-empty"><h2>What’s on your mind?</h2><p>Give your next great deal a destination.</p>${ascent()}</div>`}
        ${pool>0?`<p class="bk-free">${fmt(pool)} available for another wish</p>`:''}
        ${button('wish','+ Add wish','','btn outline bk-wide')}
        <p>Discounts and value from use fill your wishlist from the top down. Progress is virtual. Check your actual balance before buying.</p>
-       ${claimed.length?'<h2>Celebrated.</h2>'+claimed.map(w=>`<article><h3>${esc(w.name)}</h3><div class="bk-line">${fmt(w.target)} used ${button('restore','Reopen',w.id)}</div></article>`).join(''):''}
-       `:history(wins,receipt)||'<p>Use + Purchase to record a new discount or compare an existing ledger entry.</p>'}
+       ${claimed.length?button('receipts','View purchased wishes · '+claimed.length+' →','','bk-wide'):''}
+       `:`${claimed.length?'<h2>Purchased wishes</h2>'+claimed.map(w=>boughtCard(w,w===receiving)).join(''):''}
+          ${history(otherWins,receipt)||(!claimed.length?'<p>Use + Purchase to record a new discount or compare an existing ledger entry.</p>':'')}`}
      ${button('pin','Change PIN')}
    </section>`;
  }
@@ -349,12 +437,13 @@ window.bindMoneyBooks = function(ctx,reserve){
      case 'purchase':purchaseEditor();break;
      case 'editReceipt':purchaseEditor(receipt);break;
      case 'first':reorder([goal,...wishes().filter(w=>w!==goal)]);break;
-     case 'claim':
-       if(projection(virtualTotal()).pending.find(w=>w.id===id)?.left!==0)return;
-       confirmChange('Celebrate this wish?',fmt(goal.target)+' of virtual progress will be used. Record the actual purchase separately in Money.','Celebrate',
-         {wishes:wishes().map(w=>w===goal?{...w,claimed:true}:w)},()=>draw());
+     case 'claim':buy(goal);break;
+     case 'restore':{
+       const {purchaseId,boughtAt,claimed,...open}=goal;
+       confirmChange('Reopen wish?',purchaseId?'The expense stays in Finance. Link it again when you move this wish back to Purchases.':'Return this wish to the queue.',
+         'Reopen',{wishes:wishes().map(w=>w===goal?open:w)},()=>draw('wishes'));
        break;
-     case 'restore':reorder(wishes().map(w=>w===goal?{...w,claimed:false}:w));break;
+     }
      case 'unlink':
        confirmChange('Remove comparison?','The ledger will show '+cash(receipt.amount)+' and wishlist progress will decrease by '+fmt(gap(receipt))+'.','Remove comparison',
          {txns:db.txns.map(t=>{if(t.id!==id)return t;const {deal,...rest}=t;return rest})},()=>draw());

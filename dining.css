@@ -182,3 +182,18 @@ body:has(.dn) #sectionNav{max-width:820px}
 .dn-menu-bars i i{background:var(--sun)}
 .dn-menu-bars i:last-of-type i{background:var(--dn-green)}
 .dn-menu-bars b{text-align:right;font-weight:600}
+
+/* Keep offers and repeat visits within reach even with a long history. */
+.dn-offers>a{display:flex;justify-content:space-between;align-items:center;margin:10px 0 0;min-height:40px;border-radius:var(--control);background:color-mix(in srgb,var(--dn-green) 9%,var(--sheet));color:var(--dn-green);padding:9px 13px;font-size:13px;font-weight:600}
+.dn-place{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto}
+.dn-place>input{grid-column:1/-1}
+.dn-place .dn-recent button.pick-trigger{width:auto;display:flex;align-items:center;gap:5px;min-height:34px;color:var(--dn-green);font-size:12px;font-weight:600;border:0;padding:4px 9px;background:color-mix(in srgb,var(--dn-green) 8%,var(--sheet));border-radius:var(--control);margin:0}
+.dn-pages{display:flex;align-items:center;gap:12px;padding:5px 0 14px;font-size:13px;color:var(--muted)}
+.dn-pages span{margin-right:auto}
+.dn-pages button{color:var(--dn-green);min-height:42px;font-weight:600}
+.dn-list{scroll-margin-top:90px}
+.dn-sheet .dn-chips{flex-wrap:nowrap;overflow-x:auto;min-width:0}
+.dn-sheet .dn-chips button{flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dn-sheet .m-compare{min-height:42px;gap:6px}
+.dn-sheet .m-compare svg{height:15px}
+.dn-sheet #dn-discount{gap:12px}

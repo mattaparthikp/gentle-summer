@@ -20,6 +20,7 @@ function notebook(data){
     if(![x.id,x.film,x.theatre,x.day].every(v=>typeof v==='string'&&v.trim())||
        ![x.filmRating,x.theatreRating].every(v=>Number.isInteger(v)&&v>=1&&v<=5))throw Error('Invalid cinema review');
   }
+  window.daily.validate(data);
   window.voucherWallet.validate(data.offerWallet);
   window.earnedBack.validate(data.earnedBack);
   const seen=new Set();
@@ -54,7 +55,7 @@ mast.insertAdjacentHTML('beforeend',`<button id="homeInstall" aria-label="Instal
 const install=$('#homeInstall');
 let installer;
 const standalone=matchMedia('(display-mode: standalone)');
-function showInstall(){install.hidden=standalone.matches||!!navigator.standalone}
+function showInstall(){install.hidden=!!window.summerAndroid||standalone.matches||!!navigator.standalone}
 showInstall();
 standalone.addEventListener('change',showInstall);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;showInstall()});
@@ -159,6 +160,7 @@ const sectionsNav=[
   ['travel/all','Travel','M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M3 9l4 1 1 4 4 1v3l-2 3M14 2l-2 5 3 1 1 3 5-2m0 7-4-1-3 3 1 3'],
   ['money','Finance','M20 8V4H5a2 2 0 0 0 0 4h16v13H5a2 2 0 0 1-2-2V6M21 12h-5a2.5 2.5 0 0 0 0 5h5M16 14.5h.2'],
   ['experiences','Experiences','M3 5h18v14H3zM7 5v14m10-14v14M3 10h4m10 0h4M3 14h4m10 0h4'],
+  ['daily/lists','Daily','M6 3h13v18H5V3h1ZM3 7h4m-4 5h4m-4 5h4m3-6 2 2 4-5'],
   ['vouchers','Vouchers','M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v2m0 4v2m0 4v2']
 ];
 const travelViews=[['travel/all','Home'],['travel/trips','Trips'],['travel/friends','Friends']];
@@ -177,6 +179,7 @@ function checkDate(){
   if(current!==lastDay){
     lastDay=current;
     updateBadge();
+    main.querySelector('.dy')?.dispatchEvent(new Event('daychange'));
     main.querySelector('.vw')?.dispatchEvent(new Event('daychange'));
   }
   const midnight=new Date();
@@ -193,12 +196,28 @@ function navigation(category,view,id){
     else el.removeAttribute('aria-current');
   }
   const local=$('#sectionNav');
+  // Signed-in listing actions and existing deep links keep the public navigation.
+  if(view==='seats'){
+    local.hidden=false;
+    local.ariaLabel='Public';
+    local.innerHTML='<a href="blog.html">Blog</a><a href="seats.html" aria-current="page">Spare Seats</a>';
+    return;
+  }
+  if(view==='daily'){
+    local.hidden=false;
+    local.ariaLabel='Daily views';
+    local.innerHTML=['Checklists','Reminders','Notes'].map((label,i)=>{
+      const tab=['lists','reminders','notes'][i];
+      return `<a href="#/daily/${tab}" ${id===tab?'aria-current="page"':''}>${label}</a>`;
+    }).join('');
+    return;
+  }
   const travel=view==='travel'&&['all','trips','friends','past','saved','ideas','journal'].includes(id);
-  const cinema=view==='experiences'||view==='seats'||window.dining.route(view);
-  const links=cinema?[['experiences','Cinema'],['restaurants','Dining'],['seats','Spare Seats']]:travel?travelViews:['money','accounts','finance'].includes(view)?financeViews:[];
+  const cinema=view==='experiences'||window.dining.route(view);
+  const links=cinema?[['experiences','Cinema'],['restaurants','Dining']]:travel?travelViews:['money','accounts','finance'].includes(view)?financeViews:[];
   local.hidden=!links.length;
   local.ariaLabel=category+' views';
-  const selected=cinema?(view==='seats'?2:window.dining.route(view)?1:0):travel?(id==='all'?0:id==='friends'?2:1):(view==='accounts'?1:id==='reserve'?2:0);
+  const selected=cinema?(window.dining.route(view)?1:0):travel?(id==='all'?0:id==='friends'?2:1):(view==='accounts'?1:id==='reserve'?2:0);
   local.innerHTML=links.map(([path,label],i)=>`<a href="#/${path}" ${i===selected?'aria-current="page"':''}>${label}</a>`).join('');
 }
 function toast(message,detail,actions=[],duration=2300){
@@ -216,31 +235,47 @@ function toast(message,detail,actions=[],duration=2300){
     toast.timer=setTimeout(()=>notice.textContent='',duration);
   }
 }
+const inbox=window.createInbox({store,mast,main,esc,uid,today,cash,accOpts,addTxn,save,render,toast,read:()=>db});
+const daily=window.daily.create({main,store,esc,uid,today,toast,save,read:()=>db,inbox});
 let leaveVault,leaveSeats;
 function render(){
   leaveVault?.();leaveVault=null;
   leaveSeats?.();leaveSeats=null;
   window.closeMoneyBooks?.();
-  const [,view='travel',id,tab]=location.hash.split('/');
+  daily.leave();
+  let [,view='travel',id,tab]=location.hash.split('/');
+  if(['tasks','notes','notebooks','grocery','daily'].includes(view)){
+    if(view!=='daily')id=['notes','notebooks'].includes(view)?'notes':'lists';
+    view='daily';
+    if(!['notes','lists','reminders'].includes(id))id='lists';
+  }
+  inbox.leave();
   const diary=view==='experiences';
   const vouchers=view==='vouchers'||view==='coupons';
   const finance=view==='money'||view==='accounts'||view==='finance';
-  const category=view==='vault'?'Vault':vouchers?'Vouchers':(diary||view==='seats'||window.dining.route(view))?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
+  const board=view==='seats';
+  const category=view==='daily'?'Daily':board?'Public':view==='notifications'?'Notifications':view==='vault'?'Vault':vouchers?'Vouchers':(diary||window.dining.route(view))?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
   $('.mast small').textContent=category;
   document.title='Gentle Summer · '+category;
   const landing=view==='travel'&&!id;
   document.body.classList.toggle('landing',landing);
-  dock.hidden=landing;
+  dock.hidden=landing||board;
+  document.body.classList.toggle('public-board',board);
   document.body.classList.toggle('in-finance',finance);
   $('.mast a').href='#/'+(sectionsNav.find(([,label])=>label===category)?.[0]||'travel/all');
   $('.mast a').ariaLabel=category+' home';
-  if(view==='travel'&&id==='all'){
+  if(board||view==='travel'&&id==='all'){
     $('.mast a').href='#/travel';
     $('.mast a').ariaLabel='Gentle Summer home';
   }
   navigation(category,view,id);
+  daily.sync();
   $('meta[name=theme-color]').content=landing?'#aaa8aa':getComputedStyle(document.body).backgroundColor;
-  if(view==='vault'){
+  if(view==='daily'){
+    daily.open(id,tab);
+  }else if(view==='notifications'){
+    inbox.open(id);
+  }else if(view==='vault'){
     leaveVault=window.mountVault({main,store,db,cash,save,uid});
   }else if(vouchers){
     window.voucherWallet.mount({main,db,uid,esc,cash,today,save,toast,updateBadge},id);
@@ -289,7 +324,7 @@ $('#exportBtn').onclick=async()=>{
     const href=URL.createObjectURL(new Blob([JSON.stringify(copy)],{type:'application/json'}));
     Object.assign(document.createElement('a'),{href,download:`gentle-summer-${today()}.json`}).click();
     setTimeout(()=>URL.revokeObjectURL(href),30000);
-    toast('Backup ready.');
+    if(!window.summerAndroid)toast('Backup ready.');
   }catch{toast('Unable to read the backup. Check photo storage and retry.')}
 };
 $('#importInput').onchange=async e=>{
@@ -306,6 +341,7 @@ $('#importInput').onchange=async e=>{
     db=next;
     if(!save()){db=prev;travelPhotos.discard(next.trips,next.travelPortraits);throw Error()}
     travelPhotos.discard(prev.trips,prev.travelPortraits);
+    localStorage.removeItem('gs.noteDraft.'+store);
     render();toast('Backup restored.');
   }catch{toast('Import failed. Check the backup file and available space.')}
 };
@@ -323,6 +359,10 @@ cloud?.ready?.();
 function setupUpdates(){
   const button=$('#updateApp'),status=$('#updateStatus');
   const version=$('.app-version').textContent;
+  if(window.summerAndroid){
+    button.onclick=()=>status.textContent='Install the next signed APK to update Gentle Summer.';
+    return;
+  }
   const sw=navigator.serviceWorker;
   if(!sw){
     button.disabled=true;

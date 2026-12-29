@@ -21,6 +21,7 @@ window.mountMoney = function(ctx, route) {
     close:'M6 6l12 12M6 18 18 6',next:'m9 5 7 7-7 7',prev:'m15 5-7 7 7 7',
     search:'M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
     shop:'M5 8h14l2 13H3L5 8Zm4 2V6a3 3 0 1 1 6 0v4',
+    movie:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v2m0 4v2m0 4v2',
     food:'M4 3v6q3 4 6 0V3M7 3v18M19 3q-5 2-5 11h5M19 3v18',
     travel:'M3 16V7q0-4 4-4h10q4 0 4 4v9q0 3-3 3H6q-3 0-3-3Zm0-5h18M6 19v2m12-2v2M7 15h1m8 0h1',
     home:'m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10',
@@ -497,23 +498,78 @@ window.mountMoney = function(ctx, route) {
     if(t.ticket)Object.assign(v,{time:t.ticket.time,seat:t.ticket.seat});
     if(!db.visits.includes(v))db.visits.push(v);
   }
+  function activityFields(t={}){
+    const venues=[...new Set(db.cinemas.map(c=>c.name).filter(Boolean))];
+    return `<div class="m-activity">
+      <label>Theatre<input name="venue" list="m-venues" required maxlength="160" value="${esc(t.venue)}" placeholder="Cinema or multiplex"></label>
+      <datalist id="m-venues">${venues.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>
+      <div class="tr-pair"><label>Show date<input type="date" name="show" required value="${esc(t.show||date)}"></label>
+        <label>Show time<input type="time" name="time" value="${esc(t.time)}"></label></div>
+      <div class="tr-pair"><label>Screen &amp; seat<input name="seat" value="${esc(t.seat)}"></label>
+        <label>Booking reference<input name="ref" value="${esc(t.ref)}"></label></div>
+      </div>`;
+  }
+  function linkMovie(next,f){
+    const venue=f.venue.value.trim();
+    const cinema=db.cinemas.find(c=>key(c.name)===key(venue))||{id:uid(),name:venue};
+    if(!db.cinemas.includes(cinema))db.cinemas.push(cinema);
+    next.cinemaId=cinema.id;
+    next.visitId??=uid();
+    next.ticket={venue,show:f.show.value,time:f.time.value,seat:f.seat.value,ref:f.ref.value};
+    syncVisit(next,next.ticket.show);
+  }
+  const discountFields=deal=>`<div class="m-comparison" hidden>
+    <div class="m-pair">${amount('usual','Usual price',deal?.usual)}
+      <label>How you saved<input name="method" placeholder="Smart pick, offer…" maxlength="100" value="${esc(deal?.method)}"></label></div>
+    <output aria-live="polite"></output><div data-wallet class="vw-assist"></div></div>`;
+  function comparison(form,deal){
+    const f=form.elements,button=form.querySelector('.m-compare'),box=form.querySelector('.m-comparison');
+    let active=!!deal;
+    function update(){
+      button.hidden=!!f.kind&&f.kind.value!=='Expense';
+      button.setAttribute('aria-expanded',String(active&&!button.hidden));
+      button.innerHTML=icon(active?'close':'tag')+(active?'Remove discount':'Paid less?');
+      box.hidden=f.usual.disabled=f.method.disabled=!active||button.hidden;
+      const gap=cents(f.usual.value)-cents(f.amount.value);
+      box.querySelector('output').textContent=gap>0&&valid(f.amount.value)?
+        'Saved '+cash(gap/100)+' · '+Math.round(gap/cents(f.usual.value)*100)+'% off':'Enter the usual price above what you paid.';
+    }
+    button.onclick=()=>{
+      form.querySelector('[role=alert]').hidden=true;
+      active=!active;update();
+      if(active)f.usual.focus();
+    };
+    form.addEventListener('input',update);
+    update();
+    return next=>{
+      delete next.deal;
+      if(box.hidden)return true;
+      if(!valid(f.usual.value)||cents(f.usual.value)<=cents(f.amount.value)){
+        error('Usual price must be higher than the amount paid.');
+        return false;
+      }
+      next.deal={usual:cents(f.usual.value)/100,method:f.method.value.trim(),scope:'ledger'};
+      return true;
+    };
+  }
   function ticket(old,row){
     const t=old?.ticket||{};
     const preferred=old?.accountId??db.settings.lastAcc??db.accounts.find(a=>a.type==='bank')?.id;
     const input=(name,label,type='text',value=t[name]||'',attrs='')=>`<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
     show(window.ticketSketch()+'Edit movie ticket',`<form class="ticket-form" autocomplete="off">
-      <div class="tr-pair">${input('title','Movie title','text',old?.note,'required maxlength="140"')}
-        ${input('venue','Theatre','text',t.venue,'required maxlength="160"')}</div>
-      <div class="tr-pair">${input('show','Show date','date',t.show||date,'required')}${input('time','Show time','time')}</div>
-      <div class="tr-pair">${input('seat','Screen & seat')}${input('ref','Booking reference')}</div>
+      ${input('title','Movie title','text',old?.note,'required maxlength="140"')}
+      ${activityFields(t)}
       <div class="tr-pair">${amount('amount','Amount',old?.amount)}${input('due','Payment date','date',row?.due||date,'required')}</div>
-      <label>Pay from<select name="accountId">${accOpts(preferred,()=>true,'No account')}<option value="new">+ New bank account</option></select></label>
+      <div class="m-pair m-pay"><label>Pay from<select name="accountId">${accOpts(preferred,()=>true,'No account')}<option value="new">+ New bank account</option></select></label><button class="m-compare" type="button"></button></div>
       <div class="tr-pair m-new-bank">${input('bank','New account name','text','','required')}
       ${input('opening','Balance before payment','number','','required step="0.01" inputmode="decimal"')}</div>
+      ${discountFields(old.deal)}
       <small>Recorded as Entertainment.</small><div data-docs></div>
       ${alert}<footer>${old?'<button class="m-remove" type="button">Delete</button>':''}<button class="m-save" type="submit">Save changes</button></footer>
     </form>`);
     const form=$('.ticket-form'),f=form.elements;
+    const setDeal=comparison(form,old.deal);
+    window.voucherWallet.assist(form.querySelector('[data-wallet]'),ctx,'movie');
     const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),old);
     f.accountId.onchange=()=>{
       const hidden=f.accountId.value!=='new';
@@ -528,17 +584,13 @@ window.mountMoney = function(ctx, route) {
       if(!venue||!name||!valid(d.amount))return error('Enter a movie, theatre and positive amount.');
       const create=d.accountId==='new';
       if(create&&(!d.bank.trim()||!Number.isSafeInteger(cents(d.opening))))return error('Enter a bank name and a valid balance.');
-      const cinema=db.cinemas.find(c=>key(c.name)===key(venue))||{id:uid(),name:venue};
-      if(old?.deal&&cents(d.amount)!==cents(old.amount))return error('Remove the price comparison in Quiet savings before changing the amount.');
-      const next={...old,id:old?.id||uid(),visitId:old?.visitId||uid(),cinemaId:cinema.id,
-        accountId:create?uid():d.accountId,at:fromIso(d.due),amount:cents(d.amount)/100,
-        note:name,cat:'Entertainment',type:'out',ticket:{venue,show:d.show,time:d.time,seat:d.seat,ref:d.ref}};
+      const next={...old,accountId:create?uid():d.accountId,at:fromIso(d.due),
+        amount:cents(d.amount)/100,note:name,cat:'Entertainment',type:'out'};
+      if(!setDeal(next))return;
       if(!await saveDocs(next,()=>persist(()=>{
         if(create)db.accounts.push({name:d.bank.trim(),id:next.accountId,type:'bank',balance:+d.opening,principal:+d.opening,created:Date.now(),history:[{at:Date.now(),balance:+d.opening}]});
-        if(!db.cinemas.includes(cinema))db.cinemas.push(cinema);
-        if(old){applyTxn(old,-1);applyTxn(next);db.txns[db.txns.indexOf(old)]=next}
-        else addTxn(next);
-        syncVisit(next,d.show);
+        applyTxn(old,-1);applyTxn(next);db.txns[db.txns.indexOf(old)]=next;
+        linkMovie(next,f);
       })))return;
       sheet.close();
       if(d.due.slice(0,7)===month)render();else location.hash='#/money/'+d.due.slice(0,7);
@@ -577,15 +629,23 @@ window.mountMoney = function(ctx, route) {
     show(old?'Edit transaction':'Add transaction',`
       <form id="txnForm" autocomplete="off">
         <div class="m-types">${kinds.map(k=>`<label><input type="radio" name="kind" value="${k}" ${kind===k?'checked':''}>${k}</label>`).join('')}</div>
+        ${old?'':`<div class="m-purpose" role="group" aria-label="Expense category">
+          <button type="button" data-purpose="general" aria-pressed="true">${icon('bill')}General</button>
+          <button type="button" data-purpose="meal">${icon('food')}Restaurant</button>
+          <button type="button" data-purpose="activity" aria-pressed="false">${icon('movie')}Activity</button>
+        </div>`}
         <div class="m-pair">
           ${amount('amount','Amount',old?.amount)}
           <label>Name<input name="name" maxlength="160" value="${esc(row?.name)}" placeholder="What was it for?"></label>
         </div>
         <div class="m-pair">
           <label>Category<input name="category" placeholder="Choose or type" maxlength="80" value="${esc(old?.cat??old?.category)}"></label>
+          ${!old||old.activity?`<label class="m-activity-type">Activity type<select name="activityType">${['Movie','Concert','Sports','Other'].map(k=>
+            `<option ${old?.activity?.kind===k?'selected':''}>${k}</option>`).join('')}</select></label>`:''}
           <label>Date<input type="date" class="pk-native" name="due" required value="${esc(row?.due||date)}"></label>
         </div>
         ${suggestions(known)}
+        ${!old||old.activity?activityFields(old?.activity):''}
         <div class="m-pair m-pay">
           ${opts('accountId','Pay from',source,'No account')}
           <button class="m-compare" type="button" aria-expanded="${!!row?.discount}"></button>
@@ -593,19 +653,39 @@ window.mountMoney = function(ctx, route) {
         <div class="m-pair m-transfer">${opts('from','From',old?old.from:source,'Outside')}${opts('to','To',old?.to,'Outside')}</div>
         ${!db.accounts.length?'<p class="m-no-account"><a href="#/accounts">Add an account in Net worth →</a></p>':''}
         ${old?.cinemaId?`<label id="cinemaChoice">Cinema<select name="cinema" class="pk-native"><option value="">None</option>${db.cinemas.map(c=>`<option value="${esc(c.id)}" ${old?.cinemaId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`:''}
-        <div class="m-comparison">
-          <div class="m-pair">${amount('usual','Usual price',old?.deal?.usual)}
-            <label>How you saved<input name="method" placeholder="Coupon, sale…" maxlength="100" value="${esc(old?.deal?.method)}"></label></div>
-          <output aria-live="polite"></output>
-        </div>
+        ${discountFields(old?.deal)}
         ${old&&window.dining.eligible(old)?`<a href="${window.dining.href(old)}" class="dn-fin">${icon('food')} Review this meal in Dining ${icon('next')}</a>`:''}
         <div data-docs></div>${alert}<div class="m-actions">${remove}<button type="submit" class="m-save btn primary"></button></div>
       </form>`);
-    const form=$('#txnForm'), f=form.elements, toggle=$('.m-compare');
+    const form=$('#txnForm'), f=form.elements;
     const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),old);
     const review=form.querySelector('.dn-fin');
     if(review)form.addEventListener('input',()=>review.hidden=true,{once:true});
-    let compare=!!row?.discount,manual=!!old;
+    let manual=!!old,activity=!!old?.activity;
+    const isMovie=()=>activity&&f.activityType.value==='Movie';
+    const purpose=form.querySelector('.m-purpose');
+    if(purpose)purpose.onclick=e=>{
+      const choice=e.target.closest('button')?.dataset.purpose;
+      if(!choice)return;
+      if(choice==='meal'){
+        const paid=valid(f.amount.value)?f.amount.value:'';
+        const usual=!f.usual.disabled&&cents(f.usual.value)>cents(paid)?f.usual.value:'';
+        window.dining.mount(ctx,null,null,{
+          name:f.name.value,day:f.due.value,account:f.accountId.value,paid,usual,method:f.method.value,
+          attachments:form.querySelector('[data-docs]'),saveDocs,
+          finish(t,day){
+            sheet.close();
+            const monthPaid=day.slice(0,7);
+            if(monthPaid===month)render();else location.hash='#/money/'+monthPaid;
+            toast(t.foodOrder?'Order logged':'Meal logged');
+          }
+        });
+        return;
+      }
+      activity=choice==='activity';
+      update();
+      f.name.focus();
+    };
     const setVisible=(sel,visible)=>{
       const region=$(sel);
       if(!region)return;
@@ -616,21 +696,36 @@ window.mountMoney = function(ctx, route) {
       kind=f.kind.value;
       const expense=kind==='Expense', transfer=kind==='Transfer';
       setVisible('.m-transfer',transfer);setVisible('.m-pay',!transfer);
-      toggle.hidden=!expense;
+      setVisible('.m-purpose',expense);
+      const special=expense&&activity,movie=special&&isMovie();
+      if(f.activityType){
+        setVisible('.m-activity',special);
+        setVisible('.m-activity-type',special);
+        f.category.parentNode.hidden=f.category.disabled=special;
+        f.due.previousSibling.textContent=special?'Payment date':'Date';
+        f.name.previousSibling.textContent=special?movie?'Movie title':'Activity name':'Name';
+        f.venue.previousSibling.textContent=movie?'Theatre':'Venue · optional';
+        f.venue.required=movie;
+        f.venue.placeholder=movie?'Cinema or multiplex':'Where did you go?';
+        if(movie)f.venue.setAttribute('list','m-venues');else f.venue.removeAttribute('list');
+        f.show.previousSibling.textContent=movie?'Show date':'Event date';
+        f.time.previousSibling.textContent=movie?'Show time':'Start time';
+        f.seat.previousSibling.textContent=movie?'Screen & seat':'Section & seat';
+        const wallet=form.querySelector('[data-wallet]');
+        if(special)window.voucherWallet.assist(wallet,ctx,movie?'movie':'activity');
+        else wallet.hidden=true;
+        if(!special)delete wallet.dataset.kind;
+        purpose?.querySelector('[data-purpose=activity]').setAttribute('aria-pressed',special);
+        purpose?.querySelector('[data-purpose=general]').setAttribute('aria-pressed',!special);
+      }
       f.accountId.parentNode.firstChild.textContent=expense?'Pay from':'Receive into';
-      toggle.setAttribute('aria-expanded',String(compare));
-      toggle.innerHTML=icon(compare?'close':'tag')+(compare?'Remove discount':'Paid less?');
-      setVisible('.m-comparison',expense&&compare);
       setVisible('#cinemaChoice',expense&&key(f.category.value)==='entertainment');
-      f.name.placeholder=transfer?'Transfer note':expense?'e.g. Coffee':'e.g. Salary';
+      f.name.placeholder=transfer?'Transfer note':expense?movie?'Film name':special?'e.g. Live music':'e.g. Coffee':'e.g. Salary';
       f.amount.previousSibling.textContent=(expense?'Paid':transfer?'Amount':'Received')+' ('+cur()+')';
-      const gap=cents(f.usual.value)-cents(f.amount.value);
-      $('.m-comparison output').textContent=gap>0&&valid(f.amount.value)?
-        'Saved '+cash(gap/100)+' · '+Math.round(gap/cents(f.usual.value)*100)+'% off':'Enter the usual price above what you paid.';
-      $('.m-actions .m-save').textContent=old?'Save changes':'Add '+kind.toLowerCase();
+      $('.m-actions .m-save').textContent=old?'Save changes':special?movie?'Save movie ticket':'Save activity':'Add '+kind.toLowerCase();
     }
     function suggest(){
-      if(manual)return;
+      if(manual||f.kind.value==='Expense'&&activity)return;
       const prior=f.name.value.trim()&&tx.find(t=>t.kind===f.kind.value&&key(t.name)===key(f.name.value));
       f.category.value=prior?.category||(f.kind.value==='Expense'?pattern(f.name.value)?.[0]:null)||'';
     }
@@ -640,7 +735,7 @@ window.mountMoney = function(ctx, route) {
       if(e.target===f.name||e.target.name==='kind')suggest();
       update();
     };
-    toggle.onclick=()=>{$('[role=alert]').hidden=true;compare=!compare;update();if(compare)f.usual.focus()};
+    const setDeal=comparison(form,old?.deal);
     if(old)$('.m-remove').onclick=()=>erase(old);
     update();
     f.amount.focus();f.amount.select();
@@ -652,20 +747,26 @@ window.mountMoney = function(ctx, route) {
       if(!valid(f.amount.value))return error('Enter a valid positive amount.');
       if(!/^[1-9]\d{3}-\d\d-\d\d$/.test(f.due.value))return error('Choose a date.');
       if(transfer&&f.from.value===f.to.value)return error('Choose two different accounts. Add an account in Net worth if needed.');
-      if(expense&&compare&&(!valid(f.usual.value)||cents(f.usual.value)<=cents(f.amount.value)))return error('Usual price must be higher than the amount paid.');
-      const next={...old,id:old?.id||uid(),note:name,cat:f.category.value.trim(),
+      if(expense&&activity&&!f.name.value.trim())return error('Enter the activity name.');
+      if(expense&&isMovie()&&!f.venue.value.trim())return error('Enter a theatre.');
+      const next={...old,id:old?.id||uid(),note:name,cat:expense&&activity?'Entertainment':f.category.value.trim(),
         at:row?.due===f.due.value&&old.at?old.at:fromIso(f.due.value),
         type:expense?'out':transfer?'xfer':'in',amount:cents(f.amount.value)/100};
-      for(const k of ['accountId','from','to','deal','visitId','cinemaId'])delete next[k];
+      for(const k of ['accountId','from','to','deal','visitId','cinemaId','activity'])delete next[k];
       if(transfer){next.from=f.from.value||null;next.to=f.to.value||null}
       else next.accountId=f.accountId.value;
-      if(expense&&compare)next.deal={usual:cents(f.usual.value)/100,method:f.method.value.trim(),scope:'ledger'};
+      if(!setDeal(next))return;
+      if(expense&&activity&&!isMovie()){
+        next.activity={kind:f.activityType.value,venue:f.venue.value.trim(),show:f.show.value,time:f.time.value,
+          seat:f.seat.value.trim(),ref:f.ref.value.trim()};
+      }
       if(f.cinema&&!f.cinema.disabled&&f.cinema.value){next.cinemaId=f.cinema.value;next.visitId=old?.visitId||uid()}
       if(!await saveDocs(next,()=>persist(()=>{
         if(old){applyTxn(old,-1);applyTxn(next);db.txns[db.txns.indexOf(old)]=next}
         else addTxn(next);
         if(old?.visitId&&!next.visitId)db.visits=(db.visits||[]).filter(v=>v.id!==old.visitId);
-        if(next.visitId){
+        if(expense&&isMovie())linkMovie(next,f);
+        else if(next.visitId){
           syncVisit(next,f.due.value);
         }
         if(!transfer&&!old&&db.accounts.length)db.settings.lastAcc=next.accountId;

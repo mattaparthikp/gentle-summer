@@ -57,3 +57,5 @@ body:has(.ss,.xp) #sectionNav{margin-bottom:14px}
  .ss-price b{font-size:14px}
 }
 @media(min-width:770px){.ss-list{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-list section:only-child{grid-column:1/-1}}
+.public-board .mast button{display:none}
+.public-board .mast,.public-board #sectionNav{max-width:620px}

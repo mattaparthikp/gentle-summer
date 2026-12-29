@@ -216,3 +216,20 @@ body #mobileDock a{min-width:0;flex:1;max-width:140px;min-height:46px}
 .book-modal .eb-more .doc-add input{min-height:0}
 .eb-more input[name=ledgerCategory]{margin-top:4px}
 .book-modal .bk-delete:has(+.eb-erase){color:var(--ink)}
+
+/* Expense shortcuts and the private purchase ledger */
+.m-purpose{display:flex;align-items:stretch;gap:6px}
+.m-purpose button{flex:1;display:flex;gap:5px;align-items:center;justify-content:center;padding:9px 5px;font-size:13px;border:1px solid var(--rule);border-radius:var(--control);min-height:41px}
+.m-purpose button[data-purpose=meal]{flex:1.25}
+.m-purpose .m-icon{width:17px;height:17px}
+.m-purpose [aria-pressed=true]{background:color-mix(in srgb,var(--sun) 9%,var(--sheet));border-color:var(--sun);color:var(--sun);font-weight:620}
+.m-activity,.bk-month,.book-modal fieldset{display:grid;gap:12px;min-width:0}
+.m-comparison [data-wallet]:empty{display:none}
+.bk-month{grid-template-columns:minmax(0,1fr);margin-block:5px 12px}
+.bk-month>small{margin-top:-10px}
+.bk-ticket>.bk-line:last-child,.bk-bought>.bk-line:last-child{border-top:1px solid var(--rule);margin-top:9px;padding-top:4px}
+.bk .bk-ticket,.bk .bk-bought{padding-bottom:8px}
+.bk-ticket b,.bk-bought b{color:var(--sun)}
+.bk-ascent{height:auto;--sky:#faefd9;--sunrise:#ffc276;--cloud:#fffcf1;--far:#c7c7ab;--mid:#85a592;--near:#335f54;--lake:#b3cfc5;display:block;width:calc(100% + 28px);margin:15px -14px -14px;stroke:none}
+[data-theme=dark] .bk-ascent{--sky:#263d49;--sunrise:#edc489;--cloud:#49626a;--far:#516464;--mid:#345453;--near:#152f30;--lake:#63807f}
+@media(max-width:360px){.m-purpose button{flex-direction:column;gap:3px;font-size:12px}.bk-line .btn{padding-inline:10px}}
