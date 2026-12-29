@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gentlesummer.app",
+      "sha256_cert_fingerprints": [
+        "64:3D:18:58:24:7B:78:FB:62:5E:17:4C:0F:89:F9:4C:4F:6F:B7:90:4F:C3:99:73:56:55:1C:65:EA:4D:DB:E5"
+      ]
+    }
+  }
+]
