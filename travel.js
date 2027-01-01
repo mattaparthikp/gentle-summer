@@ -893,7 +893,6 @@ window.mountTravel=function(ctx,id,tab){
     const prior=p.txId&&db.txns.find(t=>t.id===p.txId);
     const comparison=prior?.deal||p.deal;
     const dining=prior&&window.dining.eligible(prior)&&type==='food';
-    let compare=!!comparison;
     const fields=(k)=>`data-types="${k}"`;
     const form=show(old?'Edit plan':'Add to trip',`
       <div class="tr-pair">${select('Type','kind',Object.entries(kinds).map(([k,v])=>opt(k,v,type)).join(''))}
@@ -922,9 +921,9 @@ window.mountTravel=function(ctx,id,tab){
         ${input('Amount '+currency,'amount',p.amount||'','number','min="0" step="0.01" inputmode="decimal" placeholder="Optional"')}
         ${select('Payment','payment',opt('paid','Paid',payment)+opt('estimate','Estimate',payment))}
       </div>
-      <div class="tr-discount">
-        <button type="button" aria-controls="tr-discount-fields"></button>
-        <div id="tr-discount-fields">
+      <div class="tr-discount paid-less">
+        <button class="m-compare" type="button" aria-controls="tr-discount-fields"></button>
+        <div id="tr-discount-fields" hidden>
           <div class="tr-pair">
             ${input('Usual price '+currency,'usual',comparison?.usual,'number','min="0.01" step="0.01" inputmode="decimal" required')}
             ${input('How you saved','method',comparison?.method,'text','maxlength="100" placeholder="Optional"')}
@@ -1006,13 +1005,7 @@ window.mountTravel=function(ctx,id,tab){
       el.hidden=!on;
       for(const field of el.querySelectorAll('input,select'))field.disabled=!on;
     }
-    const discount=$('.tr-discount button');
-    discount.onclick=()=>{
-      compare=!compare;
-      $('[role=alert]').hidden=true;
-      update();
-      if(compare)f.usual.focus();
-    };
+    const price=paidLess.bind(form,f.amount,cash,comparison);
     function update(){
       const k=f.kind.value,ride=k==='ride',hotel=k==='hotel',ticket=k==='movie';
       const mode=ride&&transportModes[f.transportMode.value];
@@ -1048,14 +1041,8 @@ window.mountTravel=function(ctx,id,tab){
       if(!ride)refreshEnd();
       f.time.disabled=!+f.day.value;
       const paid=+f.amount.value>0&&f.payment.value==='paid';
-      $('.tr-discount').hidden=!paid;
-      discount.textContent=compare?'Remove discount':'Paid less?';
-      discount.setAttribute('aria-expanded',String(compare));
-      showGroup($('#tr-discount-fields'),paid&&compare);
-      const gap=cents(f.usual.value)-cents(f.amount.value);
-      $('.tr-discount output').textContent=gap>0?
-        'Saved '+cash(gap/100)+' · '+Math.round(gap/cents(f.usual.value)*100)+'% off'+(f.payer.value?' · Trip only':''):
-        'Enter the usual price above what you paid.';
+      const purchase=f.payment.value==='paid';
+      price.update(purchase,paid&&f.payer.value?' · Trip only':'');
       showGroup($('.split-fields'),paid);
       showGroup($('.chips'),paid&&f.sharing.value==='custom');
       const mine=paid&&!f.payer.value;
@@ -1108,8 +1095,9 @@ window.mountTravel=function(ctx,id,tab){
       if(endDay&&(endDay<day||endDay===day&&time&&d.endTime&&d.endTime<time))return error('The end must follow the start.');
       if(+d.amount&&!positive(amount))return error('Enter a valid amount.');
       const paid=amount>0&&d.payment==='paid';
-      if(paid&&compare&&(!positive(+d.usual)||cents(d.usual)<=cents(amount)))return error('Usual price must be higher than the amount paid.');
-      const deal=paid&&compare?{usual:cents(d.usual)/100,method:d.method,scope:'ledger'}:undefined;
+      if(price.active&&!paid)return error('Enter the amount you paid.');
+      const {deal,error:priceError}=price.read();
+      if(priceError)return error(priceError);
       const payer=paid?d.payer||'':'';
       const mine=paid&&!payer;
       const split=paid&&d.sharing==='custom'?new FormData(form).getAll('participant'):undefined;

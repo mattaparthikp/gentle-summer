@@ -43,14 +43,14 @@ body:has(.xp) .mast{max-width:820px}
 .xp-source{padding-top:0}
 .xp-source strong{font-size:18px}
 .xp-edit .xp-stars{padding:0}
-.xp-stars legend{padding:0;font-weight:600}
+.xp-stars legend{float:left;width:56px;line-height:40px;padding:0;font-weight:600}
 .xp-stars div{display:flex;align-items:center;gap:2px}
 .xp-stars label{position:relative;cursor:pointer}
 .xp-edit .xp-stars input{opacity:0;position:absolute;inset:0;margin:0;height:100%;cursor:pointer}
-.xp-stars svg{display:block;width:42px;height:42px;padding:7px;stroke:var(--pale);stroke-width:1.25}
+.xp-stars svg{display:block;width:clamp(32px,10vw,42px);height:40px;padding:6px;stroke:var(--pale);stroke-width:1.25}
 .xp-stars label:has(:focus-visible){outline:2px solid var(--sun)}
 .xp-stars label:has(:checked) svg,.xp-stars label:has(~ label :checked) svg{fill:var(--sun);stroke:var(--sun)}
-.xp-stars output{margin-left:auto;font-weight:620;font-size:14px}
+.xp-stars output{margin-left:auto;font-weight:620;font-size:13px;white-space:nowrap}
 .xp-suggest{display:flex;gap:5px;flex-wrap:wrap}
 .xp-suggest:empty{display:none}
 .xp-suggest button{font-size:12px;padding:6px 9px;background:var(--paper);color:var(--sun);border-radius:var(--control)}
@@ -64,3 +64,28 @@ body:has(.xp) .mast{max-width:820px}
 .xp-confirm{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding:14px 0;border-top:1px solid var(--rule)}
 .xp-confirm p{flex-basis:100%}
 .xp-confirm button{min-height:44px;padding:0 10px;font-weight:600}
+
+/* Theatre type and individual screens */
+.xp-kind>div,.xp-halls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.xp-kind>div{margin-top:5px}
+.xp-kind button,.xp-halls button{border:1px solid var(--rule);border-radius:var(--control);font-size:13px;font-weight:560;color:var(--ink)}
+.xp-kind button{min-height:40px;gap:7px}
+.xp-kind svg{width:21px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.xp :is(.xp-kind,.xp-halls) button[aria-pressed=true]{background:color-mix(in srgb,var(--sun) 9%,var(--sheet));border-color:var(--sun);color:var(--sun)}
+.xp-ratings{margin:3px 0;border-block:1px solid var(--rule);padding:5px 0}
+.xp-ratings fieldset{margin:0}
+.xp-rooms{padding:0 13px 10px}
+.xp-rooms>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:13px;border-top:1px solid var(--rule)}
+.xp-rooms [data-log]{min-height:40px;color:var(--sun);font-weight:600}
+.xp-halls button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--paper);text-align:left;padding:9px 10px;gap:2px 6px}
+.xp-halls button>b:first-child{font-weight:610}
+.xp-halls small{margin:0;color:var(--muted);font-weight:450}
+.xp-halls .xp-score{grid-area:1/2/3/3;font-size:13px}
+.xp-rank,.xp-ticket,.xp-source,.xp-suggest button{min-width:0;overflow-wrap:anywhere}
+.xp-rank .xp-ticket:last-child{border-radius:0 0 var(--card) var(--card)}
+@media(max-width:365px){
+ .xp-stars legend{width:49px}
+ .xp-stars div{gap:0}
+ .xp-halls button{padding:8px 6px;gap:2px 4px}
+ .xp-kind button{font-size:12px;gap:5px}
+}

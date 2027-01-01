@@ -86,13 +86,19 @@ function poster(title,venue=false){
     <path d="M8 12q3-1 5 2 2-4 5-4m1 7q2-1 4 1 2-3 4-3" stroke="${base}" fill="none" stroke-width=".9"/></svg>`;
 }
 const key=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
+const theatreTypes={single:'Single screen',multiplex:'Multiplex'};
+function screenName(value){
+  const name=value.trim().replace(/\s+/g,' ');
+  const number=name.match(/^(?:screen\s*)?#?\s*0*(\d+[a-z]?)$/i);
+  return number?'Screen '+number[1].toUpperCase():name;
+}
 const date=v=>new Date(v+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const tabs={diary:'Diary',films:'Films',theatres:'Theatres'};
 window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
   const tab=Object.hasOwn(tabs,route)?route:'diary';
   const cinemas=new Map(db.cinemas.map(c=>[c.id,c.name]));
   const visits=new Map(db.visits.filter(v=>v.id&&v.name&&cinemas.has(v.parent)).map(v=>[v.id,{
-    film:v.name,theatre:cinemas.get(v.parent),day:v.due||'',visitId:v.id
+    film:v.name,theatre:cinemas.get(v.parent),day:v.due||'',visitId:v.id,seat:v.seat
   }]));
   const logged=new Set(db.experiences.map(x=>x.visitId));
   const now=today();
@@ -100,13 +106,20 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
   const pending=[...visits.values()].filter(v=>!logged.has(v.visitId)&&v.day<=now).sort((a,b)=>b.day.localeCompare(a.day));
   const reviews=db.experiences.map(x=>{
     const v=visits.get(x.visitId);
-    return v?{...x,...v,day:v.day||x.day}:x;
+    if(!v)return x;
+    const review={...x,...v,day:v.day||x.day};
+    // A booking can move to a different cinema. Its old room no longer applies.
+    if(key(x.theatre)!==key(v.theatre)){
+      delete review.theatreType;delete review.screen;delete review.screenRating;
+    }
+    return review;
   }).sort((a,b)=>b.day.localeCompare(a.day));
-  function groups(field){
+  function groups(field,items=reviews){
     const map=new Map();
-    for(const item of reviews){
-      const id=key(item[field]);
-      if(!map.has(id))map.set(id,{title:item[field],items:[],total:0});
+    for(const item of items){
+      const title=field==='screen'?screenName(item.screen):item[field];
+      const id=key(title);
+      if(!map.has(id))map.set(id,{title,items:[],total:0});
       const group=map.get(id);
       group.items.push(item);
       group.total+=item[field+'Rating'];
@@ -116,15 +129,30 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
   const films=groups('film'),theatres=groups('theatre');
   const count=(n,name)=>n+' '+name+(n===1?'':'s');
   const rating=n=>`<b class="xp-score">${star}${esc(n)}</b>`;
-  const ticket=x=>`<button class="xp-ticket" data-review="${esc(x.id)}">
+  const isMulti=x=>x.theatreType==='multiplex';
+  const typeOf=items=>items.find(x=>x.theatreType)?.theatreType;
+  const ticket=x=>`<button class="xp-ticket" data-review="${esc(x.id)}" data-screen="${isMulti(x)?esc(key(screenName(x.screen))):''}">
     ${poster(x.film)}<span class="xp-meta"><small>${date(x.day)}</small>
-    <strong>${esc(x.film)}</strong><span>${esc(x.theatre)}</span></span>
-    <span class="xp-stub"><small>Film ${rating(x.filmRating)}</small><small>Venue ${rating(x.theatreRating)}</small></span>
+    <strong>${esc(x.film)}</strong><span>${esc(x.theatre)}${isMulti(x)?' · '+esc(screenName(x.screen)):x.theatreType==='single'?' · Single screen':''}</span></span>
+    <span class="xp-stub"><small>Film ${rating(x.filmRating)}</small><small>Venue ${rating(x.theatreRating)}</small>${isMulti(x)?`<small>Screen ${rating(x.screenRating)}</small>`:''}</span>
     ${x.note?`<span class="xp-note">${esc(x.note)}</span>`:''}</button>`;
+  function screenList(g){
+    const screens=groups('screen',g.items.filter(isMulti));
+    return `<div class="xp-rooms">
+      <div><b>${screens.length?'Screen ratings':'Visits'}</b><button data-log="${esc(g.title)}">+ Log a visit</button></div>
+      ${screens.length?`<div class="xp-halls">${screens.map(room=>`<button data-hall="${esc(key(room.title))}" aria-pressed="false" aria-label="Filter by ${esc(room.title)}, ${room.score.toFixed(1)} stars, ${count(room.items.length,'visit')}">
+        <b>${esc(room.title)}</b>${rating(room.score.toFixed(1))}
+        <small>${count(room.items.length,'visit')}</small></button>`).join('')}</div>`:''}
+    </div>`;
+  }
   const ranks=tab==='films'?films:theatres;
-  const list=tab==='diary'?reviews.map(ticket).join(''):ranks.map(g=>`<details class="xp-rank"><summary>
-    ${poster(g.title,tab==='theatres')}<span><strong>${esc(g.title)}</strong><small>${count(g.items.length,'visit')} · ${date(g.items[0].day)}</small></span>
-    ${rating(g.score.toFixed(1))}</summary>${g.items.map(ticket).join('')}</details>`).join('');
+  const list=tab==='diary'?reviews.map(ticket).join(''):ranks.map(g=>{
+    const type=tab==='theatres'&&theatreTypes[typeOf(g.items)];
+    const meta=[type,count(g.items.length,'visit'),!type&&date(g.items[0].day)].filter(Boolean).join(' · ');
+    return `<details class="xp-rank"><summary>
+      ${poster(g.title,tab==='theatres')}<span><strong>${esc(g.title)}</strong><small>${meta}</small></span>
+      ${rating(g.score.toFixed(1))}</summary>${tab==='theatres'?screenList(g):''}${g.items.map(ticket).join('')}</details>`;
+  }).join('');
   main.innerHTML=`<section class="xp">
     <div class="xp-hero">${theatre}<div><h1>Cinema diary</h1>
       <p>${count(films.length,'film')} · ${count(theatres.length,'theatre')}</p>
@@ -145,9 +173,16 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
   </section>`;
   const root=main.querySelector('.xp');
   root.onclick=e=>{
-    const btn=e.target.closest('[data-rate],[data-log],[data-review]');
+    const btn=e.target.closest('[data-rate],[data-log],[data-review],[data-hall]');
     if(!btn)return;
-    if(btn.hasAttribute('data-rate'))editor(pending[+btn.dataset.rate]);
+    if(btn.hasAttribute('data-hall')){
+      const rank=btn.closest('.xp-rank');
+      const filter=btn.getAttribute('aria-pressed')==='true'?'':btn.dataset.hall;
+      for(const hall of rank.querySelectorAll('[data-hall]'))hall.setAttribute('aria-pressed',String(hall.dataset.hall===filter));
+      for(const row of rank.querySelectorAll('.xp-ticket'))row.hidden=!!filter&&row.dataset.screen!==filter;
+    }
+    else if(btn.hasAttribute('data-log'))editor({theatre:btn.dataset.log});
+    else if(btn.hasAttribute('data-rate'))editor(pending[+btn.dataset.rate]);
     else editor(reviews.find(x=>x.id===btn.dataset.review)||{});
   };
   function editor(item){
@@ -162,12 +197,17 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
     dialog.innerHTML=`<header><h2 id="xp-title">${item.id?'Edit visit':linked?'Rate your visit':'Log a visit'}</h2>
         <button aria-label="Close"></button></header>
       <form>
-        ${linked?`<div class="xp-source">${poster(item.film)}<div><strong>${esc(item.film)}</strong><small>${esc(item.theatre)}${item.day?' · '+date(item.day):''}</small></div></div>`:
+        ${linked?`<div class="xp-source">${poster(item.film)}<div><strong>${esc(item.film)}</strong><small>${esc(item.theatre)}${item.day?' · '+date(item.day):''}</small>${item.seat?`<small>On ticket · ${esc(item.seat)}</small>`:''}</div></div>`:
         field('film','Film','Movie title')+field('theatre','Theatre','Cinema and location')}
         <div data-theatre-map></div>
         ${!linked||!item.day?`<label>Date watched<input name="day" type="date" required value="${esc(item.day||today())}" max="${today()}"></label>`:''}
-        ${stars('filmRating','Film')}${stars('theatreRating','Theatre')}
-        <label>Notes · optional<textarea name="note" rows="3" maxlength="1200" placeholder="A favourite scene, the sound, your seats…">${esc(item.note)}</textarea></label>
+        <fieldset class="xp-kind"><legend>Theatre type · optional</legend>
+          <div>${Object.entries(theatreTypes).map(([type,label])=>`<button type="button" data-kind="${type}" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 20">${type==='single'?'<path d="M2 4Q12 1 22 4V15Q12 12 2 15Z M8 18h8"/>':'<rect x="2" y="2" width="20" height="9" rx="1"/><path d="M2 14h8v4H2zM14 14h8v4h-8z"/>'}</svg>${label}</button>`).join('')}</div>
+        </fieldset>
+        <label hidden class="xp-room">Screen number or name<input name="screen" maxlength="40" autocomplete="off" list="xp-previous" placeholder="3, IMAX or PXL" value="${esc(item.screen)}"><datalist id="xp-previous"></datalist></label>
+        <div class="xp-ratings">${stars('filmRating','Film')}${stars('theatreRating','Theatre')}${stars('screenRating','Screen')}</div>
+        <label>Notes · optional<textarea name="note" rows="2" maxlength="1200" placeholder="A favourite scene, the sound, your seats…">${esc(item.note)}</textarea></label>
         <p hidden role="alert"></p>
         <footer>${item.id?'<button type="button" class="tr-remove">Delete</button>':''}
           <button class="tr-primary">Save ratings</button></footer>
@@ -193,14 +233,38 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
           if(!key(value).includes(key(input.value))||key(value)===key(input.value))continue;
           const b=document.createElement('button');
           b.type='button';b.textContent=value;
-          b.onclick=()=>{input.value=value;box.replaceChildren()};
+          b.onclick=()=>{input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));box.replaceChildren()};
           box.append(b);
           if(box.children.length===3)break;
         }
       };
     }
+    const room=form.querySelector('.xp-room'),screenStars=form.querySelector('[name=screenRating]').closest('fieldset');
+    const kinds=form.querySelectorAll('[data-kind]');
+    let venue,kind;
+    function selectKind(next){
+      kind=next;
+      for(const btn of kinds)btn.setAttribute('aria-pressed',String(kind===btn.dataset.kind));
+      room.hidden=f.screen.disabled=kind!=='multiplex';
+      screenStars.hidden=screenStars.disabled=room.hidden;
+      form.querySelector('[role=alert]').hidden=true;
+    }
+    function setupVenue(){
+      venue=key(linked?item.theatre:f.theatre.value);
+      const previous=reviews.filter(x=>key(x.theatre)===venue);
+      const screens=groups('screen',previous.filter(isMulti));
+      room.querySelector('datalist').replaceChildren(...screens.map(x=>new Option(x.title,x.title)));
+      selectKind(item.id&&venue===key(item.theatre)?item.theatreType:typeOf(previous));
+    }
+    setupVenue();
+    for(const btn of kinds)btn.onclick=()=>selectKind(kind===btn.dataset.kind?undefined:btn.dataset.kind);
     const update=()=>{
-      for(const group of form.querySelectorAll('fieldset')){
+      if(!linked&&venue!==key(f.theatre.value)){
+        f.screen.value='';
+        for(const radio of f.screenRating)radio.checked=false;
+        setupVenue();
+      }
+      for(const group of form.querySelectorAll('.xp-stars')){
         const score=group.querySelector(':checked')?.value;
         group.querySelector('output').textContent=score?score+' / 5':'—';
       }
@@ -218,6 +282,11 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
       db.experiences=next;
       if(!save()){db.experiences=prev;return error('Could not save. Check available space and try again.')}
       dialog.close();render();toast(message);
+      if(tab==='theatres'){
+        for(const rank of main.querySelectorAll('.xp-rank')){
+          if(key(rank.querySelector('summary strong').textContent)===venue)rank.open=true;
+        }
+      }
     };
     if(item.id)form.querySelector('.tr-remove').onclick=()=>{
       const footer=form.querySelector('footer');
@@ -239,6 +308,13 @@ window.mountExperiences=({main,db,uid,esc,today,save,render,toast},route)=>{
       if(!f.filmRating.value||!f.theatreRating.value)return error('Give both the film and the theatre a star rating.');
       const review={id:item.id||uid(),visitId:item.visitId,film,theatre,day:f.day?.value||item.day,
         filmRating:+f.filmRating.value,theatreRating:+f.theatreRating.value,note:f.note.value.trim()};
+      if(kind)review.theatreType=kind;
+      if(kind==='multiplex'){
+        if(!f.screen.value.trim()){f.screen.focus();return error('Enter the screen number or name.')}
+        if(!f.screenRating.value){f.screenRating[0].focus();return error('Give this screen a star rating.')}
+        review.screen=f.screen.value.trim();
+        review.screenRating=+f.screenRating.value;
+      }
       commit([review,...db.experiences.filter(x=>x.id!==review.id)],'Ratings saved');
     };
     dialog.showModal();

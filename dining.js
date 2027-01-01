@@ -316,8 +316,8 @@ function mount(ctx,action,token,draft){
     <label class="dn-menu-price">Restaurant (₹)${number('menuPrice',d.menuPrice!=null?d.menuPrice/100:'','Optional','disabled')}</label>
     <small class="dn-delta" aria-live="polite"></small>
     ${stars('Dish',d.rating)}</div>`;
- function editor(old,repeatVisit){
-   const prev=old||repeatVisit,m=prev?.meal,travel=!!old?.tripId;
+ function editor(old,repeatVisit,pick){
+   const prev=old||repeatVisit||pick&&{note:pick.title,meal:{area:[pick.area,pick.city].filter(Boolean).join(', ').slice(0,90)}},m=prev?.meal,travel=!!old?.tripId;
    const places=group(all,place).map(g=>g[0]);
    const source=old?old.accountId:repeatVisit?.accountId??draft?.account??db.settings.lastAcc;
    const value=old?bill(old):cents(draft?.usual||draft?.paid||0);
@@ -358,14 +358,16 @@ function mount(ctx,action,token,draft){
      <div class="dn-line dn-heading"><b data-items>On the table</b><button type="button" class="dn-text" data-more>＋ Dish</button></div>
      <button type="button" data-compare aria-pressed="false">Compare restaurant prices</button>
      <div class="dn-favourites" hidden></div>
+     ${pick?.dish?`<small>On your list · ${esc(pick.dish)}</small>`:''}
      <div class="dn-dishes">${dishes.map(dish).join('')}</div>
      <label>Notes<input name="review" maxlength="500" placeholder="What would you come back for?" value="${esc(old?.meal?.review)}"></label>
      ${travel?`<div class="dn-paper">${line('Original bill',fmt(value))}${line('Trip payment',fmt(cents(old.amount)))}<a href="${ledger(old)}" class="dn-text">Edit payment in Travel →</a></div>`:`
      <div class="dn-line dn-heading"><b>The bill</b><small>Include fees &amp; taxes</small></div>
      <div class="tr-pair"><label>Bill (₹)${number('bill',value?value/100:'','Dish total')}</label>
-       <label>Pay from<select name="account">${accOpts(source,()=>true,'No account')}</select></label></div>
+       <label>Pay from<select name="account">${accOpts(source,()=>true,'No account')}</select></label></div>`}
      <button class="m-compare" type="button" aria-controls="dn-discount"></button>
-     <fieldset id="dn-discount">
+     <fieldset id="dn-discount" hidden disabled>
+     ${travel?'':`
      <fieldset data-out>
      <div class="tr-pair"><label>Discount type<select name="mode"><option value="off">₹ off</option><option value="percent">% off</option><option value="paid">Amount paid</option></select></label>
        <label><span data-amount>Saved (₹)</span>${number('off',old&&saving(old)?saving(old)/100:'')}</label></div>
@@ -384,7 +386,9 @@ function mount(ctx,action,token,draft){
       </div>
      </fieldset>
      ${travel?'':`${offers.length?`<div class="dn-chips">${offers.map((v,i)=>`<button type="button" data-offer="${i}">${esc(v.app)} · ${v.type==='flat'?esc(cash(v.value)):v.value+'%'} off${v.limit?' up to '+esc(cash(v.limit)):''}</button>`).join('')}</div>`:''}
-     <div data-wallet class="vw-assist"></div></fieldset><div data-docs></div>`}
+     <div data-wallet class="vw-assist"></div>`}
+     </fieldset>
+     ${travel?'':'<div data-docs></div>'}
      <div role="alert"></div>
      <footer><div aria-live="polite" class="dn-due"></div><button class="tr-primary" type="submit">${old?'Save changes':'Save meal'}</button></footer>
      ${old?.meal||old?.foodOrder?`<div class="dn-delete">${old.meal?'<button type="button" data-unlink>Remove review only</button>':''}${travel?'':'<button type="button" class="tr-remove" data-remove>Delete meal &amp; expense</button>'}</div>`:''}
@@ -474,24 +478,23 @@ function mount(ctx,action,token,draft){
        `<button type="button" data-fav="${i}">＋ ${esc(d.name)} ${score(d.mean)} ${d.price?' · Last '+fmt(d.price):''}</button>`).join('')}</div>`;
    }
    // Last edited amount wins. Never turn a coupon or rounding difference into personal credit.
-   let discounted=travel||!!(old&&saving(old))||!!draft?.usual;
-   let fixed=old&&discounted?'paid':'coupon';
+   const panel=q('#dn-discount');
+   const discount=paidLess.disclosure(q('.m-compare'),panel,travel?old.foodOrder?.edge:(old&&saving(old))||draft?.usual);
+   let fixed=old&&saving(old)?'paid':'coupon';
    function discountUI(){
-     if(travel)return;
-     const toggle=q('.m-compare'),panel=q('#dn-discount');
-     toggle.setAttribute('aria-expanded',String(discounted));
-     toggle.innerHTML=`<svg class="m-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${discounted?'M6 6l12 12M6 18 18 6':'M3 4h9l9 9-8 8-10-10zM8 8h.2'}"/></svg>${discounted?'Remove discount':'Paid less?'}`;
-     panel.disabled=panel.hidden=!discounted;
-     f.bill.previousSibling.textContent=discounted?'Before discount (₹)':'Bill (₹)';
+     // Travel owns the payment. Savour can attribute part of an existing saving to an order.
+     discount.update(!travel||order&&saving(old)>0);
+     panel.disabled=panel.hidden;
+     if(!travel)f.bill.previousSibling.textContent=panel.hidden?'Bill (₹)':'Before discount (₹)';
    }
    discountUI();
    const calculate=()=>{
      const sum=total(read(),d=>d.price);
-     const skill=order?cents(f.edge.value):0;
+     const skill=order&&discount.active?cents(f.edge.value):0;
      if(travel)return {full:value,paid:cents(old.amount),off:saving(old),sum,skill};
      f.bill.placeholder=sum?(sum/100).toString():'Dish total';
      const full=f.bill.value?cents(f.bill.value):sum;
-     if(!discounted)return {full,paid:full,off:0,sum,skill:0};
+     if(!discount.active)return {full,paid:full,off:0,sum,skill:0};
      if(applied){
        const v=applied;
        const amount=v.type==='flat'?cents(v.value):Math.min(Math.round(full*v.value/100),v.limit?cents(v.limit):full);
@@ -532,10 +535,10 @@ function mount(ctx,action,token,draft){
      if(!b||b.type!=='button')return;
      const data=b.dataset;
      if(b.matches('.m-compare')){
-       discounted=!discounted;
+       discount.toggle();
        applied=null;
        discountUI();
-       if(discounted)q('#dn-discount').scrollIntoView({block:'nearest'});
+       if(!panel.hidden)panel.scrollIntoView({block:'nearest'});
      }else if('compare' in data)compare=!compare;
      else if(data.channel){
        const nextOrder=data.channel==='in';
@@ -551,7 +554,7 @@ function mount(ctx,action,token,draft){
          else{f.mode.value='off';f.off.value=off?off/100:''}
        }
        order=nextOrder;
-       channelUI();
+       channelUI();discountUI();
      }else if(data.platform){
        customApp=false;
        f.platform.value=data.platform;
@@ -604,7 +607,7 @@ function mount(ctx,action,token,draft){
      if(posting)return;
      const {sum,full,paid,off,skill}=calculate(),dishes=read();
      if(order&&!f.platform.value.trim())return error('Choose an app or enter where you ordered.');
-     if(discounted&&order&&!travel&&fixed==='paid'&&!f.paid.value)return error('Enter how much you paid.');
+     if(discount.active&&order&&!travel&&fixed==='paid'&&!f.paid.value)return error('Enter how much you paid.');
      if(order&&(!Number.isSafeInteger(skill)||skill<0))return error('Enter zero or more for your edge.');
      if(order&&off<0)return error('The payment exceeds the original bill.');
      if(order&&skill>off)return error('Your edge cannot exceed the discount of '+cash(off/100)+'.');
@@ -614,11 +617,12 @@ function mount(ctx,action,token,draft){
      if(!travel){
        if(applied&&full<cents(applied.minimum))return error('Minimum bill '+cash(applied.minimum));
        if(!full||sum>full)return error('Enter a bill at least as large as the dish total.');
-       if(discounted&&!order&&f.mode.value==='paid'&&!f.off.value)return error('Enter how much you paid.');
-       if(off<0||paid<0||discounted&&!order&&f.mode.value==='percent'&&+f.off.value>100)return error('The discount or payment cannot exceed the bill.');
-       if(discounted&&!order&&!off&&f.app.value.trim())return error('Add the discount or clear the offer name.');
+       if(discount.active&&!order&&f.mode.value==='paid'&&!f.off.value)return error('Enter how much you paid.');
+       if(off<0||paid<0||discount.active&&!order&&f.mode.value==='percent'&&+f.off.value>100)return error('The discount or payment cannot exceed the bill.');
+       if(discount.active&&!order&&!off&&f.app.value.trim())return error('Add the discount or clear the offer name.');
      }
      const meal={area:f.area.value.trim(),rating:rating(q('.dn-stars')),dishes,review:f.review.value.trim()};
+     if(pick||old?.meal?.placeId)meal.placeId=pick?.id||old.meal.placeId;
      const next=travel?{...old,meal,note:name(old)}:{...old,id:old?.id||uid(),type:'out',cat:'Food',meal,
        note:f.restaurant.value.trim(),amount:paid/100,accountId:f.account.value,
        at:old&&day(old)===f.day.value&&old.at!=null?old.at:new Date(f.day.value+'T00:00').getTime()};
@@ -670,6 +674,11 @@ function mount(ctx,action,token,draft){
    sheet.addEventListener('close',()=>root.remove(),{once:true});
    editor();
    return;
+ }
+ if(action==='try'){
+   const pick=db.placesToEat.find(x=>encodeURIComponent(x.id)===token);
+   history.replaceState(null,'','#/restaurants');
+   if(pick)editor(null,null,pick);
  }
  if(action==='visit'){
    const t=db.txns.find(t=>eligible(t)&&encodeURIComponent(t.id)===token);

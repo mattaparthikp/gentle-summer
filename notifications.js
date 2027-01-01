@@ -172,6 +172,7 @@ window.createInbox=({store,mast,main,esc,uid,today,cash,accOpts,addTxn,save,rend
     form.querySelector('[data-wrong]').onclick=()=>dismiss(v);
     const accounts=accOpts('',()=>true,'No account');
     const values=()=>Object.fromEntries(new FormData(form));
+    let priceControl;
     function fields(){
       const k=f.kind.value;
       const movie=k==='movie',voucher=k==='voucher',transfer=k==='transfer';
@@ -185,9 +186,14 @@ window.createInbox=({store,mast,main,esc,uid,today,cash,accOpts,addTxn,save,rend
            <div class="tr-pair">${select('accountId',k==='income'?'Receive into':'Pay from',accounts)}
              ${transfer?select('to','Receive into',accounts):movie?'':input('category','Category',k===v.kind?v.category:k==='income'?'Income':'Other')}</div></div>`);
       form.querySelector('.gs-fields').innerHTML=parts;
+      priceControl=null;
+      if(movie||k==='expense'){
+        form.querySelector('.gs-money').insertAdjacentHTML('beforeend',paidLess.fields);
+        priceControl=paidLess.bind(form,f.amount,cash);
+      }
       if(movie){
         const choices=convert?[]:db.txns.filter(t=>t.type==='out'&&t.id&&t.amount>0&&!t.ticket&&!t.visitId&&!t.meal&&!t.foodOrder&&!t.tripId&&!t.deal&&
-          !db.earnedBack?.costs?.some(c=>c.txnId===t.id)&&(!v.amount||t.amount===v.amount));
+          !window.earnedBack.allCosts(db.earnedBack).some(c=>c.txnId===t.id)&&(!v.amount||t.amount===v.amount));
         for(const t of choices.slice().reverse())f.payment.add(new Option('Link · '+(t.note||'Expense')+' · '+cash(t.amount)+' · '+when(localDate(t.at??t.due)),t.id));
       }
       form.querySelector('[role=alert]').hidden=true;
@@ -199,6 +205,7 @@ window.createInbox=({store,mast,main,esc,uid,today,cash,accOpts,addTxn,save,rend
       if(money){
         money.hidden=movie&&f.payment.value!=='new';
         for(const el of money.querySelectorAll('input,select'))el.disabled=money.hidden;
+        priceControl?.update(!money.hidden);
       }
       const d=values();
       const similar=duplicates(db,movie?{...d,kind:'expense'}:d).length;
@@ -220,6 +227,8 @@ window.createInbox=({store,mast,main,esc,uid,today,cash,accOpts,addTxn,save,rend
       if(!name||movie&&!d.venue.trim()||voucher&&(!d.offer.trim()||!d.code.trim()))return error(form,'Complete the missing details.');
       if(transfer&&(!d.accountId||!d.to||d.accountId===d.to))return error(form,'Choose two different accounts.');
       if(d.amount&&(!Number.isSafeInteger(Math.round(d.amount*100))||+d.amount<=0||d.day>today()))return error(form,'Check the amount and payment date.');
+      const comparison=priceControl?.read()??{};
+      if(comparison.error)return error(form,comparison.error);
       const code=s=>s.trim().toLowerCase();
       if(movie&&db.visits.some(x=>x.due===d.show&&code(x.name||'')===code(name)&&x.time===(d.time||'')))return error(form,'This show is already in Cinema.');
       if(voucher&&db.offerWallet.some(x=>code(x.app)===code(name)&&code(x.code)===code(d.code)))return error(form,'This voucher is already saved.');
@@ -251,7 +260,7 @@ window.createInbox=({store,mast,main,esc,uid,today,cash,accOpts,addTxn,save,rend
             if(old)db.txns=db.txns.map(t=>t===old?{...t,...extra,note:name,cat:'Entertainment'}:t);
           }
           if(!movie||d.payment==='new'){
-            addTxn({id,note:name,type:transfer?'xfer':d.kind==='income'?'in':'out',at:new Date(d.day+'T00:00').getTime(),
+            addTxn({id,note:name,...comparison,type:transfer?'xfer':d.kind==='income'?'in':'out',at:new Date(d.day+'T00:00').getTime(),
               amount:Math.round(d.amount*100)/100,cat:movie?'Entertainment':transfer?'Transfer':d.category.trim(),
               ...(transfer?{from:d.accountId||null,to:d.to||null}:{accountId:d.accountId}),...extra});
           }

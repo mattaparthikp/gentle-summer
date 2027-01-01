@@ -1,5 +1,10 @@
 /* Daily uses the notebook's type and colours. */
-#mobileDock:has([href="#/daily/lists"]) a:nth-child(3){flex-grow:1.35}
+#sectionNav[aria-label="Daily views"],.in-finance #sectionNav{font-size:14px}
+#sectionNav[aria-label="Daily views"] a,.in-finance #sectionNav a{min-width:0;white-space:nowrap}
+.in-finance #sectionNav a:last-child{flex-grow:1.26}
+@media(max-width:372px){#sectionNav[aria-label="Daily views"],.in-finance #sectionNav{font-size:12px}}
+body:has(.vw) #sectionNav{max-width:820px;margin-bottom:12px}
+#sectionNav a.due-soon:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--sun)}
 .dy{max-width:calc(700px + var(--pad)*2);margin:0 auto;padding:0 var(--pad) calc(var(--nav) + 18px);font-size:14px}
 body:has(.dy) #sectionNav{max-width:calc(700px + var(--pad)*2)}
 .dy-head,.dy-paper,.dy-blank,.dy-inbox,.dy-status,.dy-resume{border-radius:var(--card);background:var(--sheet);padding:14px}

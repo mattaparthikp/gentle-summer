@@ -12,16 +12,26 @@ const today=()=>{
 };
 function notebook(data){
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid notebook');
-  for(const key of ['trips','travelPortraits','plans','txns','accounts','cinemas','visits','experiences','offerWallet','watchlist','tasks','notes','notebooks','watched','subs','assets']){
+  for(const key of ['trips','travelPortraits','plans','txns','accounts','cinemas','visits','experiences','offerWallet','placesToEat','watchlist','tasks','notes','notebooks','watched','subs','assets']){
     data[key]??=[];
     if(!Array.isArray(data[key]))throw Error('Invalid collection');
   }
   for(const x of data.experiences){
     if(![x.id,x.film,x.theatre,x.day].every(v=>typeof v==='string'&&v.trim())||
        ![x.filmRating,x.theatreRating].every(v=>Number.isInteger(v)&&v>=1&&v<=5))throw Error('Invalid cinema review');
+    if(x.theatreType!=null&&!['single','multiplex'].includes(x.theatreType))throw Error('Invalid theatre type');
+    if(x.theatreType==='multiplex'){
+      if(typeof x.screen!=='string'||!x.screen.trim()||x.screen.length>40||
+         !Number.isInteger(x.screenRating)||x.screenRating<1||x.screenRating>5)throw Error('Invalid screen review');
+    }else if(x.screen!=null||x.screenRating!=null)throw Error('Unexpected screen review');
   }
+  window.shortlists.validate(data);
   window.daily.validate(data);
   window.voucherWallet.validate(data.offerWallet);
+  if(data.reserveGoal!=null){
+    const {name,target}=data.reserveGoal;
+    if(typeof name!=='string'||!name.trim()||!Number.isSafeInteger(target)||target<=0)throw Error('Invalid savings goal');
+  }
   window.earnedBack.validate(data.earnedBack);
   const seen=new Set();
   for(const record of [...data.trips,...data.plans,...data.txns]){
@@ -87,12 +97,12 @@ function welcome(){
     <nav aria-label="Choose a space">
       <a href="blog.html">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M4 21V10l5-4 5 4v11m0-9 4-3 3 3v9M7 21v-6h4v6m6-6h1M9 6V1.5l5 1.6-5 1.5"/></svg>
-        <span>The Town Square<small>Read the blog &amp; find spare seats</small></span>
+        <span>Out &amp; About<small>Blog, spare seats &amp; vouchers</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
       </a>
       <a href="#/travel/all">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18M3 8h4M3 12h4M3 16h4m5-13v8l2.5-2 2.5 2V3"/></svg>
-        <span>My Notebook<small>Your trips, money, diary &amp; vouchers</small></span>
+        <span>My Corner<small>Your trips, money &amp; daily lists</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
       </a>
     </nav></section>`;
@@ -160,17 +170,17 @@ const sectionsNav=[
   ['travel/all','Travel','M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M3 9l4 1 1 4 4 1v3l-2 3M14 2l-2 5 3 1 1 3 5-2m0 7-4-1-3 3 1 3'],
   ['money','Finance','M20 8V4H5a2 2 0 0 0 0 4h16v13H5a2 2 0 0 1-2-2V6M21 12h-5a2.5 2.5 0 0 0 0 5h5M16 14.5h.2'],
   ['experiences','Experiences','M3 5h18v14H3zM7 5v14m10-14v14M3 10h4m10 0h4M3 14h4m10 0h4'],
-  ['daily/lists','Daily','M6 3h13v18H5V3h1ZM3 7h4m-4 5h4m-4 5h4m3-6 2 2 4-5'],
-  ['vouchers','Vouchers','M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v2m0 4v2m0 4v2']
+  ['daily/lists','Daily','M6 3h13v18H5V3h1ZM3 7h4m-4 5h4m-4 5h4m3-6 2 2 4-5']
 ];
 const travelViews=[['travel/all','Home'],['travel/trips','Trips'],['travel/friends','Friends']];
-const financeViews=[['money','Ledger'],['accounts','Accounts'],['money/reserve','Savings']];
+const financeViews=[['money','Ledger'],['accounts','Accounts'],['money/reserve','Savings'],['money/reserve/earned','Earned back']];
 dock.innerHTML=sectionsNav.map(([path,label,d])=>`<a href="#/${path}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${label}</a>`).join('');
-const voucherTab=dock.querySelector('[href="#/vouchers"]');
 function updateBadge(){
   const n=window.voucherWallet.dueSoon(db,today());
-  voucherTab.classList.toggle('due-soon',n>0);
-  voucherTab.ariaLabel=n?'Vouchers, '+n+' expiring within seven days':'Vouchers';
+  for(const tab of document.querySelectorAll('#mobileDock [href="#/daily/lists"],#sectionNav [href="#/vouchers"]')){
+    tab.classList.toggle('due-soon',n>0);
+    tab.ariaLabel=tab.textContent+(n?', '+n+' vouchers expiring within seven days':'');
+  }
 }
 // Resume across local midnight without resetting a draft or an open date picker.
 let lastDay=today(),dayTimer;
@@ -200,24 +210,25 @@ function navigation(category,view,id){
   if(view==='seats'){
     local.hidden=false;
     local.ariaLabel='Public';
-    local.innerHTML='<a href="blog.html">Blog</a><a href="seats.html" aria-current="page">Spare Seats</a>';
+    local.innerHTML='<a href="blog.html">Blog</a><a href="seats.html" aria-current="page">Spare Seats</a><a href="vouchers.html">Vouchers</a>';
     return;
   }
-  if(view==='daily'){
+  if(category==='Daily'){
     local.hidden=false;
     local.ariaLabel='Daily views';
-    local.innerHTML=['Checklists','Reminders','Notes'].map((label,i)=>{
-      const tab=['lists','reminders','notes'][i];
-      return `<a href="#/daily/${tab}" ${id===tab?'aria-current="page"':''}>${label}</a>`;
+    local.innerHTML=[['daily/lists','Checklists'],['daily/reminders','Reminders'],['daily/notes','Notes'],['vouchers','Wallet']].map(([path,label])=>{
+      const active=view==='daily'?path==='daily/'+id:path==='vouchers';
+      return `<a href="#/${path}" ${active?'aria-current="page"':''}>${label}</a>`;
     }).join('');
+    updateBadge();
     return;
   }
   const travel=view==='travel'&&['all','trips','friends','past','saved','ideas','journal'].includes(id);
-  const cinema=view==='experiences'||window.dining.route(view);
-  const links=cinema?[['experiences','Cinema'],['restaurants','Dining']]:travel?travelViews:['money','accounts','finance'].includes(view)?financeViews:[];
+  const cinema=category==='Experiences';
+  const links=cinema?[['experiences','Cinema'],['restaurants','Dining'],['watch','Watchlist'],['eat','Places to eat']]:travel?travelViews:['money','accounts','finance'].includes(view)?financeViews:[];
   local.hidden=!links.length;
   local.ariaLabel=category+' views';
-  const selected=cinema?(window.dining.route(view)?1:0):travel?(id==='all'?0:id==='friends'?2:1):(view==='accounts'?1:id==='reserve'?2:0);
+  const selected=cinema?(window.dining.route(view)?1:view==='experiences'?0:view==='eat'?3:2):travel?(id==='all'?0:id==='friends'?2:1):(view==='accounts'?1:id==='reserve'?2:0);
   local.innerHTML=links.map(([path,label],i)=>`<a href="#/${path}" ${i===selected?'aria-current="page"':''}>${label}</a>`).join('');
 }
 function toast(message,detail,actions=[],duration=2300){
@@ -237,11 +248,12 @@ function toast(message,detail,actions=[],duration=2300){
 }
 const inbox=window.createInbox({store,mast,main,esc,uid,today,cash,accOpts,addTxn,save,render,toast,read:()=>db});
 const daily=window.daily.create({main,store,esc,uid,today,toast,save,read:()=>db,inbox});
-let leaveVault,leaveSeats;
+let leaveVault,leaveSeats,leaveWatch;
 function render(){
   leaveVault?.();leaveVault=null;
   leaveSeats?.();leaveSeats=null;
   window.closeMoneyBooks?.();
+  leaveWatch?.();leaveWatch=null;
   daily.leave();
   let [,view='travel',id,tab]=location.hash.split('/');
   if(['tasks','notes','notebooks','grocery','daily'].includes(view)){
@@ -251,10 +263,11 @@ function render(){
   }
   inbox.leave();
   const diary=view==='experiences';
+  const watch=['watch','watchlist','watched','eat'].includes(view);
   const vouchers=view==='vouchers'||view==='coupons';
   const finance=view==='money'||view==='accounts'||view==='finance';
   const board=view==='seats';
-  const category=view==='daily'?'Daily':board?'Public':view==='notifications'?'Notifications':view==='vault'?'Vault':vouchers?'Vouchers':(diary||window.dining.route(view))?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
+  const category=view==='daily'?'Daily':board?'Out & About':view==='notifications'?'Notifications':view==='vault'?'Vault':vouchers?'Daily':(diary||watch||window.dining.route(view))?'Experiences':finance?'Finance':view==='travel'?'Travel':'Life';
   $('.mast small').textContent=category;
   document.title='Gentle Summer · '+category;
   const landing=view==='travel'&&!id;
@@ -285,11 +298,14 @@ function render(){
   }else if(window.dining.route(view)){
     document.title='Savour · Gentle Summer';
     window.dining.mount({main,db,uid,esc,cash,today,addTxn,applyTxn,removeTxn,accOpts,accById,save,render,toast},id,tab);
+  }else if(watch){
+    document.title=(view==='eat'?'Places to eat':'Watchlist')+' · Gentle Summer';
+    leaveWatch=window.shortlists.mount({main,db,uid,esc,save,toast,today},view==='eat',view==='watched'?'watched':id);
   }else if(diary){
     window.mountExperiences({main,db,uid,esc,today,save,render,toast},id);
   }else if(finance){
     const snapshot=db;
-    window.mountFinance({main,db,uid,esc,cash,today,addTxn,applyTxn,removeTxn,save,render,accOpts,accById,toast,openWishlist:tab==='wishlist',isCurrent:()=>snapshot===db},view,id);
+    window.mountFinance({main,db,uid,esc,cash,today,addTxn,applyTxn,removeTxn,save,render,accOpts,accById,toast,openWishlist:tab==='wishlist',openEarned:tab==='earned',isCurrent:()=>snapshot===db},view,id);
   }else if(landing){
     welcome();
   }else if(view==='travel'){

@@ -1,3 +1,79 @@
+// Discounts are metadata on a single expense. Accounts always use the paid amount.
+window.paidLess=(()=>{
+  const cents=value=>Math.round(Number(value)*100);
+  const valid=n=>Number.isSafeInteger(n)&&n>0;
+  function summary(usual,paid,cash){
+    const price=cents(usual),cost=cents(paid);
+    if(!valid(cost))return 'Enter what you paid to see the saving.';
+    return valid(price)&&price>cost?'Saved '+cash((price-cost)/100)+' · '+Math.round((price-cost)/price*100)+'% off':
+      'Enter the usual price above what you paid.';
+  }
+  function validate(data,paid){
+    const price=cents(data.usual),cost=cents(paid);
+    if(!valid(price)||!valid(cost)||price<=cost)return {error:'Usual price must be higher than the amount paid.'};
+    return {deal:{usual:price/100,method:(data.method||'').trim(),scope:'ledger'}};
+  }
+  function label(active){
+    return `<svg class="m-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="${active?'M6 6l12 12M6 18 18 6':'M3 4h9l9 9-8 8-10-10zM8 8h.2'}"/></svg>${active?'Remove discount':'Paid less?'}`;
+  }
+  const fields=`<div class="paid-less"><button type="button" class="m-compare"></button>
+    <div hidden><div class="tr-pair"><label>Usual price<input name="usual" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+    <label>How you saved<input name="method" placeholder="Smart pick, offer…" maxlength="100"></label></div>
+    <small aria-live="polite"></small></div></div>`;
+  // A saved discount stays applied while folded. Only an explicit removal clears it.
+  function disclosure(button,box,saved){
+    let open=false,applied=!!saved,enabled=true;
+    function update(available=true){
+      enabled=available;
+      button.hidden=!enabled;
+      box.hidden=!enabled||!open;
+      button.setAttribute('aria-expanded',String(!box.hidden));
+      button.innerHTML=label(open);
+    }
+    return {
+      update,
+      toggle(){open=!open;applied=open},
+      get active(){return enabled&&applied}
+    };
+  }
+  function bind(form,amount,cash,deal){
+    const root=form.querySelector('.paid-less'),button=form.querySelector('.m-compare');
+    const box=root?button.nextElementSibling:form.querySelector('.m-comparison');
+    const panel=disclosure(button,box,deal);
+    const {usual,method}=form.elements;
+    usual.value=deal?.usual??'';
+    method.value=deal?.method??'';
+    let message='';
+    function update(enabled=true,suffix=''){
+      message=suffix;
+      if(root)root.hidden=!enabled;
+      panel.update(enabled);
+      usual.disabled=method.disabled=box.hidden;
+      box.querySelector('output, small').textContent=box.hidden?'':summary(usual.value,amount.value,cash)+suffix;
+    }
+    button.onclick=()=>{
+      panel.toggle();
+      form.querySelector('[role=alert]').hidden=true;
+      update(true,message);
+      button.dispatchEvent(new Event('input',{bubbles:true}));
+      if(!box.hidden)usual.focus();
+    };
+    update();
+    return {
+      update,
+      get active(){return panel.active},
+      read(){
+        if(!panel.active)return {};
+        const data=box.hidden?deal:{usual:usual.value,method:method.value};
+        const result=validate(data,amount.value);
+        if(box.hidden&&result.error)return {error:'Tap “Paid less?” to update or remove the saved discount for this amount.'};
+        return result;
+      }
+    };
+  }
+  return {fields,bind,disclosure};
+})();
+
 // Monthly ledger. Calculate in minor units, post in the account model's original units.
 window.mountMoney = function(ctx, route) {
   'use strict';
@@ -523,32 +599,15 @@ window.mountMoney = function(ctx, route) {
       <label>How you saved<input name="method" placeholder="Smart pick, offer…" maxlength="100" value="${esc(deal?.method)}"></label></div>
     <output aria-live="polite"></output><div data-wallet class="vw-assist"></div></div>`;
   function comparison(form,deal){
-    const f=form.elements,button=form.querySelector('.m-compare'),box=form.querySelector('.m-comparison');
-    let active=!!deal;
-    function update(){
-      button.hidden=!!f.kind&&f.kind.value!=='Expense';
-      button.setAttribute('aria-expanded',String(active&&!button.hidden));
-      button.innerHTML=icon(active?'close':'tag')+(active?'Remove discount':'Paid less?');
-      box.hidden=f.usual.disabled=f.method.disabled=!active||button.hidden;
-      const gap=cents(f.usual.value)-cents(f.amount.value);
-      box.querySelector('output').textContent=gap>0&&valid(f.amount.value)?
-        'Saved '+cash(gap/100)+' · '+Math.round(gap/cents(f.usual.value)*100)+'% off':'Enter the usual price above what you paid.';
-    }
-    button.onclick=()=>{
-      form.querySelector('[role=alert]').hidden=true;
-      active=!active;update();
-      if(active)f.usual.focus();
-    };
+    const f=form.elements,price=paidLess.bind(form,f.amount,cash,deal);
+    const update=()=>price.update(!f.kind||f.kind.value==='Expense');
     form.addEventListener('input',update);
     update();
     return next=>{
       delete next.deal;
-      if(box.hidden)return true;
-      if(!valid(f.usual.value)||cents(f.usual.value)<=cents(f.amount.value)){
-        error('Usual price must be higher than the amount paid.');
-        return false;
-      }
-      next.deal={usual:cents(f.usual.value)/100,method:f.method.value.trim(),scope:'ledger'};
+      const result=price.read();
+      if(result.error){error(result.error);return false}
+      if(result.deal)next.deal=result.deal;
       return true;
     };
   }
@@ -648,7 +707,7 @@ window.mountMoney = function(ctx, route) {
         ${!old||old.activity?activityFields(old?.activity):''}
         <div class="m-pair m-pay">
           ${opts('accountId','Pay from',source,'No account')}
-          <button class="m-compare" type="button" aria-expanded="${!!row?.discount}"></button>
+          <button class="m-compare" type="button" aria-expanded="false"></button>
         </div>
         <div class="m-pair m-transfer">${opts('from','From',old?old.from:source,'Outside')}${opts('to','To',old?.to,'Outside')}</div>
         ${!db.accounts.length?'<p class="m-no-account"><a href="#/accounts">Add an account in Net worth →</a></p>':''}
@@ -671,7 +730,7 @@ window.mountMoney = function(ctx, route) {
         const paid=valid(f.amount.value)?f.amount.value:'';
         const usual=!f.usual.disabled&&cents(f.usual.value)>cents(paid)?f.usual.value:'';
         window.dining.mount(ctx,null,null,{
-          name:f.name.value,day:f.due.value,account:f.accountId.value,paid,usual,method:f.method.value,
+          name:f.name.value,day:f.due.value,account:f.accountId.value,paid,usual,method:usual?f.method.value:'',
           attachments:form.querySelector('[data-docs]'),saveDocs,
           finish(t,day){
             sheet.close();

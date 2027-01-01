@@ -10,7 +10,8 @@ window.bindMoneyBooks = function(ctx,reserve){
  const balance=()=>funds().reduce((n,r)=>n+r.cents,0);
  const rows=()=>ledgerRows().filter(x=>x.kind==='Expense'&&(x.amount>0||x.deal?.scope==='ledger'&&x.amount===0)).reverse().sort((a,b)=>b.due.localeCompare(a.due));
  // The full discount stays in Ledger. Only the explicit extra on an order funds wishes.
- const gap=t=>t.foodOrder?t.foodOrder.edge:cents(t.deal?.usual)-cents(t.amount);
+ // Running costs already reduce Earned back by the actual, discounted payment.
+ const gap=t=>window.earnedBack.allCosts(db.earnedBack).some(c=>c.linked&&c.txnId===t.id)?0:t.foodOrder?t.foodOrder.edge:cents(t.deal?.usual)-cents(t.amount);
  const receiptTotal=()=>rows().reduce((n,t)=>gap(t)>0?n+gap(t):n,0);
  const dateLabel=day=>new Date(fromIso(day)).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
  const button=(op,label,id='',style='')=>`<button type="button" data-book="${op}" data-id="${esc(id)}" class="${style}">${label}</button>`;
@@ -39,8 +40,14 @@ window.bindMoneyBooks = function(ctx,reserve){
  }
  on(document,'visibilitychange',()=>{if(document.hidden)lock()});
  on(window,'pagehide',lock);
+ // Private views share a PIN. The regular Savings view always locks them.
  on(document,'click',e=>{
-   if(unlocked&&e.target.closest('a')?.hash===location.hash)lock();
+   if(!unlocked)return;
+   const link=e.target.closest('a');
+   if(link?.matches('#sectionNav [href="#/money/reserve/earned"]')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+     e.preventDefault();
+     draw('earned');scrollTo(0,0);main.focus({preventScroll:true});
+   }else if(link?.hash===location.hash)lock();
  });
  on(document,'pointerdown',resetTimer);
  on(document,'keydown',e=>{
@@ -139,25 +146,159 @@ window.bindMoneyBooks = function(ctx,reserve){
    on(heading,'keydown',e=>{if(e.key==='Enter'&&e.shiftKey){e.preventDefault();requestPin()}});
  }
  function reservePage(){
+   const entries=[...funds()].reverse().sort((a,b)=>b.day.localeCompare(a.day));
+   const net=balance(),label=fmt(net);
+   const month=today().slice(0,7);
+   const change=entries.reduce((n,r)=>r.day.startsWith(month)?n+r.cents:n,0);
+   const caption=change?(change<0?'−':'+')+fmt(Math.abs(change))+' this month':entries.length?'No change this month':'Money set aside';
+   const history=entries.map(r=>`<li>
+      <span class="rs-move${r.cents<0?' out':''}" aria-hidden="true">${r.cents>0?'↙':'↗'}</span>
+      <div><b>${esc(r.note||(r.cents>0?'Deposit':'Withdrawal'))}</b><small>${dateLabel(r.day)}</small></div>
+      <strong class="${r.cents<0?'out':''}">${r.cents>0?'+':'−'}${fmt(Math.abs(r.cents))}</strong>
+      <button data-book="removeFund" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.note||'entry')} · ${dateLabel(r.day)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13m-8 4v5m4-5v5"/></svg>
+      </button></li>`);
    main.innerHTML=`<section class="bk reserve-book fade">
-     <a href="#/money">← Ledger</a>
-     <h1>Real savings</h1>
-     <section class="bk-hero">${hills}<div class="eyebrow">Money set aside</div>
-       <strong class="bk-num">${fmt(balance())}</strong>
-       <p>Record money you’ve already moved. These entries don’t transfer funds or change account balances.</p>
-       <div class="bk-line">${button('deposit','+ Deposit','','btn')}${balance()>0?button('withdraw','Withdraw','','btn outline'):''}</div>
+     <header class="rs-hero">
+       ${lake}
+       <div><h1>Real savings</h1>
+         <strong class="bk-num" style="--digits:${label.length}">${label}</strong>
+         <small>${caption}</small>
+         <div class="rs-actions">${button('deposit','＋ Deposit','','btn')}
+         ${net>0?button('withdraw','Withdraw'):''}</div>
+       </div>
+     </header>
+     ${reserveGoal(net)}
+     <button type="button" class="qs-entry" data-book="quiet" aria-haspopup="dialog">
+       ${harbour(true)}
+       <span><b>Quiet savings</b><small>Private wishlist &amp; purchases</small></span>
+       ${padlock}
+     </button>
+     <article class="rs-trend">${entries.length?'':planner()}</article>
+     <section class="rs-history">
+       <div class="bk-line"><h2>Recent activity</h2><small>${entries.length?entries.length+(entries.length===1?' entry':' entries'):''}</small></div>
+       ${entries.length?`<ul>${history.slice(0,5).join('')}</ul>${entries.length>5?
+          `<details><summary>Earlier entries (${entries.length-5})</summary><ul>${history.slice(5).join('')}</ul></details>`:''}`:
+         `<button class="rs-first" data-book="deposit"><span class="rs-move" aria-hidden="true">↙</span>
+           <span><b>Record your first deposit</b><small>Start with money you’ve already put aside.</small></span><span>→</span></button>`}
      </section>
-     <button class="eb-door" data-book="earned">${earned.art}<span><b>Earned back</b><small>See when your purchases pay for themselves.</small></span><span aria-hidden="true">→</span></button>
-     <h2>History</h2>
-     ${[...funds()].reverse().sort((a,b)=>b.day.localeCompare(a.day)).map(r=>`<article>
-       <div class="bk-line"><h3>${esc(r.note||(r.cents>0?'Deposit':'Withdrawal'))}</h3><b>${r.cents>0?'+':'−'}${fmt(Math.abs(r.cents))}</b></div>
-       <div class="bk-line"><small>${dateLabel(r.day)}</small>${button('removeFund','Remove',r.id)}</div></article>`).join('')||'<p>Your first deposit will appear here.</p>'}
+     <small class="rs-foot">Recording savings here leaves your bank balances unchanged.</small>
    </section>`;
+   if(entries.length)trend(entries);
+   else{
+     const slider=main.querySelector('.rs-plan input');
+     const refresh=()=>{
+       const monthly=cents(slider.value);
+       slider.style.setProperty('--fill',100*(slider.value-slider.min)/(slider.max-slider.min)+'%');
+       main.querySelector('.rs-plan output').textContent=fmt(monthly);
+       slider.setAttribute('aria-valuetext',fmt(monthly)+' per month');
+       main.querySelectorAll('.rs-plan dd').forEach((el,i)=>el.textContent=fmt(monthly*[3,6,12][i]));
+     };
+     slider.oninput=refresh;
+     refresh();
+   }
+ }
+ function reserveGoal(net){
+   const goal=db.reserveGoal;
+   if(!goal)return `<button class="rs-start" data-book="reserveGoal">
+     <svg viewBox="0 0 66 56" aria-hidden="true"><circle cx="35" cy="27" r="24" fill="var(--sky)"/>
+       <path fill="#83a798" d="M4 42q16-18 34-13l24 13Z"/><path fill="#2a6455" d="M8 45q21-22 47-4l8 4Z"/>
+       <path d="M33 36V8" stroke="#243e38" stroke-width="2"/><path fill="#e77948" d="M34 8l20 7-20 7Z"/>
+       <path d="M13 47h27m8 0h9" stroke="var(--pine)"/></svg>
+     <span><b>Set a savings goal</b><small>Give the money you put aside a purpose.</small></span><span>＋</span>
+   </button>`;
+   const left=goal.target-net,percent=Math.min(100,Math.floor(100*net/goal.target));
+   return `<article class="rs-goal">
+     <div class="bk-line"><h2>${esc(goal.name)}</h2>${button('reserveGoal','Edit')}</div>
+     <div class="rs-course" role="progressbar" aria-label="Progress toward ${esc(goal.name)}" aria-valuenow="${percent}" style="--done:${percent}%">
+       <svg viewBox="0 0 34 29" aria-hidden="true"><path d="M16 1v19H3Z" fill="var(--sun)"/><path fill="var(--ochre)" d="M19 6v14h11Z"/>
+       <path fill="var(--pine)" d="M1 22h32l-6 6H7Z"/></svg>
+     </div>
+     <div class="bk-line"><span>${left>0?fmt(left)+' to go':'✓ Goal reached'}</span><small>${percent}% of ${fmt(goal.target)}</small></div>
+   </article>`;
+ }
+ function setGoal(){
+   const goal=db.reserveGoal;
+   const form=sheet(goal?'Edit savings goal':'Set a savings goal',
+     text('name','What are you saving for?',goal?.name,true)+
+     amount('target','Target amount ('+ctx.cur()+')',goal?goal.target/100:'')+
+     '<output class="eb-preview" aria-live="polite"></output><small>Your entire real savings balance counts toward this goal.</small>',
+     goal?'Save changes':'Set goal',data=>{
+       const name=data.name.trim();
+       if(!name||!positive(data.target))return 'Add a name and a positive target.';
+       return commit({reserveGoal:{name,target:cents(data.target)}},reservePage);
+     });
+   form.elements.namedItem('name').placeholder='Emergency fund, new home…';
+   const update=()=>{
+     const target=cents(form.elements.target.value),left=target-balance();
+     form.querySelector('output').textContent=target>0?
+       (left>0?fmt(left)+' to go · '+fmt(Math.ceil(left/12))+' a month for a year':'You’ve already reached this goal.'):'';
+   };
+   form.oninput=update;update();
+   if(goal){
+     form.insertAdjacentHTML('beforeend','<button type="button" class="bk-delete">Remove goal</button>');
+     form.querySelector('.bk-delete').onclick=()=>confirmChange('Remove goal?','All deposits and withdrawals stay in your savings history.','Remove goal',{reserveGoal:null},reservePage);
+   }
+ }
+ function planner(){
+   return `<div class="rs-plan">
+     <h2>A little each month</h2><p>Try a monthly deposit to see how it adds up.</p>
+     <label><output></output> per month
+       <input type="range" min="100" max="20000" step="100" value="2000" aria-label="Monthly deposit preview">
+     </label>
+     <dl><div><dt>3 months</dt><dd></dd></div><div><dt>6 months</dt><dd></dd></div><div><dt>1 year</dt><dd></dd></div></dl>
+     <small>Preview only. This won’t record a deposit.</small>
+   </div>`;
+ }
+ function trend(entries){
+   const region=main.querySelector('.rs-trend');
+   const [year,month]=today().split('-').map(Number);
+   const months=Array.from({length:6},(_,i)=>{
+     const d=new Date(year,month-6+i,1,12);
+     return {key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),
+       name:d.toLocaleDateString('en-IN',{month:'short'}),year:d.getFullYear(),plus:0,minus:0};
+   });
+   let balance=0;
+   for(const r of entries){
+     if(r.day<months[0].key){balance+=r.cents;continue}
+     const m=months.find(x=>r.day.startsWith(x.key));
+     if(m)m[r.cents>0?'plus':'minus']+=Math.abs(r.cents);
+   }
+   for(const m of months)m.end=balance+=m.plus-m.minus;
+   const low=Math.min(0,...months.map(m=>m.end)),high=Math.max(0,...months.map(m=>m.end));
+   const y=v=>66-57*(v-low)/(high-low||1);
+   const x=i=>25+50*i;
+   let line='M25 '+y(months[0].end);
+   for(let i=1;i<months.length;i++){
+     const mid=x(i)-25;
+     line+=` C${mid} ${y(months[i-1].end)} ${mid} ${y(months[i].end)} ${x(i)} ${y(months[i].end)}`;
+   }
+   region.innerHTML=`<div class="bk-line"><h2>Balance over time</h2><small></small></div>
+     <div class="rs-chart">
+       <svg viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true">
+         <defs><linearGradient id="rs-fill" x2="0" y2="1"><stop stop-color="var(--sage)" stop-opacity=".34"/><stop offset="1" stop-color="var(--sage)" stop-opacity=".04"/></linearGradient></defs>
+         <path d="${line} V71 H25Z" fill="url(#rs-fill)"/>
+         <path d="M25 ${y(0)}H275" stroke="var(--rule)" stroke-dasharray="3 4"/>
+         <path d="${line}" stroke="var(--gain)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+       </svg>
+       ${months.map(m=>`<button type="button" style="--height:${y(m.end)/74}" aria-label="${m.name} ${m.year} · ${fmt(m.end)}"><i></i>${m.name}</button>`).join('')}
+     </div>
+     <dl aria-live="polite"><div><dt>Deposited</dt><dd></dd></div><div><dt>Withdrawn</dt><dd></dd></div><div><dt>Balance</dt><dd></dd></div></dl>`;
+   const tabs=region.querySelectorAll('.rs-chart button');
+   function selectMonth(i){
+     const m=months[i];
+     region.querySelector('.bk-line small').textContent=m.name+' '+m.year;
+     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+     region.querySelectorAll('dd').forEach((dd,j)=>dd.textContent=fmt([m.plus,m.minus,m.end][j]));
+   }
+   tabs.forEach((b,i)=>b.onclick=()=>selectMonth(i));
+   selectMonth(5);
  }
  function fundEntry(withdraw){
-   sheet(withdraw?'Record withdrawal':'Record deposit',amount('value','Amount ('+ctx.cur()+')')+date()+text('note','Note · optional'),'Record',data=>{
+   sheet(withdraw?'Record withdrawal':'Record deposit',amount('value','Amount ('+ctx.cur()+')')+date()+text('note','Note · optional')+'<small>Only record money you’ve already moved. This won’t transfer funds.</small>','Record',data=>{
      if(!positive(data.value))return 'Enter a positive amount.';
      const value=cents(data.value)*(withdraw?-1:1);
+     if(!Number.isSafeInteger(value+balance()))return 'Check the amount.';
      if(value+balance()<0)return 'This exceeds the amount set aside.';
      return commit({realSavings:[...funds(),{id:uid(),note:data.note.trim(),day:data.day,cents:value}]},reservePage);
    });
@@ -184,36 +325,41 @@ window.bindMoneyBooks = function(ctx,reserve){
  }
  function buy(w){
    const linked=new Set(wishes().map(x=>x.purchaseId));
-   for(const c of db.earnedBack?.costs||[])linked.add(c.txnId);
+   for(const c of window.earnedBack.allCosts(db.earnedBack))linked.add(c.txnId);
    const options=rows().filter(t=>t.id&&!linked.has(t.id)&&t.amount>0&&t.due<=today()&&
      !t.tripId&&!t.meal&&!t.foodOrder&&!t.visitId&&!t.ticket);
    const form=sheet('I bought it',`<h3>${esc(w.name)}</h3><small>Original target · ${fmt(w.target)}</small>`+
      (options.length?select('source','Payment','<option value="">Record a new expense</option>'+options.map(t=>
        `<option value="${esc(t.id)}">Link · ${esc(t.name||t.category)} · ${fmt(cents(t.amount))} · ${dateLabel(t.due)}</option>`).join('')):'')+
      '<fieldset><div class="bk-pair">'+amount('paid','Actually paid ('+ctx.cur()+')',w.target/100)+date()+'</div>'+
-     select('account','Paid from',accOpts(db.settings.lastAcc||'',()=>true,'No account'))+
+     paidLess.fields+select('account','Paid from',accOpts(db.settings.lastAcc||'',()=>true,'No account'))+
      text('category','Category','Shopping')+'</fieldset><output aria-live="polite"></output>'+
      '<p>Future discounts and earned value cover purchases in order, then flow to your wishlist. Real savings stay separate.</p>',
      'Move to Purchases',data=>{
        const existing=options.find(t=>t.id===data.source);
        if(data.source&&!existing)return 'Choose a valid expense.';
        if(!existing&&!positive(data.paid))return 'Enter the price you paid.';
+       const {deal,error}=priceControl.read();
+       if(error)return error;
        const purchaseId=existing?.id||uid();
        const next=wishes().map(x=>x===w?{...w,claimed:true,purchaseId,boughtAt:Date.now()}:x);
        return commit({wishes:next},()=>{draw('receipts');scrollTo(0,0)},existing?null:()=>{
-         addTxn({id:purchaseId,type:'out',note:w.name,amount:cents(data.paid)/100,cat:data.category.trim()||'Shopping',
+         addTxn({id:purchaseId,deal,type:'out',note:w.name,amount:cents(data.paid)/100,cat:data.category.trim()||'Shopping',
            accountId:data.account,at:fromIso(data.day)});
          db.settings.lastAcc=data.account;
        });
      });
    const f=form.elements,group=form.querySelector('fieldset');
    const total=virtualTotal();
+   const priceControl=paidLess.bind(form,f.paid,cash);
    const free=total-projection(total).claimed.reduce((n,x)=>n+x.paid,0);
    function preview(){
      const linked=options.find(t=>t.id===f.source?.value);
      group.hidden=group.disabled=!!linked;
+     priceControl.update(!linked);
      const paid=cents(linked?.amount??f.paid.value);
-     const available=Math.max(0,free);
+     const extra=!linked&&!f.usual.disabled?Math.max(0,cents(f.usual.value)-paid):0;
+     const available=Math.max(0,free+extra);
      form.querySelector('output').textContent=paid>0?
        (linked?'Already paid · no new charge. ':'New expense · '+fmt(paid)+'. ')+fmt(Math.min(available,paid))+' covered'+
        (paid>available?' · '+fmt(paid-available)+' to go':' in full'):'';
@@ -233,8 +379,9 @@ window.bindMoneyBooks = function(ctx,reserve){
      ${t?.deal?`<div class="bk-line"><small>${fmt(gap(t))} saved · ${fmt(cents(t.deal.usual))} usual</small>${button('unlink','Remove comparison',t.id)}</div>`:''}
    </article>`;
  }
+ const padlock=`<svg class="qs-lock" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>`;
  const earned=window.earnedBack.create({...ctx,rows,fmt,cents,positive,button,amount,text,select,date,dateLabel,
-   sheet,commit,confirmChange,draw,projection,receiptTotal});
+   sheet,commit,confirmChange,show:notice=>draw(tab,notice),projection,receiptTotal,padlock});
  const virtualTotal=()=>receiptTotal()+earned.total();
  function goalEditor(w){
    const form=sheet(w?'Edit wish':'Make a wish',text('name','What are you wishing for?',w?.name,true)+
@@ -280,7 +427,7 @@ window.bindMoneyBooks = function(ctx,reserve){
          addTxn({note:data.name.trim(),amount:paid/100,at:fromIso(data.day),cat:data.category.trim(),accountId:data.account,type:'out',deal});
        }
        if(save()===false){Object.assign(db,previous);return 'Could not save. Check device storage.'}
-       dismiss();draw(wishes().some(w=>id&&w.purchaseId===id)?'receipts':'wishes');scrollTo(0,0);
+       dismiss();draw();scrollTo(0,0);
      });
    const f=form.elements;
    // A linked cinema visit has its own payment record. Keep its posted amount intact.
@@ -303,17 +450,61 @@ window.bindMoneyBooks = function(ctx,reserve){
    };
    form.addEventListener('input',preview);preview();
  }
- const hills=`<svg class="bk-hills" viewBox="0 0 360 104" fill="none" aria-hidden="true">
-   <circle cx="250" cy="48" r="38" fill="#ef9254"/>
-   <path d="M0 76Q48 50 105 64T195 62Q246 41 304 55T360 55V104H0" fill="var(--paper)"/>
-   <g stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M0 76Q48 50 105 64T195 62Q246 41 304 55T360 55M0 90Q90 58 173 78T360 76M64 100Q146 73 225 68T360 88"/>
-    <path d="M99 104C120 84 234 91 193 76S225 62 270 53C191 71 171 61 204 77S166 91 151 104" fill="var(--surface)"/>
-    <path d="M272 52V19l23 7-23 7" fill="var(--accent)"/>
-    <path d="M135 24q7-2 11 5 4-8 12-9m7 15q6-1 9 4 2-6 9-7M116 38q5 0 7 4 1-5 8-6"/>
-    <g fill="currentColor">${[[39,75,28],[48,73,43],[58,71,23],[302,69,25],[310,72,39],[323,75,21]].map(([x,y,h])=>`<path d="M${x} ${y}v-7q-7 0 0 -${h}q7 ${h} 0 ${h}"/>`).join('')}</g>
-    ${Array.from({length:17},(_,i)=>`<path opacity=".45" d="M${i*5} ${96-i*.9}l9 -6M${243+i*7} ${79+i*.8}l14 7"/>`).join('')}
+ // A boathouse on the far shore. All colours share the Finance theme.
+ const lake=`<svg class="rs-lake" aria-hidden="true" viewBox="0 0 440 194">
+   <defs>
+     <linearGradient id="rs-air" x2="0" y2="1">
+       <stop stop-color="var(--dawn)"/><stop offset="1" stop-color="var(--light)"/>
+     </linearGradient>
+     <linearGradient id="rs-inlet" x2="0" y2="1">
+       <stop stop-color="var(--shallows)"/><stop offset="1" stop-color="var(--deep)"/>
+     </linearGradient>
+     <linearGradient id="rs-fade" x1=".26">
+       <stop stop-color="var(--dawn)"/><stop offset="1" stop-color="var(--dawn)" stop-opacity="0"/>
+     </linearGradient>
+     <path id="rs-pine" d="M0 0v-8h-10l6-13-4 2 6-14-4 2 6-19 6 19-4-2 6 14-4-2 6 13H1v8Z"/>
+   </defs>
+   <path d="M0 0h440v115H0Z" fill="url(#rs-air)"/>
+   <circle fill="var(--gold)" opacity=".19" cx="306" cy="55" r="48"/>
+   <circle fill="var(--gold)" cx="306" cy="55" r="34"/>
+   <path stroke="var(--glint)" d="M278 43h27m-56 6h31m53-21h41m-26 5h35" stroke-width="2"/>
+   <path fill="var(--glint)" d="M177 43q7-6 21-4 8-10 18-5 13-21 30-4 14-2 19 9 9-1 14 4ZM354 54q5-4 14-4 9-14 24-5 9-5 16 4 10 0 18 5Z"/>
+   <path stroke="var(--pine)" stroke-width="1.7" d="M212 17q6 0 9 5 2-7 8-7m4 10q4-1 7 3 1-5 6-6"/>
+   <path fill="var(--ridge)" d="m45 116 112-47 29 6 52-27 25 15 12-4 54 22 42-31 24 11 45-23v84Z"/>
+   <path fill="var(--glint)" opacity=".8" d="m206 65 32-17 23 14-15-4-10 4-4-5-4 4-8-1Zm145 0 20-15 20 10-17-3-5 4-4-3Z"/>
+   <path fill="var(--isle)" d="M51 111Q167 38 251 85T440 57v65H51Z"/>
+   <path fill="var(--wood)" d="M73 118q77-67 155-20t212-40v73H73Z"/>
+   <path fill="url(#rs-inlet)" d="M0 109h440v85H0Z"/>
+   <path fill="var(--glint)" opacity=".46" d="M286 109h44l-9 8 9 4-36 2 6-6Z"/>
+   <path stroke="var(--glint)" stroke-width="2" d="M261 115h50m-26 11h49m-36 7h18m-24 6h13m-69-16h28m-75 18h61m126 9h44m-12 9h22m-64 5h14"/>
+   <g fill="var(--wood)">${[[212,112,.7],[227,107,.94],[240,112,.55],[319,115,.85],[333,110,1.2],[373,101,.74],[393,100,1.25],[429,113,1.91]].map(([x,y,s])=>`<use href="#rs-pine" transform="translate(${x} ${y}) scale(${s})"/>`).join('')}</g>
+   <path fill="var(--forest)" d="M0 129q114-42 201-24l54 10H81v18Zm296-12q77-9 144-20v28Z"/>
+   <path opacity=".35" fill="var(--forest)" d="M301 120h139v26l-24-9-25 3-8-8h-48l6-6Z"/>
+   <path fill="#ffedbd" d="m330 90 28-33 26 33v24h-54Z"/>
+   <path fill="#c58655" d="M384 89h39v25h-39Z"/>
+   <path fill="#cf5c38" d="M358 54h42l30 38h-46Z"/>
+   <path fill="#663a31" d="m320 92 38-40 33 40h-9l-24-29-29 29Z"/>
+   <path fill="#884e3b" d="M395 52h9v22h-9Z"/>
+   <path fill="var(--glint)" opacity=".83" d="M397 47q-4-9-11-8t-13-3q-8-1-9 4 1 3 9 2 5 4 13 2Z"/>
+   <path fill="#2c4842" d="M342 93h14v21h-14Zm18-2h15v14h-15Zm34 1h17v12h-17Z"/>
+   <path fill="#ffc665" d="M362 93h5v10h-5Zm7 0h4v10h-4Zm27 1h6v8h-6Zm8 0h5v8h-5Z"/>
+   <circle cx="357" cy="79" r="4" fill="#2b423d"/>
+   <path d="M310 115h118m-107 0v11m28-11v11m28-11v10m26-10v16" stroke="#664036" stroke-width="4"/>
+   <path d="M314 113h107" stroke="#efa05f" stroke-width="2"/>
+   <use href="#rs-pine" fill="var(--forest)" transform="translate(420 134) scale(1.65)"/>
+   <g transform="translate(247 127)">
+     <ellipse cx="48" cy="31" rx="58" ry="4" fill="var(--forest)" opacity=".65"/>
+     <path d="M0 18q41-8 98-6L76 26H14Z" fill="#ffd88f" stroke="#443a31" stroke-width="1.8"/>
+     <path d="M12 17q48-6 76-3l-20 6-52 1Z" fill="#774835"/>
+     <path d="M0 18q46 7 98-6L79 27q-31 7-68 2Z" fill="#dd613c" stroke="#43382d" stroke-width="1.8"/>
+     <path d="M9 22q44 6 77-3" stroke="#ffdf95" stroke-width="2"/>
+     <path d="m66 5-28 30" stroke="#56372a" stroke-width="3"/>
+     <path d="m26 38 12-13 5 4-9 12Z" fill="#f5bc6c"/>
    </g>
+   <path stroke="var(--glint)" stroke-width="1.7" d="M252 162h25m14 4h47m-38 6h18m10-12h31M224 151h18m-55 27h46"/>
+   <path fill="var(--wood)" d="M440 155q-15 0-27 12-15-5-23 7-22-3-44 20h94Z"/>
+   <path fill="var(--forest)" d="M440 171q-26-10-35 9-10-5-22 3-10-1-22 11h79ZM0 194v-22q136-21 212 4t92 18Z"/>
+   <path d="M0 0h250v194H0Z" fill="url(#rs-fade)"/>
  </svg>`;
  // A small cut-paper sunrise. The balloon travels with the first wish.
  const ascent=(progress=0)=>`<svg class="bk-ascent" viewBox="0 0 360 116" aria-hidden="true" stroke="none">
@@ -368,15 +559,97 @@ window.bindMoneyBooks = function(ctx,reserve){
        <small>${orders?'':fmt(paid+saved)+' in books · '}${fmt(paid)} paid</small>${items.map(receipt).join('')}</section>`;
    }).join('');
  }
+ // A close-up on the locked card and the full harbour after unlocking.
+ const harbour=compact=>`<svg class="qs-harbour" aria-hidden="true" viewBox="${compact?'184 8 248 180':'0 0 440 188'}" preserveAspectRatio="xMidYMid slice">
+   <defs>
+     <linearGradient id="qs-sky" x2="0" y2="1">
+       <stop stop-color="var(--qs-sky)"/><stop offset=".45" stop-color="#526d83"/><stop offset=".71" stop-color="#e7a681"/>
+     </linearGradient>
+     <linearGradient id="qs-shade"><stop stop-color="var(--qs-sky)"/><stop offset="1" stop-color="var(--qs-sky)" stop-opacity="0"/></linearGradient>
+     <linearGradient id="qs-ray"><stop stop-color="#ffdd97" stop-opacity="0"/><stop offset="1" stop-color="#fff1b1" stop-opacity=".63"/></linearGradient>
+     <linearGradient id="qs-bay" x2="0" y2="1"><stop stop-color="#6c999a"/><stop offset="1" stop-color="#245463"/></linearGradient>
+     <g id="qs-pine" fill="currentColor"><path d="M0 0l-5 16 2-1-5 11 3-1-6 13h22L5 25l3 1-5-11 2 1Z"/><path d="M-1 35h2v9h-2z"/></g>
+   </defs>
+   <path fill="url(#qs-sky)" d="M0 0h440v188H0z"/>
+   <g fill="#ffebba">
+     <circle cx="254" cy="48" r="38" opacity=".065"/><circle cx="254" cy="48" r="29" opacity=".1"/>
+     <path d="M258 26a22 22 0 1 0 17 31 20 20 0 0 1-17-31Z"/>
+     <path d="M299 21l1.4 5 4.6 1-4.6 1.4L299 33l-1.3-4.6L293 27l4.7-1ZM206 50l1 3.5 3 1-3 1-1 3.5-1-3.5-3-1 3-1ZM381 49l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+     <circle cx="175" cy="28" r="1.4"/><circle cx="200" cy="16" r="1"/><circle cx="218" cy="37" r=".9"/>
+     <circle cx="276" cy="15" r=".9"/><circle cx="284" cy="51" r="1.3"/><circle cx="349" cy="22" r="1.3"/>
+     <circle cx="319" cy="43" r="1"/><circle cx="390" cy="29" r=".8"/><circle cx="411" cy="62" r="1.4"/>
+   </g>
+   <path d="M339 65 143 74V117l196-48Z" fill="url(#qs-ray)"/>
+   <path fill="#e5c0a1" opacity=".55" d="M106 87q9-5 24-4 14-18 32-6 10-6 17 3 16 0 22 7Zm260-2q7-4 16-3 9-9 19-5 12-12 24-2l15-1v11Z"/>
+   <path fill="#766f79" d="M81 133v-22l60-10 38 6 32-11 35 12 50-17 44 17 39-11 61 13v23Z"/>
+   <path fill="#405c66" d="M0 105q120-44 227 12l33 1q47-22 90-8l90-29v52H0Z"/>
+   <path d="M0 122h440v66H0Z" fill="url(#qs-bay)"/>
+   <g fill="none" stroke-linecap="round">
+     <path stroke="#ffe1a3" stroke-width="2" d="M225 125h43m-38 4h25m-17 5h30m-39 6h18m-8 6h21m-27 11h10m1 9h8"/>
+     <path stroke="#98c0b4" stroke-width="1.7" d="M287 127h20m-39 15h26m-84-7h13m80 33h27m-150-11h33m79 18h13m-24-20h34m-82 22h26"/>
+   </g>
+   <g transform="translate(257 119)">
+     <path fill="#173740" d="M-5 24h34l-6 6H0Z"/>
+     <path fill="#ffedc2" d="M11 0v22H-4Z"/><path fill="#df8158" d="m14 6 10 16H14Z"/>
+     <path stroke="#163a40" stroke-width="1.7" stroke-linecap="round" d="M0 33h18"/>
+   </g>
+   <path fill="#24464e" d="M282 142l8-8 18-3 9-16 14-2 25-6 25 2 22-9 37-8v75l-70-5-20-10-31-2-12-8Z"/>
+   <path fill="#538278" d="M305 131q12-23 49-23l36-2-29 23-27-3Z"/>
+   <path fill="#f7d496" d="M348 117q-37 13-5 12t20 10l16-2q10-11-26-11t-2-9Z"/>
+   <g fill="#173641">
+     <path d="M329 73h27v5h-27Z"/><path d="M341 48h2v11h-2Z"/>
+     <path fill="#fa8857" d="m329 61 13-10 14 10Z"/>
+     <path fill="#ffda87" d="M334 61h16v12h-16Z"/>
+     <path fill="#fff2ca" d="M334 78h16l6 41h-28Z"/>
+     <path fill="#d4aa87" d="M345 78h5l6 41h-8Z"/>
+     <path fill="#d95637" d="M333 84h18l2 11h-22Zm-3 19h24l1 9h-26Z"/>
+     <path d="M340 109h5v10h-5Zm0-20h4v5h-4Z"/>
+     <path fill="none" stroke="#162e3b" stroke-width="2" d="M333 73V61h18v12m-8-12v12m-16-4h31m-30 0v6m28-6v6"/>
+     <circle cx="338" cy="66" r="12" fill="#ffcc67" opacity=".23"/><circle cx="338" cy="66" r="3.1" fill="#fffee2"/>
+     <path fill="#ffe9bd" d="M361 107l13-13 13 13v15h-26Z"/>
+     <path fill="#ce6849" d="m356 107 18-16 18 16Z"/><path d="M370 112h7v10h-7Z"/>
+   </g>
+   <g color="#173b40"><use href="#qs-pine" transform="translate(314 89) scale(.8)"/><use href="#qs-pine" transform="translate(396 72) scale(1.35)"/><use href="#qs-pine" transform="translate(418 55) scale(1.75)"/></g>
+   <path fill="#173b40" d="M291 188q16-21 43-19 12-22 38-19 10-35 44-29l24-13v80Z"/>
+   <path fill="#102e38" d="M330 188q22-25 48-17 11-22 30-17 10-18 32-22v56Z"/>
+   <g color="#102e38"><use href="#qs-pine" transform="translate(399 115) scale(1.2)"/><use href="#qs-pine" transform="translate(422 89) scale(1.6)"/></g>
+   ${compact?'':'<path fill="var(--qs-sky)" d="M0 0h135v188H0Z"/><path fill="url(#qs-shade)" d="M134 0h104v188H134Z"/>'}
+ </svg>`;
+ function quietHeader(total,discounts,back,fromOrders){
+   const label=fmt(total);
+   const sources=[];
+   if(fromOrders)sources.push(['Your edge',fromOrders]);
+   if(!fromOrders||discounts>fromOrders)sources.push([fromOrders?'Other discounts':'Discounts',discounts-fromOrders]);
+   sources.push(['Earned back',back]);
+   return `<header class="qs-head">
+     <div class="qs-scene">
+       ${harbour(false)}
+       <div class="bk-stat"><h1>Quiet savings</h1>
+         <strong class="bk-num" style="--digits:${label.length}">${label}</strong>
+         <small>Virtual value only</small>
+         ${button('purchase','＋ Purchase','','btn')}
+       </div>
+       <button class="eb-lock" data-book="lock" aria-label="Lock and return to savings">${padlock}</button>
+     </div>
+     <dl>${sources.map(([source,n])=>`<div><dt>${source}</dt><dd>${fmt(n)}</dd></div>`).join('')}</dl>
+   </header>`;
+ }
  function draw(next=tab,notice){
    if(!unlocked||disposed)return;
    tab=next;
+   const nav=document.querySelector('#sectionNav');
+   nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+   const tracking=tab==='earned';
+   nav.querySelector(tracking?'[href="#/money/reserve/earned"]':'[href="#/money/reserve"]')?.setAttribute('aria-current','page');
+   const back=earned.total();
+   if(tracking){
+     main.innerHTML=`<section class="bk private-book eb-page fade">${earned.page(notice,back)}
+       ${button('pin','Change PIN','','qs-pin')}</section>`;
+     return;
+   }
    const wins=rows().filter(t=>gap(t)>0);
-   const discounts=wins.reduce((n,t)=>n+gap(t),0),back=earned.total();
+   const discounts=wins.reduce((n,t)=>n+gap(t),0);
    const fromOrders=wins.reduce((sum,t)=>sum+(t.foodOrder?.edge||0),0);
-   const breakdown=fromOrders?[
-     'Your edge '+fmt(fromOrders),discounts>fromOrders?'Other discounts '+fmt(discounts-fromOrders):'',back?'Earned back '+fmt(back):''
-   ].filter(Boolean).join(' · '):fmt(discounts)+' discounts · '+fmt(back)+' earned back';
    const total=discounts+back,{pending,claimed,pool}=projection(total);
    const receiving=claimed.find(w=>w.left);
    const boughtIds=new Set(claimed.map(w=>w.purchaseId).filter(Boolean));
@@ -391,22 +664,23 @@ window.bindMoneyBooks = function(ctx,reserve){
      ${t.deal.aside?'<small>Previously marked set aside · Excluded from real savings</small>':''}
      <div class="bk-line">${inDining(t)?`<a href="${window.dining.href(t)}">Review in Dining →</a>`:button('unlink','Remove comparison',t.id)}${inDining(t)?'':t.tripId&&t.stopId?`<a href="#/travel/${encodeURIComponent(t.tripId)}/plan/${encodeURIComponent(t.stopId)}">Edit in Travel</a>`:button('editReceipt','Edit',t.id)}</div>
    </article>`;
-   main.innerHTML=`<section class="bk private-book fade">
-     <div class="bk-line"><div class="eyebrow">${tab==='earned'?'Private · Earned back':'Private · Virtual only'}</div>${button('lock','Lock','','btn outline')}</div>
-     <h1>Quiet savings.</h1>
-     <div class="bk-line bk-stat"><div><strong class="bk-num">${fmt(total)}</strong><small>${breakdown}</small></div>${tab==='earned'?button('logUse','+ Log use','','btn'):button('purchase','+ Purchase','','btn')}</div>
-     <div class="bk-tabs">${[['wishes','Wishlist'],['receipts','Purchases'],['earned','Earned back']].map(([key,label])=>
+   main.innerHTML=`<section class="bk private-book qs-page fade">
+     ${quietHeader(total,discounts,back,fromOrders)}
+     <div class="bk-tabs">${[['wishes','Wishlist'],['receipts','Purchases']].map(([key,label])=>
        `<button data-book="${key}" class="${tab===key?'current':''}" aria-pressed="${tab===key}">${label}</button>`).join('')}</div>
-     ${pool<0?`<p>${fmt(-pool)} left to cover on purchases. New savings go here first.</p>`:''}
-     ${tab==='earned'?earned.page(notice):tab==='wishes'?`
-       ${pending.length?pending.map(wishCard).join(''):`<div class="bk-hero bk-empty"><h2>What’s on your mind?</h2><p>Give your next great deal a destination.</p>${ascent()}</div>`}
-       ${pool>0?`<p class="bk-free">${fmt(pool)} available for another wish</p>`:''}
-       ${button('wish','+ Add wish','','btn outline bk-wide')}
-       <p>Discounts and value from use fill your wishlist from the top down. Progress is virtual. Check your actual balance before buying.</p>
-       ${claimed.length?button('receipts','View purchased wishes · '+claimed.length+' →','','bk-wide'):''}
-       `:`${claimed.length?'<h2>Purchased wishes</h2>'+claimed.map(w=>boughtCard(w,w===receiving)).join(''):''}
+     ${tab==='wishes'?`
+       ${receiving?`<button class="qs-next" data-book="receipts">
+          <span><small>Covering a purchase first</small><b>${esc(receiving.name)}</b></span>
+          <b>${fmt(receiving.left)} to go →</b></button>`:''}
+       ${pending.length?wishCard(pending[0],0):`<div class="bk-hero bk-empty"><h2>What’s on your wishlist?</h2><p>Give your discounts and everyday savings a destination.</p>${ascent()}</div>`}
+       ${pool>0?`<p class="bk-free">${fmt(pool)} available for a new wish</p>`:''}
+       ${button('wish','＋ Add wish','','qs-add')}
+       ${pending.slice(1).map((w,i)=>wishCard(w,i+1)).join('')}
+       <small class="qs-note">${pending.length>1?'Wishes fill in order. ':''}Wishlist progress is virtual. Your real savings stay separate.</small>
+       `:`${pool<0?`<p>${fmt(-pool)} left to cover on purchases. New savings go here first.</p>`:''}
+          ${claimed.length?'<h2>Purchased wishes</h2>'+claimed.map(w=>boughtCard(w,w===receiving)).join(''):''}
           ${history(otherWins,receipt)||(!claimed.length?'<p>Use + Purchase to record a new discount or compare an existing ledger entry.</p>':'')}`}
-     ${button('pin','Change PIN')}
+     ${button('pin','Change PIN','','qs-pin')}
    </section>`;
  }
  function handle(e){
@@ -414,7 +688,8 @@ window.bindMoneyBooks = function(ctx,reserve){
    if(!el)return;
    const {book:op,id}=el.dataset;
    if(reserve&&!unlocked){
-     if(op==='earned')requestPin(false,'earned');
+     if(op==='quiet')requestPin();
+     if(op==='reserveGoal')setGoal();
      if(op==='deposit'||op==='withdraw')fundEntry(op==='withdraw');
      if(op==='removeFund'){
        const r=funds().find(x=>x.id===id);
@@ -430,7 +705,8 @@ window.bindMoneyBooks = function(ctx,reserve){
    switch(op){
      case 'lock':lock();break;
      case 'pin':requestPin(true);break;
-     case 'wishes':case 'receipts':case 'earned':draw(op);break;
+     case 'wishes':case 'receipts':draw(op);scrollTo(0,0);break;
+     case 'addCollection':case 'editCollection':case 'addPurchase':case 'editPurchase':
      case 'addCost':case 'editCost':case 'addItem':case 'editItem':case 'logUse':case 'editUse':case 'repeatUse':earned.handle(op,id);break;
      case 'wish':goalEditor();break;
      case 'editWish':goalEditor(goal);break;
@@ -453,9 +729,9 @@ window.bindMoneyBooks = function(ctx,reserve){
  on(main,'click',handle);
  if(reserve){
    reservePage();
-   if(ctx.openWishlist){
+   if(ctx.openWishlist||ctx.openEarned){
      window.history.replaceState(null,'','#/money/reserve');
-     requestPin();
+     requestPin(false,ctx.openEarned?'earned':'wishes');
    }
  }else bindEntrance();
 };

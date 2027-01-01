@@ -68,7 +68,7 @@ async function lookup(query){
   const items=(await res.json()).features.map(({properties:p,geometry:g})=>{
     const name=p.name||p.street||p.city;
     const area=[...new Set([p.locality,p.district,p.city,p.state,p.country].filter(x=>x&&x!==name))];
-    return {name,country:p.country,area:area.slice(0,2).join(', '),address:[...new Set([p.housenumber,p.street,...area].filter(x=>x&&x!==name))].join(', '),pin:[g.coordinates[1],g.coordinates[0]]};
+    return {name,city:p.city,district:p.locality||p.district,country:p.country,area:area.slice(0,2).join(', '),address:[...new Set([p.housenumber,p.street,...area].filter(x=>x&&x!==name))].join(', '),pin:[g.coordinates[1],g.coordinates[0]]};
   }).filter(x=>x.name&&pinOK(x.pin));
   if(searchCache.size>=40)searchCache.delete(searchCache.keys().next().value);
   searchCache.set(query,items);
