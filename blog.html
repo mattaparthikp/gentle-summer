@@ -57,6 +57,11 @@ footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
 .body h2{font-size:20px;line-height:1.15;color:var(--dark);margin:9px 0}
 .ticket code{overflow-wrap:anywhere;min-width:0}
 .ticket button{flex-shrink:0}
+
+.expiry{display:inline-block;font-weight:600;color:var(--sun);margin-left:10px}
+.expired .expiry{color:var(--ink)}
+.story.expired{order:1}
+article[hidden],.ticket[hidden]{display:none}
 </style>
 <script>try{if(localStorage.getItem('marginalia.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script></head><body><header class="mast">
   <a href="./#/travel" aria-label="Gentle Summer home">
@@ -67,7 +72,56 @@ footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
     <a href="blog.html" aria-current="page">Blog</a><a href="seats.html" >Spare Seats</a><a href="vouchers.html" >Vouchers</a></nav><main>
 <h1>Offers &amp; guides</h1>
     <nav class="topics" aria-label="Offer categories"><a href="blog.html" aria-current="page">All</a><a href="offers-bus.html" >Bus tickets</a><a href="offers-hotels.html" >Hotels</a><a href="offers-movies.html" >Movies</a><a href="offers-dining.html" >Dining</a><a href="offers-activities.html" >Activities</a></nav>
-    <div class="stories"><a class="story" href="blog-zingbus.html"><svg class="landscape" viewBox="0 0 640 214" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <div class="stories"><a class="story" href="blog-ixigo-newyear.html"><svg class="landscape" viewBox="0 0 680 254" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="hs-dawn" x2="0" y2="1">
+   <stop stop-color="#e99372"/><stop offset=".63" stop-color="#ffe1a3"/><stop offset="1" stop-color="#fbbe80"/>
+  </linearGradient>
+  <linearGradient id="hs-water" x2="0" y2="1">
+   <stop stop-color="#ffc697"/><stop offset=".48" stop-color="#d79d86"/><stop offset="1" stop-color="#659698"/>
+  </linearGradient>
+  <linearGradient id="hs-gold">
+   <stop stop-color="#f1ae62"/><stop offset=".34" stop-color="#ffe2a5"/><stop offset=".95" stop-color="#c87c46"/>
+  </linearGradient>
+  <path id="hs-palm" d="M0 0Q2-16 29-21Q12-24 4-14Q23-45 44-28Q16-55-2-16Q1-49-26-45Q-7-36-7-15Q-36-48-47-10Q-32-28-13-10Q-41-15-36 24Q-23-4-9-3Q-27 28-14 46Q-10 19-2 5Q6 26 31 30Q21 6 4 1Q33-6 49 13Q38-19 0 0"/>
+  <g id="hs-post"><rect width="10" height="76"/><path d="M-2 11H12V18H-2ZM-3 60H13V68H-3Z"/><circle cx="5" cy="36" r="8"/></g>
+ </defs>
+ <rect width="680" height="160" fill="url(#hs-dawn)"/>
+ <circle cx="430" cy="98" r="49" fill="#ffdf94" opacity=".65"/><circle cx="430" cy="98" r="32" fill="#fff3bd"/>
+ <path fill="#ffe2b0" d="M172 85q32-3 48-12t35-2q21 11 79 12zm274-27q35-4 43-10t41-1l40 10Z"/>
+ <path fill="#d1876a" d="M0 159V72L161 90L205 112L269 96Q290 89 324 112L408 141L529 99L680 99V159Z"/>
+ <path fill="#956763" d="M0 160V95Q110 143 210 127T365 139L429 151L493 129L599 101L680 133V160Z"/>
+ <rect y="151" width="680" height="103" fill="url(#hs-water)"/>
+ <path stroke="#ffda97" stroke-width="3" d="M398 153h61m-50 5h43m-30 6h22m-45 6h55m-47 6h25m-18 7h40m-62 10h53m-33 11h25m-21 8h40"/>
+ <path fill="#3c5055" d="M0 190V91L92 89Q190 103 214 123L320 156L31 164zm680-85L595 112Q530 128 481 163L680 157Z"/>
+ <g stroke="#554041" stroke-width="2.5" fill="none" stroke-linecap="round">
+  <path d="M323 76q8-1 12 6q1-7 10-9m-52-13q6 0 8 4q3-6 10-7m40 2q4-1 7 3q3-4 7-4"/>
+ </g>
+ <g fill="#263e40">
+  <path d="M500 177Q532 124 595 78Q539 125 516 180ZM595 174Q617 138 602 90Q630 143 609 183Z"/>
+  <use href="#hs-palm" transform="translate(593 81) scale(1.35)"/><use href="#hs-palm" transform="translate(603 100) scale(.9)"/>
+  <path d="M329 172q23 6 57 0l-8 7h-42zm21-3l13-23v23z"/>
+  <rect y="185" width="680" height="7"/><rect y="193" width="680" height="3"/>
+  <use href="#hs-post" x="222" y="195"/><use href="#hs-post" x="290" y="195"/><use href="#hs-post" x="358" y="195"/><use href="#hs-post" x="426" y="195"/><use href="#hs-post" x="494" y="195"/>
+ </g>
+ <path fill="#483139" d="M0 0H680V254H571V140C571-35 177-35 177 140V254H0Z"/>
+ <path fill="#252b35" d="M0 0H316Q164 39 166 142V254H0ZM445 0H680V254H585V135Q582 36 445 0Z"/>
+ <path fill="#934435" d="M0 0H198Q196 82 127 153L173 254H0ZM680 0H548Q558 86 607 144L564 254H680Z"/>
+ <path fill="#bf5940" d="M18 0H168Q149 120 104 164L143 254H50ZM581 0Q591 81 627 147L598 254H642L649 0Z"/>
+ <path fill="#763736" d="M70 0H130Q119 105 79 164Z"/>
+ <path fill="#252834" d="M0 184Q95 171 203 220L302 254H0Z"/>
+ <path fill="#ffc785" d="M0 193Q89 182 202 223L287 254H0Z"/>
+ <path fill="#ffebbf" d="M17 194Q27 166 60 170L133 192L155 223Q70 195 17 194Z"/>
+ <path fill="#4d6660" d="M0 222Q81 209 247 254H0Z"/>
+ <path fill="#202932" d="M443 222h219v32H443zM458 216h192v6H458z"/>
+ <path fill="url(#hs-gold)" d="M504 211l18-7v-56h6v56l18 7v4h-42Z"/>
+ <path fill="#f1aa5d" d="M496 95h58l19 58q-51 12-96 0Z"/><path fill="#ffdb8b" d="M507 96h35l9 60h-55Z"/>
+ <ellipse cx="525" cy="153" rx="48" ry="5" fill="#ffedac"/>
+ <g fill="#f5c487"><path d="M576 192h29v13q0 11-14 11t-15-11Z"/><path d="M604 196q16-3 6 9l-7 3" fill="none" stroke="#f5c487" stroke-width="3"/></g>
+</svg>
+
+    <div class="copy"><div class="labels"><b>Offer</b> · Travel · Hotels<time class="expiry" datetime="2027-01-03">Ends 3 Jan 2027</time></div><h2>Staying a little longer? Save 85% on ixigo hotels, up to ₹600</h2>
+    <p>Use NEWYEAR on eligible long stays booked with Pay Now. The Room 2027 sale ends on 3 January.</p><div class="byline"><span>Read post →</span><time datetime="2027-01-02">2 Jan 2027</time></div></div></a><a class="story" href="blog-zingbus.html"><svg class="landscape" viewBox="0 0 640 214" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <rect width="640" height="214" fill="#ffefd7"/>
   <circle cx="441" cy="95" r="73" fill="#f38b4a"/>
   <path d="M342 62h57m-31 7h52m62 19h88m-63-6h80M63 65h101m-54-7h90" fill="none" stroke="#fff8e8" stroke-width="4"/>
@@ -102,10 +156,29 @@ footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
     <p>Sign up on zingbus, a bus booking app, with our referral code. You get a 30% discount coupon, and we get one too.</p><div class="byline"><span>Read post →</span><time datetime="2026-12-24">24 Dec 2026</time></div></div></a></div>
 </main>
 <script>
+// Expiry follows the booking service’s India calendar, including cached offline copies.
+const todayInIndia=()=>new Date(Date.now()+19800000).toISOString().slice(0,10)
+function refreshOffers(){
+  for(const date of document.querySelectorAll('.expiry')){
+    if(todayInIndia()<=date.dateTime)continue
+    date.textContent=date.textContent.replace(/^Ends /,'Expired · ')
+    const container=date.closest('article,.story')
+    container.classList.add('expired')
+    if(container.closest('.stories')&&container.matches('article'))container.hidden=true
+    const ticket=container.querySelector('.ticket')
+    if(ticket)ticket.hidden=true
+  }
+}
+refreshOffers()
+addEventListener('pageshow',refreshOffers)
+document.addEventListener('visibilitychange',refreshOffers)
+if(document.querySelector('.expiry'))setInterval(refreshOffers,30000)
 for(const button of document.querySelectorAll('.ticket button')){
   button.hidden=false
   const code=button.closest('.ticket').querySelector('code')
   button.onclick=async()=>{
+    refreshOffers()
+    if(button.closest('.ticket').hidden)return
     try{await navigator.clipboard.writeText(code.textContent);button.textContent='Copied'}
     catch{getSelection().selectAllChildren(code);button.textContent='Select & copy'}
     setTimeout(()=>button.textContent='Copy code',2400)

@@ -25,6 +25,7 @@ function notebook(data){
          !Number.isInteger(x.screenRating)||x.screenRating<1||x.screenRating>5)throw Error('Invalid screen review');
     }else if(x.screen!=null||x.screenRating!=null)throw Error('Unexpected screen review');
   }
+  window.travelCosts.validateRoutes(data.trips);
   window.shortlists.validate(data);
   window.daily.validate(data);
   window.voucherWallet.validate(data.offerWallet);

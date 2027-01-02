@@ -57,6 +57,11 @@ footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
 .body h2{font-size:20px;line-height:1.15;color:var(--dark);margin:9px 0}
 .ticket code{overflow-wrap:anywhere;min-width:0}
 .ticket button{flex-shrink:0}
+
+.expiry{display:inline-block;font-weight:600;color:var(--sun);margin-left:10px}
+.expired .expiry{color:var(--ink)}
+.story.expired{order:1}
+article[hidden],.ticket[hidden]{display:none}
 </style>
 <script>try{if(localStorage.getItem('marginalia.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script></head><body><header class="mast">
   <a href="./#/travel" aria-label="Gentle Summer home">
@@ -70,10 +75,29 @@ footer{justify-content:flex-start;gap:15px;flex-wrap:wrap;margin:4px 0 -10px}
     <div class="stories"><section class="no-posts"><h2>No offers here yet</h2><p>New posts in this category will appear here.</p><a href="blog.html">Browse all offers →</a></section></div>
 </main>
 <script>
+// Expiry follows the booking service’s India calendar, including cached offline copies.
+const todayInIndia=()=>new Date(Date.now()+19800000).toISOString().slice(0,10)
+function refreshOffers(){
+  for(const date of document.querySelectorAll('.expiry')){
+    if(todayInIndia()<=date.dateTime)continue
+    date.textContent=date.textContent.replace(/^Ends /,'Expired · ')
+    const container=date.closest('article,.story')
+    container.classList.add('expired')
+    if(container.closest('.stories')&&container.matches('article'))container.hidden=true
+    const ticket=container.querySelector('.ticket')
+    if(ticket)ticket.hidden=true
+  }
+}
+refreshOffers()
+addEventListener('pageshow',refreshOffers)
+document.addEventListener('visibilitychange',refreshOffers)
+if(document.querySelector('.expiry'))setInterval(refreshOffers,30000)
 for(const button of document.querySelectorAll('.ticket button')){
   button.hidden=false
   const code=button.closest('.ticket').querySelector('code')
   button.onclick=async()=>{
+    refreshOffers()
+    if(button.closest('.ticket').hidden)return
     try{await navigator.clipboard.writeText(code.textContent);button.textContent='Copied'}
     catch{getSelection().selectAllChildren(code);button.textContent='Select & copy'}
     setTimeout(()=>button.textContent='Copy code',2400)

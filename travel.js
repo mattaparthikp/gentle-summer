@@ -56,6 +56,50 @@ const quickActions=()=>`<div class="tr-shortcuts" role="group" aria-label="Add t
     return `<button data-add-stop="${k}" aria-label="Add ${label.toLowerCase()}">${sketch(k)}<span>${icon('plus')}${label}</span></button>`;
   }).join('')}</div>`;
 
+// Small destination prints. The generic landscapes also work with custom place names.
+function cityPrint(place){
+  const name=key(place).split(',')[0].trim();
+  const motif=/allepp?e?y|alappuzha|kumarakom|srinagar|venice|backwater/.test(name)?'lagoon':
+    /kozhikode|calicut|kannur|puri|goa|kovalam|cochin|kochi|mumbai|mangalor|chennai|vizag|beach/.test(name)?'coast':
+    /mysore|mysuru|udaipur|jaipur|jodhpur|agra|palace/.test(name)?'palace':
+    /^(hyd|hyderabad|secunderabad)\b/.test(name)?'arches':
+    /hills|munnar|ooty|manali|darjeeling|shimla|ladakh|leh|coorg|wayanad/.test(name)?'hills':'town';
+  const tower=x=>`<g transform="translate(${x} 0)"><path fill="#c17450" d="M-4 53V22H4V53Z"/><path fill="#f4b374" d="M-3 52V22H1V52Z"/>
+    <path fill="#974b3c" d="M-5 17Q-6 12 0 9Q6 12 5 17ZM-5 21H5V24H-5ZM-5 29H5V31H-5ZM-5 37H5V39H-5Z"/>
+    <path stroke="#914836" stroke-width="1.5" d="M0 7v4M-3 18v3m3-3v3m3-3v3"/></g>`;
+  const palm=`<path fill="#305952" d="M18 54Q24 38 15 23L17 22Q27 37 23 54ZM16 22Q3 21 2 33Q7 26 16 25Q6 30 12 39Q11 32 17 26Q24 19 32 27Q30 17 19 21Q22 13 29 13Q20 9 16 20Q13 11 4 15Q12 16 14 21Q3 15 1 23Q8 20 16 22Z"/>`;
+  const pictures={
+    lagoon:`${palm}<path fill="#679985" d="M3 49q14-17 29-6t47-1l-4 11H3Z"/>
+      <path fill="#82b2af" d="M1 50H82L69 58H12Z"/><path fill="#ffd492" d="M24 49V36q4-9 12-9h15q10 0 13 10v12Z"/>
+      <path fill="#ab5733" d="M22 38q3-13 15-13h15q10 0 14 13Z"/>
+      <path fill="#2b4d48" d="M28 40h8v6h-8zm11 0h8v6h-8zm11 0h9v6h-9zM13 43q11 6 52 4l13-8-7 10-11 4H29Q17 52 13 43Z"/>
+      <path stroke="#fff2b8" stroke-width="1.4" d="M14 54h10m10 2h13m14-2h9"/>`,
+    coast:`<path fill="#7cb5ba" d="M3 41H79V52L65 57H13Z"/><path fill="#fff5d0" d="M10 39l13-16v16Zm15 0V19l8 20Z"/>
+      <path fill="#345654" d="M9 41h25l-5 4H13Z"/><path fill="#fff2c8" d="M54 16h8l4 34H49Z"/>
+      <path fill="#cf593e" d="M52 13l6-6 6 6Zm0 6h12v4H52zm1 9h10l1 6H52zm-2 13h14v6H50Z"/>
+      <path stroke="#375559" stroke-width="2" d="M54 15v3m4-3v3m4-3v3"/>
+      <path fill="#345654" d="M22 55q28-16 52-8l7 9Z"/><path stroke="#fff4cc" stroke-width="1.8" d="M6 49h12m0 3h7m8-6h7"/>`,
+    palace:`<path fill="#d18758" d="M5 54V37H78V54ZM16 38V25H26V38ZM57 38V25H67V38ZM31 41V23H52V41Z"/>
+      <path fill="#ae4f3d" d="M31 19Q29 12 41 6Q54 12 52 19ZM15 26Q14 21 21 17Q28 21 27 26ZM56 26Q55 21 62 17Q69 21 68 26Z"/>
+      <path fill="#ffcf86" d="M30 21h23v4H30ZM4 35h75v4H4Zm25-2q13-17 25 0v20H29ZM15 27h12v8H15ZM56 27h12v8H56Z"/>
+      <path fill="#694241" d="M35 53V38q6-10 13 0v15Z${[8,17,24,55,62,70].map(x=>`M${x} 51v-8q2-5 5 0v8Z`).join('')}"/><path fill="#497266" d="M1 55l4-5h73l4 5Z"/>`,
+    arches:`<path fill="#ac6b4a" d="M21 53V28H62V53H53Q53 39 41 35Q30 39 30 53Z"/>
+      <path fill="#ffc989" d="M21 51V25H59V51H55Q55 35 41 32Q26 36 26 51Z"/>
+      <path fill="#965545" d="M24 24h34v3H24Zm5 7v-3h4v3zm8 0v-3h8v3zm12 0v-3h4v3Z"/>
+      ${tower(21)}${tower(61)}
+      <path fill="#365951" d="M1 55q2-13 7-7 6-18 11 4h44q4-20 11-8 6-4 8 11Z"/>`,
+    hills:`<path fill="#7b9b9f" d="M1 52L34 9L65 52Z"/><path fill="#f9eee0" d="M22 25L34 9L46 25L36 20L32 24L30 20Z"/>
+      <path fill="#426b64" d="M4 53L24 33L36 40L53 19L81 54Z"/><path fill="#df915c" d="M6 55Q20 42 44 48T78 55Z"/>`,
+    town:`<path fill="#6d9686" d="M0 54Q14 31 35 43T81 54Z"/><path fill="#285653" d="M49 53V18H61V53ZM65 53V31H73V53Z"/>
+      <path fill="#efac6f" d="M15 53V30H30V53ZM33 53V38H52V53Z"/><path fill="#bc6044" d="M11 31l11-12 12 12ZM29 39l13-9 13 9Z"/>
+      <path stroke="#fff1bd" stroke-width="3" d="M53 24v3m4-3v3m-4 5v3m4-3v3M69 37v5M20 35v4m5-4v4m13 4v4m8-4v4"/>
+      <path fill="#386155" d="M3 55q5-15 13-7l9 4h55v3Z"/>`
+  };
+  return `<svg aria-hidden="true" class="tr-print-city" viewBox="0 0 84 61" stroke="none">
+    <circle cx="42" cy="34" r="28" fill="#ffe5b4"/><circle cx="${motif==='coast'?32:53}" cy="24" r="12" fill="#fa9960"/>
+    <path stroke="#635549" stroke-width="1.6" d="M26 12q4 0 6 3q1-4 6-4M15 6q3 0 4 2q2-3 5-3"/>
+    ${pictures[motif]}</svg>`;
+}
 const topics=[{"href":"offers-bus.html","question":"Travelling by bus?","icon":"ride","label":"Bus tickets","link":"Bus offers","tags":["bus","bus ticket","bus tickets"]},{"href":"offers-hotels.html","question":"Staying at a hotel?","icon":"hotel","label":"Hotels","link":"Stay offers","tags":["hotels","hotel","stay","stays"]},{"href":"offers-movies.html","question":"Seeing a movie?","icon":"movie","label":"Movies","link":"Movie offers","tags":["movies","movie","movie tickets","cinema"]},{"href":"offers-dining.html","question":"Dining out?","icon":"food","label":"Dining","link":"Dining offers","tags":["food","dining","dining out","restaurants"]},{"href":"offers-activities.html","question":"Planning an activity?","icon":"activity","label":"Activities","link":"Activity offers","tags":["activities","activity","experiences"]}];
 let selectedTopic=0;
 function travelTip(){
@@ -72,6 +116,16 @@ const text=val=>String(val||'').trim();
 const key=val=>text(val).toLowerCase();
 const daysOf=t=>Math.min(366,Math.max(1,Math.trunc(t.days)||1));
 const tripName=t=>t.place||t.name;
+function cityAt(t,day){
+  if(!t.cityStops||!day)return;
+  for(const s of t.cityStops){
+    if(day<=s.days)return s.place;
+    day-=s.days;
+  }
+}
+const routeTitle=t=>t.cityStops&&t.title||tripName(t);
+const multiLabel=t=>'Multi-city · '+t.cityStops.length+' stops';
+let focusCity;
 const tripLink=t=>'#/travel/'+encodeURIComponent(t.id);
 const kindOf=p=>Object.hasOwn(kinds,p.kind)?p.kind:'activity';
 const dateAt=(trip,n)=>{
@@ -84,7 +138,7 @@ const pretty=(iso,year=false,weekday=false)=>new Date(iso+'T12:00').toLocaleDate
 const span=t=>!t.due?'Dates open':(daysOf(t)>1?pretty(t.due)+' – ':'')+pretty(dateAt(t,daysOf(t)),true);
 const duration=t=>daysOf(t)+(daysOf(t)===1?' day':' days');
 const join=parts=>parts.filter(Boolean).join(' · ');
-const dayName=(t,n)=>n?join(['Day '+n,t.due&&pretty(dateAt(t,n))]):'Unscheduled';
+const dayName=(t,n)=>n?join(['Day '+n,cityAt(t,n),t.due&&pretty(dateAt(t,n))]):'Unscheduled';
 const option=(v,label,sel,esc)=>`<option value="${esc(v)}" ${String(v)===String(sel)?'selected':''}>${esc(label)}</option>`;
 
 // Coordinates stay on-device unless the user explicitly searches or requests a route.
@@ -142,6 +196,10 @@ window.travelWeek=function(db,start,end,esc){
 window.mountTravel=function(ctx,id,tab){
   const {main,db,uid,esc,cash,today,fromIso,addTxn,removeTxn,accOpts,accById,save,render,toast,spines}=ctx;
   const trip=db.trips.find(t=>encodeURIComponent(t.id)===id);
+  const route=trip?travelCosts.route(trip):[];
+  if(focusCity?.trip!==trip?.id||tab!=='plan')focusCity=null;
+  const selected=route[focusCity?.index];
+  const inCity=p=>!selected||p.day>=selected.start&&p.day<=selected.end;
   const all=db.plans||[];
   const forTrip=t=>all.filter(p=>p.parent===t.id);
   const plans=trip?forTrip(trip):[];
@@ -169,6 +227,8 @@ window.mountTravel=function(ctx,id,tab){
     estimated:list.reduce((s,p)=>s+(!isPaid(p)?cents(p.amount):0),0)/100
   });
   const photos=window.travelPhotos;
+  const locationFor=day=>cityAt(trip,+day)||(route.length?trip.country||'':tripName(trip));
+  const stopLocation=pt=>locationFor(pt.plan.kind==='hotel'?pt.plan.day:pt.day);
   const journal=id==='journal';
   const memories=t=>t.journal||[];
   const thumbnail=src=>`<img alt="Travel photo" loading="lazy" data-photo="${esc(src)}">`;
@@ -232,8 +292,8 @@ window.mountTravel=function(ctx,id,tab){
     return `<a class="tr-ticket" href="${tripLink(t)}/plan">
       ${print(t)}
       <span class="portraits" aria-label="${esc(friends.join(', '))}">${names}</span>
-      <span class="location">${esc(t.country||tripName(t))}<small>${esc(t.country?tripName(t):duration(t))}</small></span>
-      <span class="caption">${esc(t.title||tripName(t))}<small>${esc(span(t))}</small></span>
+      <span class="location">${t.cityStops?`<b class="tr-badge">${multiLabel(t)}</b>`:`${esc(t.country||tripName(t))}<small>${esc(t.country?tripName(t):duration(t))}</small>`}</span>
+      <span class="caption">${esc(t.title||(t.cityStops?t.cityStops.map(c=>c.place).join(' → '):tripName(t)))}<small>${t.cityStops&&t.title?esc(t.cityStops.map(c=>c.place).join(' → '))+'<br>':''}${esc(span(t))}</small></span>
       <span class="view">View</span></a>`;
   }
   function home(){
@@ -253,7 +313,7 @@ window.mountTravel=function(ctx,id,tab){
       <div class="tools">${create}<nav class="tr-filters" aria-label="Browse trips">${tabs.map(([path,label])=>
         `<a href="#/travel/${path}" ${path===id?'aria-current="page"':''}>${label}</a>`).join('')}</nav></div>
       <div class="catalogue">${items.map((t,i)=>{
-        const inner=`${print(t)}<span>${esc(tripName(t))}<small>${esc(join([t.country,id==='ideas'?duration(t):span(t)]))}</small></span>${icon('next')}`;
+        const inner=`${print(t)}<span>${esc(routeTitle(t))}<small>${esc(join([t.cityStops?multiLabel(t):t.country,id==='ideas'?duration(t):span(t)]))}</small></span>${icon('next')}`;
         return id==='ideas'?`<button data-idea="${i}">${inner}</button>`:`<a href="${tripLink(t)}/plan">${inner}</a>`;
       }).join('')||`<p>${id==='saved'?'Tap the heart in a trip to save it here.':id==='past'?'Your completed trips will appear here.':'Add your first destination or pick a trip from Ideas.'}</p>`}</div>`;
   }
@@ -262,20 +322,27 @@ window.mountTravel=function(ctx,id,tab){
     return spread('coast','Travel<br>companions',names.length)+`<div class="stories">
       ${names.map(name=>{
         const shared=allTrips.filter(t=>people(t).includes(name));
-        return `<article><h2><button class="friend" data-portrait="${esc(name)}" aria-label="Choose photo for ${esc(name)}">${face(name)}${esc(name)}</button></h2><p>${esc(shared.map(tripName).join(' · '))}</p>
+        return `<article><h2><button class="friend" data-portrait="${esc(name)}" aria-label="Choose photo for ${esc(name)}">${face(name)}${esc(name)}</button></h2><p>${esc(shared.map(t=>t.cityStops?t.cityStops.filter(c=>c.friends.includes(name)).map(c=>c.place).join(' → '):tripName(t)).join(' · '))}</p>
           <div class="prints">${shared.map(t=>`<a class="print" aria-label="${esc(tripName(t))}" href="${tripLink(t)}/plan">${print(t)}</a>`).join('')}</div></article>`;
       }).join('')||`<article><h2>Friends</h2><p>Add the people travelling with you to see your shared trips here.</p></article>`}
       ${allTrips.length?`<button class="action" data-companions>${icon('plus')} Add friends</button>`:create}</div>`;
   }
   function friendEditor(){
     const form=show('Travel companions',select('Trip','destination',allTrips.map(t=>opt(t.id,join([tripName(t),span(t)]),'')).join(''))+
-      input('Names, separated by commas','companions','','text','maxlength="240" placeholder="Maya, Leo"'),'Save friends');
+      input('Names, separated by commas','companions','','text','maxlength="240" placeholder="Maya, Leo"')+'<a data-route-friends class="action" hidden>Choose friends by city →</a>','Save friends');
     const current=()=>allTrips.find(t=>t.id===form.elements.destination.value);
-    form.elements.destination.onchange=()=>form.elements.companions.value=current().companions||'';
+    form.elements.destination.onchange=()=>{
+      const t=current(),multi=!!t.cityStops;
+      form.elements.companions.value=t.companions||'';
+      form.elements.companions.parentElement.hidden=form.querySelector('footer').hidden=multi;
+      const link=form.querySelector('[data-route-friends]');
+      link.hidden=!multi;link.href=tripLink(t)+'/friends';
+    };
     form.elements.destination.onchange();
     form.onsubmit=e=>{
       e.preventDefault();
       const t=current();
+      if(t.cityStops)return;
       const issue=rosterError(t,people({companions:form.elements.companions.value}));
       if(issue)return error(issue);
       commit(()=>db.trips=db.trips.map(x=>x===t?{...x,companions:form.elements.companions.value.trim()}:x));
@@ -306,16 +373,18 @@ window.mountTravel=function(ctx,id,tab){
       if(missing)return 'Edit '+p.name+' before removing '+missing+' from this trip.';
     }
   }
-  function changeFriends(names){
+  function changeFriends(names,joining){
     const errorText=rosterError(trip,names);
     if(errorText)return error(errorText);
-    return commit(()=>db.trips=db.trips.map(t=>t===trip?{...trip,companions:names.join(', ')}:t));
+    const cityStops=trip.cityStops?.map((s,i)=>({...s,friends:names.filter(n=>s.friends.includes(n)||joining?.has(i)&&n===names.at(-1))}));
+    return commit(()=>db.trips=db.trips.map(t=>t===trip?{...trip,cityStops,companions:names.join(', ')}:t));
   }
   function addFriend(){
     const others=[...new Set(allTrips.flatMap(people))].filter(name=>!group.includes(name));
     const form=show('Add friend',input('Name','friend','','text','maxlength="60" required autofocus placeholder="Friend’s name"')+
       (others.length?`<div class="chips">${others.map(name=>`<button type="button" data-pick="${esc(name)}">${esc(name)}</button>`).join('')}</div>`:'')+
-      '<small>Expenses shared with everyone will be recalculated for the new group.</small>','Add to trip');
+      (route.length?`<fieldset><legend>Joining you in</legend><div class="chips">${route.map((s,i)=>`<label><input type="checkbox" name="joining" value="${i}"><span>${esc(s.place)} · Day ${s.start}</span></label>`).join('')}</div></fieldset>`:'')+
+      '<small>Shared expenses will be recalculated for the days together.</small>','Add to trip');
     form.onclick=e=>{
       const choice=e.target.closest('[data-pick]');
       if(choice)form.elements.friend.value=choice.dataset.pick;
@@ -324,7 +393,9 @@ window.mountTravel=function(ctx,id,tab){
       e.preventDefault();
       const name=text(form.elements.friend.value);
       if(!name||name.includes(','))return error('Enter one name without commas.');
-      if(changeFriends([...group.slice(1),name]))toast('Friend added');
+      const joining=new Set(new FormData(form).getAll('joining').map(Number));
+      if(route.length&&!joining.size)return error('Choose at least one city.');
+      if(changeFriends([...group.slice(1),name],joining))toast('Friend added');
     };
   }
   function removeFriend(name){
@@ -333,17 +404,18 @@ window.mountTravel=function(ctx,id,tab){
     form.onsubmit=e=>{e.preventDefault();changeFriends(names)};
   }
   function tripFriends(){
+    const itinerary=name=>route.filter(s=>s.friends.includes(name)).map(s=>s.place).join(' · ');
     return `<section class="crew"><header><h2>Travellers · ${group.length}</h2>
       <button data-add-friend>${icon('plus')}Add friend</button></header>
       ${group.map(name=>`<div class="member">
-        ${name?`<button data-portrait="${esc(name)}">${face(name)}<span>${esc(name)}<small>${portraitOf(name)?'Change':'Add'} photo</small></span></button>
+        ${name?`<button data-portrait="${esc(name)}">${face(name)}<span>${esc(name)}<small>${route.length?esc(itinerary(name)):((portraitOf(name)?'Change':'Add')+' photo')}</small></span></button>
           <button data-remove-friend="${esc(name)}" aria-label="Remove ${esc(name)}">${icon('close')}</button>`:
           '<span><i>Y</i>You</span>'}</div>`).join('')}
-      <p>“Everyone” splits update when the group changes. Custom splits stay fixed.</p>
+      ${route.length?'<button class="tr-edit-party" data-trip>Edit cities & companions →</button><p>Shared costs follow the people there on the start day. Unscheduled costs are yours. Custom splits stay fixed.</p>':'<p>“Everyone” splits update when the group changes. Custom splits stay fixed.</p>'}
       <a class="action" href="${tripLink(trip)}/costs">View trip costs ${icon('next')}</a></section>`;
   }
   function costs(){
-    const {total,estimated,rows,transfers}=travelCosts.calculate(plans,group);
+    const {total,estimated,rows,transfers}=travelCosts.calculate(plans,group,route);
     const me=rows[0];
     const money=n=>fmt(n/100);
     const entries=plans.filter(p=>p.amount).sort((a,b)=>(a.day||999)-(b.day||999));
@@ -382,7 +454,7 @@ window.mountTravel=function(ctx,id,tab){
     const when=event?event.label:join([day,[p.time,p.endTime].filter(Boolean).join(' – ')]);
     const route=k==='ride'&&!event?p.venue+' → '+p.to:'';
     const boarding=k==='ride'&&!end&&p.boarding?join([transportModes[p.transportMode]?.boarding,p.boarding]):'';
-    const detail=join([when,tag,k==='ride'?(event?rideLabel(p):''):p.venue,boarding,p.seat,p.vehicle,p.ref,p.address,p.notes]);
+    const detail=join([when,!event&&cityAt(trip,p.day),tag,k==='ride'?(event?rideLabel(p):''):p.venue,boarding,p.seat,p.vehicle,p.ref,p.address,p.notes]);
     return `<div class="tr-row ${p.done?'tr-done':''}" data-tone="${k}">
       <button data-edit="${esc(p.id)}">${event?`<span class="tr-time-label">${esc(event.time)||'—'}</span>`:badge(k)}
       <span class="tr-info"><strong>${esc(title)}${localDocs.ids(p).length?localDocs.clip:''}</strong><small>${esc(detail)}</small>${route?`<small>${esc(route)}</small>`:''}</span>
@@ -391,7 +463,7 @@ window.mountTravel=function(ctx,id,tab){
     </div>`;
   }
   function panel(kind,title,button){
-    const list=plans.filter(p=>kind==='place'?!['hotel','ride','expense'].includes(p.kind):p.kind===kind)
+    const list=plans.filter(inCity).filter(p=>kind==='place'?!['hotel','ride','expense'].includes(p.kind):p.kind===kind)
       .sort((a,b)=>(a.day||Infinity)-(b.day||Infinity)||(a.time||'24:00').localeCompare(b.time||'24:00'));
     const hint={hotel:'Hotels and check-in times',ride:'Flights, trains and rides',place:'Sights, food and experiences'}[kind];
     return `<section class="tr-section" data-tone="${kind}">
@@ -401,7 +473,7 @@ window.mountTravel=function(ctx,id,tab){
   function jumpMenu(){
     const form=show('Jump to day',`<div class="tr-jump">${Array.from({length:daysOf(trip)},(_,i)=>{
       const stops=points.filter(pt=>pt.day===i+1).length;
-      return `<button type="button" data-jump="${i+1}">${dayName(trip,i+1)}<small>${stops?stops+(stops===1?' stop':' stops'):'Open'}</small></button>`;
+      return `<button type="button" data-jump="${i+1}">${esc(dayName(trip,i+1))}<small>${stops?stops+(stops===1?' stop':' stops'):'Open'}</small></button>`;
     }).join('')}</div>`,'Cancel');
     form.onsubmit=e=>{e.preventDefault();sheet.close()};
     form.onclick=e=>{
@@ -413,7 +485,7 @@ window.mountTravel=function(ctx,id,tab){
       section.scrollIntoView({block:'start'});
     };
   }
-  const mapQuery=pt=>pinOK(pt.pin)?pt.pin.join(','):[pt.place,pt.suffix&&pt.plan.kind==='ride'?'':pt.plan.address,tripName(trip)].filter(Boolean).join(', ');
+  const mapQuery=pt=>pinOK(pt.pin)?pt.pin.join(','):[pt.place,pt.suffix&&pt.plan.kind==='ride'?'':pt.plan.address,stopLocation(pt)].filter(Boolean).join(', ');
   const transit=(a,b)=>a.plan===b.plan&&a.plan.kind==='ride'&&['flight','train','bus'].includes(a.plan.transportMode);
   const timed=s=>s?.source==='driving'&&Number.isFinite(s.seconds)&&s.seconds>=0;
   function daySummary(stops){
@@ -507,7 +579,8 @@ window.mountTravel=function(ctx,id,tab){
     const later=plans.filter(p=>!p.day&&p.kind!=='expense');
     return `<div class="tr-road">${Array.from({length:daysOf(trip)},(_,i)=>{
       const day=i+1,iso=dateAt(trip,day),stops=dailyPoints.get(day)||[];
-      return `<section id="tr-day-${day}" class="${iso===today()?'current-day':''}">
+      const city=route.find(s=>s.start===day);
+      return `${city?`<div class="tr-change">${cityPrint(city.place)}<div><b>${esc(city.place)}</b><small>${esc(join([duration(city),cityFriends(city)]))}</small></div></div>`:''}<section id="tr-day-${day}" class="${iso===today()?'current-day':''}">
       <header><h2><button data-day-menu aria-label="Day ${day}, jump to day"><b>${String(day).padStart(2,'0')}</b>Day ${day}${icon('next')}</button></h2>
         <small>${iso===today()?'Today':iso?pretty(iso,false,true):''}</small>
         <button class="dr-write" data-post data-day="${day}" aria-label="Add photos or note on day ${day}">${icon('camera')}</button>${add('place','Add stop',day)}</header>
@@ -515,6 +588,25 @@ window.mountTravel=function(ctx,id,tab){
       ${byDay.get(day)||'<div class="tr-open">Open day</div>'}${daily(day)}</section>`;
     }).join('')}</div>
       ${later.length?`<section class="tr-section"><header><h2>Unscheduled</h2></header>${later.map(p=>entry(p)).join('')}</section>`:''}`;
+  }
+  const cityFriends=s=>s.friends.length?s.friends.join(', '):'Solo';
+  function routeCard(){
+    if(!route.length)return `<button class="tr-extend" data-extend>${icon('route')} Add another city ${icon('plus')}</button>`;
+    return `<section class="tr-route" aria-label="Trip route">
+      <div class="tr-route-title"><h2>${selected?esc(selected.place):`Your route <span>${route.length} stops</span>`}</h2>
+      ${selected?'<button data-city="-1">All cities</button>':''}
+      <button data-trip>${icon('edit')} Edit route</button></div>
+      <div class="tr-cities">${route.map((s,i)=>{
+        const first=dateAt(trip,s.start),last=dateAt(trip,s.end);
+        const range=first?((s.days===1?'':(first.slice(0,7)===last.slice(0,7)?+first.slice(8):pretty(first))+'–')+pretty(last)):
+          (s.days===1?'Day '+s.start:'Days '+s.start+'–'+s.end);
+        return `<button data-city="${i}" aria-pressed="${selected===s}" aria-label="${esc(join([s.place,range,cityFriends(s)]))}">
+          ${cityPrint(s.place)}<i></i><b>${esc(s.place)}</b><small>${range}</small>
+          <span>${esc(s.friends.length>1?s.friends.length+' friends':cityFriends(s))}</span>
+        </button>`;
+      }).join('')}</div>
+      ${selected?`<div class="tr-city-focus">${esc(selected.friends.length?'With '+cityFriends(selected):'Travelling solo')} · ${duration(selected)} · ${fmt(totals(plans.filter(inCity)).paid)} paid</div>`:''}
+    </section>`;
   }
   function detail(){
     const {paid,estimated}=totals(plans);
@@ -526,17 +618,19 @@ window.mountTravel=function(ctx,id,tab){
         <button data-trip aria-label="Edit trip">${icon('edit')}</button></div>
       <section class="tr-banner spread">${print(trip)}
         <button data-photo-editor aria-label="Change trip cover">${icon('camera')}</button>
-        <div><h1>${esc(tripName(trip))}</h1>
-        <p>${esc(join([trip.country,duration(trip),span(trip)]))}</p></div>
+        <div><h1>${esc(routeTitle(trip))}</h1>
+        <p>${esc(join([route.length?'Multi-city':trip.country,duration(trip),span(trip)]))}</p></div>
       </section>
       <nav class="tr-tabs" aria-label="Trip views">${Object.entries(tabs).map(([key,label])=>`<a href="${tripLink(trip)}/${key}" ${key===active?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
       <div class="pane">${active==='friends'?tripFriends():active==='costs'?costs():timeline?road():`
+        ${route.length?routeCard():''}
         ${window.voucherWallet.link(ctx,'travel')}
         <div class="tr-sections">${panel('hotel','Stays','Add stay')}${panel('ride','Transport','Add ride')}
         ${panel('place','Places to visit','Add place')}</div>
         ${quickActions()}
+        ${route.length?'':routeCard()}
         <button class="trip-docs" data-trip-files>${localDocs.clip} Tickets &amp; receipts <span>${[trip,...plans].flatMap(localDocs.ids).length||'Add files'}</span>${icon('next')}</button>
-        <a class="tr-summary" href="${tripLink(trip)}/costs"><span>Paid <b>${fmt(paid)}</b></span><span>Estimated <b>${fmt(estimated)}</b></span>
+        <a class="tr-summary" href="${tripLink(trip)}/costs"><span>${selected?'Trip paid':'Paid'} <b>${fmt(paid)}</b></span><span>Estimated <b>${fmt(estimated)}</b></span>
         ${trip.budget?`<span>Budget <b>${fmt(trip.budget)}</b></span>`:''}${icon('next')}</a>${travelTip()}`}</div>`;
   }
 
@@ -803,18 +897,104 @@ window.mountTravel=function(ctx,id,tab){
       if(deleted&&!p)photos.discard([trip]);
     };
   }
-  function tripEditor(idea){
+  // Keep plans and memories anchored to their original trip day while the itinerary changes.
+  function cityEditor(form,t){
+    const f=form.elements,stack=$('.tr-city-stack'),plus=$('[data-city-add]');
+    const field=(el,name)=>el.querySelector('[data-'+name+']');
+    const rows=()=>Array.from(stack.children);
+    function dates(){
+      let total=0;
+      for(const [i,el] of rows().entries()){
+        const count=+field(el,'length').value||1;
+        const first=total+1;
+        total+=count;
+        const last=total;
+        const day=n=>f.due.value?pretty(dateAt({due:f.due.value},n)):'Day '+n;
+        field(el,'range').textContent=day(first)+(count>1?' – '+day(last):'');
+        el.querySelector('b').textContent=String(i+1).padStart(2,'0');
+        const prior=el.previousElementSibling;
+        field(el,'copy').hidden=!prior||!text(field(prior,'company').value)||!!text(field(el,'company').value);
+        field(el,'up').disabled=i===0;
+        field(el,'down').disabled=i===stack.children.length-1;
+      }
+      if(total)f.days.value=total;
+    }
+    function layout(){
+      const multi=stack.childElementCount>1;
+      if(stack.childElementCount===1){
+        const row=stack.firstElementChild;
+        f.name.value=field(row,'city').value;
+        f.companions.value=field(row,'company').value;
+        f.days.value=field(row,'length').value;
+        stack.replaceChildren();
+      }
+      f.name.disabled=f.name.parentElement.hidden=$('[data-destination]').hidden=multi;
+      f.companions.disabled=f.companions.parentElement.hidden=multi;
+      f.days.readOnly=multi;
+      $('[data-total-label]').textContent=multi?'Total days':'Days';
+      $('[data-trip-name]').textContent=multi?'Trip name':'Trip name & friends';
+      $('.tr-city-help').hidden=!multi;
+      dates();
+    }
+    function insert(place,days,company){
+      const row=document.createElement('fieldset');
+      row.className='tr-city-row';
+      row.innerHTML=`<div class="tr-city-top"><b></b><strong data-range></strong>
+        <button type="button" aria-label="Move city earlier" data-up>${icon('back')}</button>
+        <button type="button" aria-label="Move city later" data-down>${icon('back')}</button>
+        <button type="button" aria-label="Remove city" data-drop>${icon('close')}</button></div>
+        <div class="tr-city-inputs"><label>City<input data-city required maxlength="100" placeholder="City or place" value="${esc(place)}"></label>
+        <label>Days<input data-length required type="number" min="1" max="366" inputmode="numeric" value="${esc(days)}"></label></div>
+        <div class="tr-city-with"><label>With you<input data-company maxlength="240" placeholder="Solo, or enter names separated by commas" value="${esc(company)}"></label>
+          <button type="button" data-copy>Same as above</button></div>
+        <div data-city-search></div>`;
+      stack.append(row);
+      const name=field(row,'city');
+      maps.finder(field(row,'city-search'),()=>name.value,hit=>{name.value=hit.name.slice(0,100)},'Find city');
+      return name;
+    }
+    stack.onclick=e=>{
+      const btn=e.target.closest('[data-up],[data-down],[data-drop],[data-copy]');
+      if(!btn)return;
+      const row=btn.closest('.tr-city-row');
+      if(btn.hasAttribute('data-copy'))field(row,'company').value=field(row.previousElementSibling,'company').value;
+      else if(btn.hasAttribute('data-drop'))row.remove();
+      else if(btn.hasAttribute('data-up'))row.previousElementSibling.before(row);
+      else row.nextElementSibling.after(row);
+      layout();
+    };
+    plus.onclick=()=>{
+      if(!stack.childElementCount)insert(f.name.value,+f.days.value||1,f.companions.value);
+      const city=insert('',1,'');
+      layout();
+      city.focus();
+    };
+    form.addEventListener('input',e=>{
+      if(e.target===f.due||e.target.matches('[data-length],[data-company]'))dates();
+      $('[role=alert]').hidden=true;
+    });
+    for(const stop of t.cityStops||[])insert(stop.place,stop.days,stop.friends.join(', '));
+    layout();
+    return ()=>rows().map(el=>({
+      place:text(field(el,'city').value),days:+field(el,'length').value,
+      friends:people({companions:field(el,'company').value})
+    }));
+  }
+  function tripEditor(idea,extend=false){
     const t=trip||(idea?{place:idea.place,country:idea.country,days:idea.days,cover:idea.cover}:
       {days:1,cover:!db.trips.length?'Fuji':covers.find(c=>!db.trips.some(t=>coverOf(t)===c))||covers[db.trips.length%3]});
     const form=show(trip?'Edit trip':'New trip',`
-      ${input('Destination','name',tripName(t),'text','required maxlength="100" placeholder="City or place" autofocus')}
+      ${input('Destination','name',t.cityStops?.[0].place||tripName(t),'text','required maxlength="100" placeholder="City or place" autofocus')}
       <div data-destination></div>
       <div class="tr-pair">${input('Start date · optional','due',t.due,'date','min="1000-01-01" max="9998-12-31"')}
-      ${input('Days','days',daysOf(t),'number','min="1" max="366" required inputmode="numeric"')}</div>
+      ${input('<span data-total-label>Days</span>','days',daysOf(t),'number','min="1" max="366" required inputmode="numeric"')}</div>
+      <small class="tr-city-help" hidden>Give each city its own days and companions. Shared costs follow the people there.${plans.length||memories(t).length?' Existing plans and memories stay on their day numbers.':''}</small>
+      <div class="tr-city-stack"></div>
+      <button type="button" data-city-add>${icon('plus')} Add another city</button>
       <fieldset class="tr-covers"><legend>Cover photo</legend>${custom(t)?`<label><input type="radio" name="cover" value="journal" checked>${print(t)}<span>My photo</span></label>`:''}${covers.map(c=>`<label><input type="radio" name="cover" value="${c}" ${!custom(t)&&coverOf(t)===c?'checked':''}>${print({cover:c})}<span>${c}</span></label>`).join('')}</fieldset>
       <div class="tr-pair">${input('Country · optional','country',t.country)}
       ${input('Budget '+currency+' · optional','budget',t.budget||'','number','min="0" step="0.01" inputmode="decimal"')}</div>
-      <details><summary>Trip name & friends</summary>
+      <details><summary data-trip-name>Trip name & friends</summary>
       ${input('Trip name','title',t.title,'text','maxlength="80" placeholder="Optional"')}
       ${input('Friends, separated by commas','companions',t.companions,'text','maxlength="240" placeholder="Maya, Leo"')}</details>
       ${trip?select('Status','status',['Planned','Ongoing','Past'].map(x=>opt(x,x,t.status)).join('')):''}`,trip?'Save trip':'Create trip',trip?()=>confirmDelete():null);
@@ -824,12 +1004,22 @@ window.mountTravel=function(ctx,id,tab){
       f.name.value=hit.name.slice(0,100);
       if(hit.country)f.country.value=hit.country;
     },'Find destination');
+    const readCities=cityEditor(form,t);
+    if(extend)$('[data-city-add]').click();
     const coversRow=$('.tr-covers');
     const checked=coversRow.querySelector(':checked')?.parentElement;
     if(checked)coversRow.scrollLeft=checked.offsetLeft-coversRow.offsetLeft-12;
     form.onsubmit=e=>{
       e.preventDefault();
       const d=Object.fromEntries(new FormData(form));
+      const cities=readCities();
+      if(cities.length){
+        if(cities.some(s=>!s.place))return error('Enter a name for each city.');
+        if(+d.days>366)return error('Keep this trip within 366 days.');
+        d.cityStops=cities;
+        d.name=cities[0].place+' → '+cities.at(-1).place;
+        d.companions=[...new Set(cities.flatMap(s=>s.friends))].join(', ');
+      }else d.cityStops=undefined;
       const issue=rosterError(t,people(d));
       if(issue)return error(issue);
       if(!d.name.trim())return error('Enter a destination.');
@@ -841,6 +1031,7 @@ window.mountTravel=function(ctx,id,tab){
         coverPhoto:d.cover==='journal'?t.coverPhoto:undefined,
         cover:d.cover==='journal'?coverOf(t):d.cover||coverOf(t),status:d.status||'Planned',budget:+d.budget};
       commit(()=>{
+        focusCity=null;
         if(!trip)db.trips.push(next);
         else{
           db.trips[db.trips.indexOf(trip)]=next;
@@ -885,7 +1076,7 @@ window.mountTravel=function(ctx,id,tab){
       <div class="tr-hits" aria-live="polite"></div>`;
   }
   function stopEditor(old,kind,n){
-    const p=old||{kind,day:n||1};
+    const p=old||{kind,day:n||selected?.start||1};
     const type=kindOf(p);
     const modeId=old&&type==='ride'?(p.transportMode||'other'):'';
     const modeOptions=Object.entries(transportModes).map(([id,m])=>opt(id,m.label,modeId)).join('');
@@ -933,8 +1124,8 @@ window.mountTravel=function(ctx,id,tab){
       </div>
       <div class="split-fields">
         <div class="tr-pair">${select('Paid by','payer',group.map(n=>opt(n,n||'You',p.payer||'')).join(''))}
-        ${select('Split between','sharing',opt('all','Everyone',p.split?'custom':'all')+opt('custom','Choose people',p.split?'custom':'all'))}</div>
-        <div class="chips">${group.map(n=>`<label><input type="checkbox" name="participant" value="${esc(n)}" ${(!p.split||p.split.includes(n))?'checked':''}><span>${person(n)}</span></label>`).join('')}</div>
+        ${select('Split between','sharing',opt('all',route.length?'Here that day':'Everyone',p.split?'custom':'all')+opt('custom','Choose people',p.split?'custom':'all'))}</div>
+        <div class="chips">${group.map(n=>`<label><input type="checkbox" name="participant" value="${esc(n)}" ${(p.split||travelCosts.party(group,route,p.day)).includes(n)?'checked':''}><span>${person(n)}</span></label>`).join('')}</div>
         <small class="split-hint" aria-live="polite"></small>
       </div>
       <div class="tr-payment">
@@ -958,7 +1149,7 @@ window.mountTravel=function(ctx,id,tab){
     const f=form.elements;
     const saveDocs=localDocs.bind(form.querySelector('[data-docs]'),p);
     const start=()=>f.venue.disabled?f.name:f.venue;
-    const query=field=>field.value.trim()?[field.value,tripName(trip)].join(', '):'';
+    const query=field=>field.value.trim()?[field.value,locationFor(field===f.to?f.endDay.value:f.day.value)].filter(Boolean).join(', '):'';
     const choose=(field,hit,to)=>{
       field.value=hit.name.slice(0,field.maxLength>0?field.maxLength:160);
       field.dispatchEvent(new Event('input',{bubbles:true}));
@@ -972,7 +1163,7 @@ window.mountTravel=function(ctx,id,tab){
       const name=button.dataset.locate;
       const query=()=>{
         const place=name==='toPin'?f.to.value:text(f.address.value)||(f.venue.disabled?f.name.value:f.venue.value);
-        return text(place)?text(place)+', '+tripName(trip):'';
+        return text(place)?[text(place),locationFor(name==='toPin'?f.endDay.value:f.day.value)].filter(Boolean).join(', '):'';
       };
       bindFind(button,button.parentElement.nextElementSibling,query,hit=>{f[name].value=hit.pin.join(', ')});
     }
@@ -1047,11 +1238,14 @@ window.mountTravel=function(ctx,id,tab){
       showGroup($('.chips'),paid&&f.sharing.value==='custom');
       const mine=paid&&!f.payer.value;
       showGroup($('.tr-payment'),mine);
-      const count=f.sharing.value==='all'?group.length:sheet.querySelectorAll('[name=participant]:checked').length;
+      const present=travelCosts.party(group,route,+f.day.value);
+      const automatic=f.sharing.value==='all';
+      const count=automatic?present.length:sheet.querySelectorAll('[name=participant]:checked').length;
       const perPerson=cents(f.amount.value)/count;
       const hint=!count?'Select at least one person':Number.isInteger(perPerson)?cash(perPerson/100)+' per person':
         cash(Math.floor(perPerson)/100)+' – '+cash(Math.ceil(perPerson)/100)+' per person';
-      $('.split-hint').textContent=hint+(f.payer.value?' · No account charge':'');
+      const who=route.length&&automatic?(present.length===1?'Just you':present.map(n=>n||'You').join(', '))+' · ':'';
+      $('.split-hint').textContent=who+hint+(f.payer.value?' · No account charge':'');
       sheet.dataset.tone=k;
       const name={hotel:'stay',ride:'transport',movie:'movie ticket',place:'place',expense:'expense',food:'meal',activity:'activity'}[k];
       $('#tr-title').innerHTML=(sketches[k]?sketch(k):badge(k))+(old?'Edit ':'Add ')+name;
@@ -1070,6 +1264,12 @@ window.mountTravel=function(ctx,id,tab){
     }
     form.oninput=e=>{
       $('[role=alert]').hidden=true;
+      if(route.length&&(e.target===f.day||e.target===f.endDay)){
+        refreshStart();refreshEnd();
+        if(f.sharing.value==='all')for(const input of sheet.querySelectorAll('[name=participant]')){
+          input.checked=travelCosts.party(group,route,+f.day.value).includes(input.value);
+        }
+      }
       if([f.kind,f.venue,f.address,f.to,f.name].includes(e.target)){
         if(e.target===f.kind){refreshStart();refreshEnd()}
         if(e.target===f.to)f.toPin.value='';
@@ -1155,7 +1355,7 @@ window.mountTravel=function(ctx,id,tab){
     const pins=[a.pin,b.pin],stored=trip.legs?.[legKey(a,b)];
     const form=show('Between stops',`<div class="tr-dist">
       ${[a,b].map((pt,j)=>`<fieldset><legend>${j?'To':'From'} · ${esc(pt.place)}</legend>
-        <div class="tr-find"><input name="q${j}" aria-label="Find ${esc(pt.place)}" value="${esc([pt.place,tripName(trip)].join(', '))}">
+        <div class="tr-find"><input name="q${j}" aria-label="Find ${esc(pt.place)}" value="${esc([pt.place,stopLocation(pt)].filter(Boolean).join(', '))}">
         <button type="button" data-find="${j}">Find</button></div>
         <div class="tr-hits" aria-live="polite"></div>
         <input name="pin${j}" aria-label="Coordinates for ${esc(pt.place)}" placeholder="Latitude, longitude" value="${pinOK(pt.pin)?pt.pin.join(', '):''}">
@@ -1237,6 +1437,17 @@ window.mountTravel=function(ctx,id,tab){
     if('favourite' in d)return commit(()=>{
       db.trips=db.trips.map(t=>t.id===d.favourite?{...t,favourite:!t.favourite}:t);
     });
+    if('extend' in d)return tripEditor(null,true);
+    if('city' in d){
+      const index=+d.city;
+      focusCity=index<0||selected===route[index]?null:{trip:trip.id,index};
+      const offset=root.querySelector('.tr-cities').scrollLeft;
+      render();
+      const strip=main.querySelector('.tr-cities');
+      strip.scrollLeft=offset;
+      strip.querySelector('[data-city="'+index+'"]')?.focus({preventScroll:true});
+      return;
+    }
     if('trip' in d)return tripEditor();
     if('dayMenu' in d)return jumpMenu();
     if('addStop' in d)return stopEditor(null,d.addStop,+d.day);
